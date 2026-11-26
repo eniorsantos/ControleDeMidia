@@ -1,0 +1,526 @@
+# 🎬 CONTROLE DE MÍDIA — Ecossistema Completo
+
+Sistema profissional de **Digital Signage / Gestão de Mídia** com arquitetura moderna, segurança avançada e player robusto para produção 24/7.
+
+---
+
+## 🏗️ Arquitetura do Projeto
+
+```
+CONTROLE_DE_MIDIA/
+├── backend-v2/           # 🐍 FastAPI + PostgreSQL (API REST + Auth + Signed URLs + Transcoding)
+├── media-admin-panel/    # ⚛️ React 18 + Vite (Dashboard administrativo)
+├── media-player-app/     # 📺 React 18 + Vite (Player Digital Signage)
+└── README.md             # Este arquivo
+```
+
+---
+
+## 🚀 Início Rápido (Windows)
+
+### 1. Backend
+```powershell
+cd backend-v2
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+# Edite .env com suas credenciais PostgreSQL
+python -m alembic upgrade head
+uvicorn app.main:app --reload --port 8000
+```
+→ API: http://localhost:8000/docs
+
+### 2. Admin Panel
+```powershell
+cd media-admin-panel
+npm install
+npm run dev
+```
+→ UI: http://localhost:5173 (login: admin@mediaos.com / Admin@1234)
+
+### 3. Player App
+```powershell
+cd media-player-app
+npm install
+npm run dev
+```
+→ Player: http://localhost:5174
+
+---
+
+## ✨ Funcionalidades Principais
+
+| Módulo | Destaques |
+|--------|-----------|
+| **Backend** | FastAPI async, SQLAlchemy 2.0, JWT (access/refresh), **RBAC Policy-based 4 níveis**, Webhooks, Auditoria, **Transcoding Assíncrono (Celery + ffmpeg)** |
+| **Admin** | CRUD completo, Dashboard com Recharts, Design System custom CSS-in-JS, **Signed URL Generator** |
+| **Player** | Multi-mode (Campanha/Playlist), Split-screen, PiP, Outbox IndexedDB, NTP Multi-source, **Drag-drop Queue**, **Signed URLs + Rate Limit** |
+
+---
+
+## 🔐 Segurança Avançada (Implementado)
+
+### Signed URLs — HMAC-SHA256
+```
+POST /api/v1/playlists/{slug}/signed-url  →  Gera URL assinada (expira em 24h default)
+GET  /api/v1/playlists/{slug}/play?exp=...&sig=...  →  Player consome SEM auth
+```
+- Assinatura truncada a 128 bits (16 chars hex)
+- Validação em tempo constante (`hmac.compare_digest`)
+- TTL configurável via `PLAY_URL_TTL_SECONDS` (60s a 7 dias)
+- Fallback compatível para URLs não assinadas
+
+### Rate Limiting por Device
+```
+Endpoint /play: 60 req/min por X-Device-ID (header) ou device_id (query)
+Storage: memory:// (produção: Redis via RATE_LIMIT_STORAGE)
+Headers: X-RateLimit-Limit, X-RateLimit-Remaining, Retry-After
+```
+
+### Idempotência + Outbox Pattern
+```javascript
+// Player gera idempotency_key única
+const key = `${playlist_slug}:${media_id}:${viewed_at}:${device_id}`;
+
+// Salva no IndexedDB (NUNCA falha) → Tenta enviar → Se falha, retry automático 30s
+// Backend: UNIQUE INDEX em idempotency_key evita duplicatas
+// ACK: POST /playlist-logs/ack { log_ids: [...] } marca synced=true
+```
+
+### NTP Multi-source
+```
+Fontes: Cloudflare (time.cloudflare.com) + Google (time.google.com) + WorldTimeAPI
+Algoritmo: Mediana dos offsets válidos → Classificação Stratum 1-5
+Badge visual: 🟢 Stratum 1 (≤10ms)  🟡 Stratum 2-3  🔴 Stratum 4-5
+```
+
+---
+
+## 🎬 Transcoding Assíncrono + Thumbnails (NOVO v2.2)
+
+### Pipeline Completo
+```
+Upload Vídeo (POST /media/upload)
+    ↓
+Criação automática de jobs MediaTranscode (perfis + thumbnail)
+    ↓
+Celery Worker (Redis broker) processa em background
+    ↓
+ffmpeg: libx264 + AAC + faststart (vídeo) | frame único (thumbnail)
+    ↓
+Progresso em tempo real (0-100%) via stderr parsing
+    ↓
+Concluído: GET /media/{id}/transcodes → status + download
+```
+
+### Perfis de Transcoding (Configurável)
+```
+TRANSCODE_PROFILES="1080p:1920x1080:5000k,720p:1280x720:2500k,480p:854x480:1000k"
+```
+- **1080p**: 1920×1080 @ 5000 kbps
+- **720p**: 1280×720 @ 2500 kbps
+- **480p**: 854×480 @ 1000 kbps
+- **Thumbnail**: frame em 00:00:05 (configurável), 320px largura
+
+### Endpoints de Transcoding
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/media/{media_id}/transcodes` | Lista jobs com status/progresso |
+| POST | `/media/{media_id}/transcodes/retry` | Reencoda jobs falhados |
+| GET | `/media/transcode/{transcode_id}/file` | Download arquivo (vídeo/thumbnail) |
+
+### Status dos Jobs
+| Status | Descrição |
+|--------|-----------|
+| `pending` | Aguardando criação |
+| `queued` | Na fila do Celery |
+| `running` | Processando (progress 0-99%) |
+| `completed` | Finalizado com sucesso (progress 100%) |
+| `failed` | Erro (ver `error_message`) |
+
+### Infraestrutura Necessária
+```bash
+# Redis (Celery broker)
+docker run -d -p 6379:6379 --name redis redis:7-alpine
+
+# ffmpeg/ffprobe (transcoding)
+# Windows: choco install ffmpeg
+# Linux: apt install ffmpeg
+
+# Worker Celery
+celery -A app.workers.transcode_worker worker --loglevel=info
+```
+
+---
+
+## 📊 Base de Dados — Migrations
+
+```powershell
+# Ver status
+python -m alembic current
+
+# Histórico
+python -m alembic history
+# 001_initial_with_users        → Tabelas base + Users/RBAC
+# 002_add_webhooks_stats        → Webhooks + WebhookLogs
+# 003_add_playlist_view_logs    → PlaylistViewLog (view logs)
+# 3708d1d61fa7                  → MediaTranscode (transcoding/thumbnail)
+# 37438dbd2ec5 (HEAD)           → + idempotency_key (UNIQUE) + synced (INDEX)
+```
+
+### Tabela `media_transcodes` (NOVA v2.2)
+| Coluna | Tipo | Constraints | Descrição |
+|--------|------|-------------|-----------|
+| `id` | SERIAL | PK | Identificador |
+| `media_file_id` | INTEGER | FK, NOT NULL, INDEX | Referência à mídia |
+| `profile` | VARCHAR(50) | INDEX | "1080p", "720p", "480p", "thumbnail" |
+| `output_path` | VARCHAR(1000) | NULL | Caminho físico do arquivo |
+| `output_name` | VARCHAR(500) | NULL | Nome do arquivo de saída |
+| `width` | INTEGER | NULL | Largura do vídeo |
+| `height` | INTEGER | NULL | Altura do vídeo |
+| `bitrate_kbps` | INTEGER | NULL | Bitrate em kbps |
+| `file_size_bytes` | INTEGER | NULL | Tamanho final |
+| `status` | ENUM | NOT NULL, INDEX | pending/queued/running/completed/failed |
+| `error_message` | TEXT | NULL | Detalhes do erro |
+| `progress` | INTEGER | DEFAULT 0 | 0-100 |
+| `started_at` | TIMESTAMPTZ | NULL | Início do processamento |
+| `completed_at` | TIMESTAMPTZ | NULL | Fim do processamento |
+| `created_at` | TIMESTAMPTZ | DEFAULT now() | Criação do job |
+| `updated_at` | TIMESTAMPTZ | ON UPDATE | Última atualização |
+
+**Constraint:** `UNIQUE (media_file_id, profile)` — um job por perfil por mídia.
+
+### Tabela `playlist_view_logs` (atualizada v2.1)
+| Coluna | Tipo | Constraints | Descrição |
+|--------|------|-------------|-----------|
+| `id` | SERIAL | PK | Identificador |
+| `playlist_slug` | VARCHAR(300) | NOT NULL, INDEX | Slug da playlist |
+| `playlist_name` | VARCHAR(300) | NULL | Nome (cache) |
+| `media_id` | INTEGER | NULL | FK opcional MediaFile |
+| `media_name` | VARCHAR(500) | NULL | Nome da mídia |
+| `media_type` | VARCHAR(20) | NULL | image \| video \| html |
+| `duration_secs` | NUMERIC(10,2) | NULL | Tempo real exibido |
+| `device_id` | VARCHAR(200) | NULL | ID do player |
+| `viewed_at` | TIMESTAMPTZ | NOT NULL, DEFAULT now() | Timestamp exibição |
+| `idempotency_key` | VARCHAR(200) | UNIQUE INDEX | Chave deduplicação |
+| `synced` | BOOLEAN | NOT NULL DEFAULT false, INDEX | Confirmado via ACK |
+
+---
+
+## 🎮 Player App — Recursos Avançados
+
+### Modos de Exibição
+| Modo | Descrição |
+|------|-----------|
+| **Campanha** | Agendamento por janela diária, inserções contadas, sync manual |
+| **Playlist** | Loop/shuffle, duração por item, logs automáticos por mídia |
+
+### Layouts Split-Screen
+- `off` — Tela cheia
+- `h2` — 2 colunas horizontais
+- `v2` — 2 linhas verticais
+- `grid2x2` — 4 quadrantes
+- `main-side` — Principal + lateral
+- `pip` — Picture-in-Picture
+
+### Fila Persistente + Drag-Drop (v3.1)
+```
+IndexedDB: mediacast_queue / playlist_queue
+Índices: playlist_slug, device_id, position, scheduled_at, status
+
+Features:
+✅ Reordenação arrastando (media list + queue panel)
+✅ Agendamento por item (scheduled_at)
+✅ Status: pending → playing → done / skipped
+✅ Contador de execuções (play_count)
+✅ Ações em massa: reset status, limpar fila
+✅ Aba dedicada "📋 Playlist Queue" no sidebar
+```
+
+### Outbox Background Sync
+```javascript
+// A cada 30s (useInterval)
+syncOutboxLogs(base) → { sent, failed }
+→ POST /playlist-logs/  (com idempotency_key)
+→ Se OK: marca synced local
+→ Se falha: incrementa retries, backoff exponencial
+→ ACK periódico: POST /playlist-logs/ack { log_ids }
+```
+
+---
+
+## 📡 Endpoints Principais
+
+### Autenticação
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| POST | `/auth/login` | Login (form-urlencoded) |
+| POST | `/auth/refresh` | Renovar access_token |
+| POST | `/auth/logout` | Revogar refresh_token |
+| GET/PATCH | `/auth/me` | Perfil do usuário |
+
+### Campanhas & Inserções
+| Método | Rota | Papel |
+|--------|------|-------|
+| GET | `/campaigns/` | viewer+ |
+| POST/PATCH | `/campaigns/` | operator+ |
+| GET | `/insertions/` | viewer+ |
+| POST | `/insertions/` | operator+ |
+| GET | `/insertions/summary` | viewer+ |
+
+### Playlists
+| Método | Rota | Papel | Notas |
+|--------|------|-------|-------|
+| GET | `/playlists/` | viewer+ | Lista paginada |
+| POST | `/playlists/` | operator+ | Criar com itens |
+| GET | `/playlists/by-slug/{slug}` | **público** | Player consome |
+| GET | `/playlists/{slug}/play` | **público** | **Requer signed URL** |
+| POST | `/playlists/{slug}/signed-url` | operator+ | Gera URL assinada |
+| PATCH | `/playlists/{id}` | operator+ | Atualizar |
+| POST | `/playlists/{id}/items/bulk` | operator+ | Adição em lote |
+| PUT | `/playlists/{id}/items/reorder` | operator+ | Drag-drop order |
+
+### Playlist Logs (Público — Player)
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| POST | `/playlist-logs/` | Registrar exibição (idempotente) |
+| POST | `/playlist-logs/ack` | Confirmar logs sincronizados |
+| POST | `/playlist-logs/retry` | Buscar logs pendentes |
+| GET | `/playlist-logs/pending` | Lista não confirmados (auth) |
+| GET | `/playlist-logs/summary` | Agregado por playlist/mídia (auth) |
+
+### Mídias & Upload
+| Método | Rota | Notas |
+|--------|------|-------|
+| POST | `/media/upload` | Multipart, valida tipo/tamanho |
+| GET | `/media/{id}/download` | **Público** — Player baixa |
+| GET | `/media/` | Lista com filtros |
+
+### Transcoding (NOVO v2.2)
+| Método | Rota | Notas |
+|--------|------|-------|
+| GET | `/media/{media_id}/transcodes` | Lista jobs + progresso |
+| POST | `/media/{media_id}/transcodes/retry` | Reencoda falhados |
+| GET | `/media/transcode/{transcode_id}/file` | Download transcodificado |
+
+---
+
+## ⚙️ Variáveis de Ambiente (.env)
+
+```env
+# =============================================
+# BANCO DE DADOS
+# =============================================
+DATABASE_URL=postgresql+asyncpg://postgres:password@localhost:5432/media_db
+DATABASE_URL_SYNC=postgresql://postgres:password@localhost:5432/media_db
+
+# =============================================
+# APLICAÇÃO
+# =============================================
+APP_NAME="Media Campaign API"
+APP_VERSION="2.2.0"
+DEBUG=True
+
+# =============================================
+# UPLOAD DE ARQUIVOS
+# =============================================
+UPLOAD_DIR=uploads
+MAX_FILE_SIZE_MB=500
+ALLOWED_IMAGE_EXTENSIONS=jpg,jpeg,png
+ALLOWED_VIDEO_EXTENSIONS=mp4,mov,avi,webm,mkv
+
+# =============================================
+# SERVIDOR
+# =============================================
+HOST=0.0.0.0
+PORT=8000
+
+# =============================================
+# SEGURANÇA / JWT
+# =============================================
+SECRET_KEY=TROQUE-ESTA-CHAVE-EM-PRODUCAO-use-openssl-rand-hex-32
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+REFRESH_TOKEN_EXPIRE_DAYS=7
+FIRST_ADMIN_EMAIL=admin@mediaos.com
+FIRST_ADMIN_PASSWORD=Admin@1234
+FIRST_ADMIN_NAME=Administrador
+
+# =============================================
+# SIGNED URLs (Playlist /play)
+# =============================================
+PLAY_SIGNING_KEY=CHAVE-ASSINATURA-PLAY-TROQUE-EM-PRODUCAO
+PLAY_URL_TTL_SECONDS=86400
+
+# =============================================
+# RATE LIMITING
+# =============================================
+RATE_LIMIT_ENABLED=True
+RATE_LIMIT_STORAGE=memory://  # produção: redis://localhost:6379
+
+# =============================================
+# TRANSCODING / THUMBNAILS (v2.2)
+# =============================================
+FFMPEG_PATH=ffmpeg
+FFPROBE_PATH=ffprobe
+TRANSCODE_ENABLED=True
+THUMBNAIL_ENABLED=True
+THUMBNAIL_TIME=00:00:05
+TRANSCODE_PROFILES=1080p:1920x1080:5000k,720p:1280x720:2500k,480p:854x480:1000k
+
+# =============================================
+# CELERY (Transcoding assíncrono)
+# =============================================
+CELERY_BROKER_URL=redis://localhost:6379/0
+CELERY_RESULT_BACKEND=redis://localhost:6379/0
+```
+
+---
+
+## 🐳 Docker (Produção)
+
+```bash
+cd backend-v2
+docker-compose up --build -d
+docker exec media_api python -m alembic upgrade head
+```
+
+```yaml
+# docker-compose.yml
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    volumes: [redis_data:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"] }
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: media_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports: ["5432:5432"]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres"] }
+
+  api:
+    build: .
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:password@postgres:5432/media_db
+      DATABASE_URL_SYNC: postgresql://postgres:password@postgres:5432/media_db
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    ports: ["8000:8000"]
+    volumes: [./uploads:/app/uploads]
+
+  worker:
+    build: .
+    command: celery -A app.workers.transcode_worker worker --loglevel=info
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:password@postgres:5432/media_db
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    volumes: [./uploads:/app/uploads]
+
+volumes: { postgres_data: {}, redis_data: {} }
+```
+
+---
+
+## 🔧 Desenvolvimento
+
+### Estrutura de Pastas (Backend)
+```
+app/
+├── config.py              # Settings (pydantic-settings)
+├── database.py            # AsyncEngine, Base, get_db
+├── main.py                # FastAPI, CORS, Exception handlers
+├── models/__init__.py     # Todos os models SQLAlchemy
+├── schemas/__init__.py    # Pydantic schemas (request/response)
+├── routers/               # Um arquivo por recurso
+│   ├── agencies.py
+│   ├── clients.py
+│   ├── campaigns.py
+│   ├── media.py           # Inclui endpoints de transcoding
+│   ├── insertions.py
+│   ├── playlists.py       # Inclui /play + signed-url
+│   ├── playlist_logs.py   # Logs públicos + idempotência
+│   ├── auth.py            # Login, refresh, users, audit, RBAC
+│   └── webhooks.py
+├── services/
+│   ├── deps.py            # Dependências auth (policy-based RBAC)
+│   ├── rate_limit.py      # SlowAPI limiters (play_limiter, limiter)
+│   ├── playlist_signed_url.py  # HMAC sign/verify
+│   ├── media_service.py   # Upload, ffprobe metadados
+│   └── transcode_service.py    # ffmpeg + progress + Celery tasks
+└── workers/
+    └── transcode_worker.py     # Celery app + tasks
+```
+
+### Comandos Úteis
+```powershell
+# Nova migration
+python -m alembic revision --autogenerate -m "descrição"
+
+# Aplicar / Reverter
+python -m alembic upgrade head
+python -m alembic downgrade -1
+
+# Rodar testes (se existirem)
+pytest -v
+
+# Lint
+ruff check app/
+
+# Worker Celery (terminal separado)
+celery -A app.workers.transcode_worker worker --loglevel=info
+```
+
+---
+
+## 📝 Changelog Recente
+
+| Data | Versão | Componente | Mudança |
+|------|--------|------------|---------|
+| 2026-11 | v2.2 | Backend | **Transcoding Assíncrono** Celery + ffmpeg (profiles 1080p/720p/480p) |
+| 2026-11 | v2.2 | Backend | **Thumbnails Automáticos** geração no upload de vídeo |
+| 2026-11 | v2.2 | Backend | **MediaTranscode model** + progress tracking + retry endpoint |
+| 2026-11 | v2.2 | Backend | **Worker Celery** com retry exponencial (max 3) |
+| 2026-11 | v2.1 | Backend | **RBAC Policy-based** — Permissões granulares por recurso/ação |
+| 2026-11 | v2.1 | Backend | **Signed URLs** HMAC-SHA256 para `/play` + TTL configurável |
+| 2026-11 | v2.1 | Backend | **Rate Limiting** 60/min por device no endpoint público |
+| 2026-11 | v2.1 | Backend | **Playlist Logs** reescrito: idempotency_key, synced, ACK, retry, pending |
+| 2026-11 | v2.1 | Backend | **Migration** `37438dbd2ec5`: + idempotency_key (UNIQUE) + synced (INDEX) |
+| 2026-11 | v3.1 | Player | **Queue Persistence** IndexedDB + Drag-drop reorder + Agendamento |
+| 2026-11 | v3.1 | Player | **PanelPlaylistQueue** nova aba no sidebar com status/play_count |
+| 2026-11 | v3.1 | Player | **NTP Multi-source** (Cloudflare/Google/WorldTimeAPI) + Stratum badges |
+| 2026-11 | v3.1 | Player | **Outbox Pattern** IndexedDB para logs + retry exponencial + ACK |
+| 2026-11 | v3.1 | Player | **Signed URLs + Rate Limit** integração completa com backend v2.1 |
+
+---
+
+## 🗺️ Roadmap (Próximos Passos)
+
+- [ ] **Webhooks Campanha** — Disparos em start/pause/finish/insertion
+- [ ] **Métricas Prometheus** — `/metrics` para Grafana
+- [ ] **Testes E2E** — Playwright (player) + pytest (API)
+- [ ] **Notificações Webhook** — Transcoding completed/failed
+- [ ] **Admin Panel** — UI para monitorar transcoding jobs
+
+---
+
+## 📄 Licença
+
+Proprietário — Uso interno autorizado.
+
+---
+
+> **Dica:** Para produção, **sempre** gere `SECRET_KEY` e `PLAY_SIGNING_KEY` com `openssl rand -hex 32` e configure `RATE_LIMIT_STORAGE=redis://...` e `CELERY_BROKER_URL=redis://...`.

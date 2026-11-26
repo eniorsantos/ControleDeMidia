@@ -1,0 +1,145 @@
+# MediaOS - Painel Administrativo v2.1
+
+Dashboard React 18 + Vite para gestão do Media Campaign API.
+
+**Novidades v2.1:** Compatível com Signed URLs, Rate Limiting, Playlist Logs com idempotência.
+
+---
+
+## 🚀 Instalação e Execução
+
+```powershell
+cd media-admin-panel
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # Produção → dist/
+```
+
+---
+
+## ⚙️ Configuração
+
+| Item | Padrão | Como Alterar |
+|------|--------|--------------|
+| API Base URL | `http://localhost:8000/api/v1` | Menu **Configurações** ou constante `API_BASE` em `src/services/api.js` |
+| Login | `admin@mediaos.com` / `Admin@1234` | Altere no primeiro login via **Perfil** |
+
+---
+
+## 📋 Funcionalidades
+
+| Módulo | Recursos |
+|--------|----------|
+| **Dashboard** | Visão geral: campanhas ativas, playlists, inserções hoje, gráficos Recharts |
+| **Agências** | CRUD completo + usuários vinculados |
+| **Clientes** | CRUD + campanhas associadas |
+| **Campanhas** | CRUD + status (draft/active/paused/finished) + agendamento + mídias |
+| **Mídias** | Upload (drag-drop) + validação + metadados ffprobe + download |
+| **Playlists** | CRUD + itens (reorder drag-drop) + **Signed URL generator** + cover |
+| **Inserções** | Registro manual + summary semanal + export CSV |
+| **Usuários** | Gestão RBAC (superadmin/admin/operator/viewer) + audit log |
+| **Webhooks** | Configuração + logs de disparo |
+| **Configurações** | API URL, tema, backup/restore |
+
+---
+
+## 🔗 Integração com Backend v2.1
+
+### Signed URLs (Playlist)
+```
+Admin Panel → Playlists → Botão "Gerar Signed URL"
+→ POST /api/v1/playlists/{slug}/signed-url
+→ Retorna URL completa com exp/sig (TTL configurável)
+→ Copiar e fornecer ao player
+```
+
+### Rate Limiting
+- Endpoints autenticados: limite por role (admin=300/min, operator=120/min, viewer=60/min)
+- Headers de resposta: `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `Retry-After`
+
+### Playlist Logs (Monitoramento)
+```
+Admin Panel → Logs → Playlist Logs
+→ GET /api/v1/playlist-logs/ (paginado, filtros)
+→ GET /api/v1/playlist-logs/summary (agregado)
+→ GET /api/v1/playlist-logs/pending (não confirmados)
+→ DELETE /api/v1/playlist-logs/{id} (admin)
+```
+
+---
+
+## 🎨 Design System
+
+- **CSS-in-JS** customizado (sem bibliotecas externas)
+- **Tema escuro** com variáveis CSS (`:root`)
+- **Fontes:** Orbitron (títulos), Rajdhani (UI), Share Tech Mono (dados técnicos)
+- **Paleta:** Neon cyan (`#00f5c4`), Neon blue (`#00aaff`), Amber (`#ffb300`), Green (`#00e676`), Red (`#ff3355`)
+- **Componentes:** Button, Input, Select, Toggle, Card, Table, Modal, Toast, Badge, Progress, Tooltip
+
+---
+
+## 🏗️ Estrutura
+
+```
+media-admin-panel/
+├── src/
+│   ├── main.jsx              # Entry point
+│   ├── App.jsx               # Router + Layout + Auth context
+│   ├── services/
+│   │   ├── api.js            # Axios instance + interceptors (auth, 401 handling)
+│   │   └── auth.js           # Login, refresh, logout, session storage
+│   ├── pages/
+│   │   ├── Login.jsx
+│   │   ├── Dashboard.jsx
+│   │   ├── Agencies.jsx
+│   │   ├── Clients.jsx
+│   │   ├── Campaigns.jsx
+│   │   ├── Media.jsx
+│   │   ├── Playlists.jsx     # Inclui Signed URL generator
+│   │   ├── Insertions.jsx
+│   │   ├── Users.jsx
+│   │   ├── Webhooks.jsx
+│   │   ├── Logs.jsx          # Playlist Logs + Summary + Pending
+│   │   └── Settings.jsx
+│   ├── components/
+│   │   ├── Layout.jsx        # Sidebar + Header + Responsive
+│   │   ├── UI/               # Button, Input, Card, Table, Modal...
+│   │   └── Charts/           # Recharts wrappers
+│   └── styles/
+│       └── global.css        # Variáveis CSS + reset
+├── index.html
+├── package.json
+├── vite.config.js
+└── README.md
+```
+
+---
+
+## 🔧 Scripts Disponíveis
+
+```json
+{
+  "dev": "vite",
+  "build": "vite build",
+  "preview": "vite preview",
+  "lint": "eslint src --ext js,jsx"
+}
+```
+
+---
+
+## 🐛 Troubleshooting
+
+| Problema | Solução |
+|----------|---------|
+| "Sessão expirada" | Auto-redirect para login; token refresh automático no axios interceptor |
+| Erro 403 em playlists | Verificar role (operator+ para criar/editar) |
+| Upload falha | Verificar `MAX_FILE_SIZE_MB` no backend .env (padrão 500MB) |
+| Signed URL não gera | Verificar `PLAY_SIGNING_KEY` no backend .env |
+| Rate limit | Aguardar `Retry-After`; headers informam limite restante |
+
+---
+
+## 📄 Licença
+
+Proprietário — Uso interno autorizado.

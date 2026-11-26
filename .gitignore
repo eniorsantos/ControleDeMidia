@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.env
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Uploads (keep directory structure)
+backend-v2/uploads/*
+!backend-v2/uploads/.gitkeep
+!backend-v2/uploads/images/.gitkeep
+!backend-v2/uploads/videos/.gitkeep
+
+# Node
+media-admin-panel/node_modules/
+media-admin-panel/dist/
+media-admin-panel/.vite/
+media-player-app/node_modules/
+media-player-app/dist/
+media-player-app/.vite/
+
+# Docker
+docker-compose.override.yml
+
+# Test coverage
+htmlcov/
+.coverage
+.pytest_cache/
+
+# Misc
+*.pyc
+*.pyo
+*.pyd
