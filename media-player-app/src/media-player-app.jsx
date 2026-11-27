@@ -2874,7 +2874,9 @@ export default function App(){
       });
 
       const signedUrl = signedResp.signed_url; // ex: /api/v1/playlists/slug/play?exp=...&sig=...
-      const fullSignedUrl = `${resolvedBase}${signedUrl}`;
+      // signedUrl já inclui /api/v1/... — remover prefixo duplicado do resolvedBase
+      const baseNoApi = resolvedBase.replace(/\/api\/v1\/?$/, "");
+      const fullSignedUrl = `${baseNoApi}${signedUrl}`;
 
       // 2. Usa a signed URL (sem auth, mas com device_id header para rate limit)
       const deviceId = cfg.deviceId || "unknown";
@@ -3350,7 +3352,9 @@ export default function App(){
                           style={{flex:1}}>
                           <option value="">— Selecionar playlist —</option>
                           {playlists.map(p=>(
-                            <option key={p.id} value={p.slug}>{p.name}</option>
+                            <option key={p.id} value={p.slug} style={{background: p.campaign_id ? "transparent" : "var(--bg4)"}}>
+                              {p.name}{!p.campaign_id && " · sem campanha"}
+                            </option>
                           ))}
                         </select>
                         <button className="reload-btn"
@@ -3365,19 +3369,30 @@ export default function App(){
 
                       {/* ── Campanha para registrar inserções ── */}
                       <div style={{marginTop:8}}>
-                        <div className="sec-lbl" style={{marginBottom:4}}>REGISTRAR INSERÇÕES EM</div>
+                        <div className="sec-lbl" style={{marginBottom:4,display:"flex",alignItems:"center",gap:6}}>
+                          REGISTRAR INSERÇÕES EM
+                          {!playlist?.campaign_id && !playlistCampaignId && (
+                            <span style={{fontSize:8,color:"var(--amber)",background:"var(--amber)",padding:"1px 5px",borderRadius:"3px"}}>
+                              ⚠ SEM CAMPANHA
+                            </span>
+                          )}
+                        </div>
                         <select className="inp" value={playlistCampaignId}
                           onChange={e=>setPlaylistCampaignId(e.target.value)}
-                          style={{width:"100%",borderColor:playlistCampaignId?"var(--neon)":"var(--b2)"}}>
-                          <option value="">— Sem registro (só local) —</option>
+                          style={{width:"100%",borderColor:playlistCampaignId?"var(--neon)":(playlist?.campaign_id?"var(--b2)":"var(--amber)")}}>
+                          <option value="">— Selecione uma campanha —</option>
                           {campaigns.map(c=>(
                             <option key={c.id} value={String(c.id)}>[#{c.id}] {c.name}</option>
                           ))}
                         </select>
-                        <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:8,color:playlistCampaignId?"var(--neon)":"var(--muted2)",marginTop:4,letterSpacing:.5}}>
-                          {playlistCampaignId
-                            ? `✓ 1 inserção/mídia → camp#${playlistCampaignId}`
-                            : "Selecione uma campanha para enviar inserções"}
+                        <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:8,marginTop:4,letterSpacing:.5}}>
+                          {playlistCampaignId ? (
+                            <span style={{color:"var(--neon)"}}>✓ 1 inserção/mídia → camp#{playlistCampaignId}</span>
+                          ) : playlist?.campaign_id ? (
+                            <span style={{color:"var(--neon2)"}}>✓ Usando campanha da playlist: camp#{playlist.campaign_id}</span>
+                          ) : (
+                            <span style={{color:"var(--amber)"}}>⚠ Selecione uma campanha acima para registrar inserções</span>
+                          )}
                         </div>
                       </div>
                     </div>

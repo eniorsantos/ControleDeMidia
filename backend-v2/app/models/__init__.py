@@ -2,7 +2,7 @@ from sqlalchemy import (
     Column, Integer, String, Text, DateTime, Date, Time,
     Boolean, ForeignKey, Numeric, Enum as SAEnum, UniqueConstraint, JSON
 )
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, declared_attr
 from sqlalchemy.sql import func
 from app.database import Base
 import enum
@@ -215,7 +215,9 @@ class User(Base):
     agency         = relationship("Agency", backref="users")
     refresh_tokens = relationship("RefreshToken", back_populates="user", cascade="all, delete-orphan")
     audit_logs     = relationship("AuditLog",     back_populates="user", cascade="all, delete-orphan")
-    permissions    = relationship("UserPermission", back_populates="user", cascade="all, delete-orphan")
+    @declared_attr
+    def permissions(cls):
+        return relationship("UserPermission", back_populates="user", cascade="all, delete-orphan", foreign_keys=lambda: [UserPermission.user_id])
 
 
 # ─────────────────────────────────────────────
@@ -241,8 +243,8 @@ class UserPermission(Base):
         UniqueConstraint("user_id", "permission", name="uq_user_permission"),
     )
 
-    user      = relationship("User", back_populates="permissions", foreign_keys=[user_id])
-    grantor   = relationship("User", foreign_keys=[granted_by])
+    user      = relationship("User", back_populates="permissions", foreign_keys="UserPermission.user_id")
+    grantor   = relationship("User", foreign_keys="UserPermission.granted_by")
 
 
 class RefreshToken(Base):

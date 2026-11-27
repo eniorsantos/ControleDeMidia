@@ -207,6 +207,7 @@ async def list_logs(
     per_page:      int            = Query(50,   ge=1, le=100),
     playlist_slug: Optional[str]  = Query(None),
     media_id:      Optional[int]  = Query(None),
+    media_name:    Optional[str]  = Query(None),
     start_date:    Optional[date] = Query(None),
     end_date:      Optional[date] = Query(None),
     device_id:     Optional[str]  = Query(None),
@@ -219,6 +220,7 @@ async def list_logs(
     filters = []
     if playlist_slug: filters.append(PlaylistViewLog.playlist_slug == playlist_slug)
     if media_id:      filters.append(PlaylistViewLog.media_id == media_id)
+    if media_name:    filters.append(PlaylistViewLog.media_name.ilike(f"%{media_name}%"))
     if device_id:     filters.append(PlaylistViewLog.device_id == device_id)
     if start_date:    filters.append(func.date(PlaylistViewLog.viewed_at) >= start_date)
     if end_date:      filters.append(func.date(PlaylistViewLog.viewed_at) <= end_date)

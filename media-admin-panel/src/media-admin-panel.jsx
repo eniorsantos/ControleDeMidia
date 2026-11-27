@@ -1,20 +1,21 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
+import { PlaylistLogsPage } from "./PlaylistLogsPage.jsx";
 
 // ─── API CONFIG ────────────────────────────────────────────
-const API_BASE = "http://localhost:8000/api/v1";
+export const API_BASE = "http://localhost:8000/api/v1";
 
 // Token store — atualizado após login, lido por todas as requisições
-const tokenStore = { token: null };
+export const tokenStore = { token: null };
 
-function authHeaders(extra = {}) {
+export function authHeaders(extra = {}) {
   const h = { ...extra };
   if (tokenStore.token) h["Authorization"] = `Bearer ${tokenStore.token}`;
   return h;
 }
 
 // Dispara evento global quando recebe 401 — capturado pelo App para deslogar
-function handle401() {
+export function handle401() {
   window.dispatchEvent(new CustomEvent("auth:expired"));
 }
 
@@ -2141,9 +2142,8 @@ function slugify(str) {
 }
 
 function PlaylistForm({ initial = {}, onSave, onClose }) {
-  const [allMedia,     setAllMedia]     = useState([]);
-  const [allCampaigns, setAllCampaigns] = useState([]);
-  const [loadingData,  setLoadingData]  = useState(true);
+  const [allMedia, setAllMedia] = useState([]);
+  const [loadingData, setLoadingData] = useState(true);
   const [form, setForm] = useState({
     name:        initial.name        || "",
     slug:        initial.slug        || "",
@@ -2151,18 +2151,13 @@ function PlaylistForm({ initial = {}, onSave, onClose }) {
     status:      initial.status      || "active",
     loop:        initial.loop        !== undefined ? initial.loop    : true,
     shuffle:     initial.shuffle     !== undefined ? initial.shuffle : false,
-    campaign_id: initial.campaign_id ? String(initial.campaign_id) : "",
   });
   const [saving, setSaving] = useState(false);
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
 
   useEffect(() => {
-    Promise.all([
-      fetchAll("/media/"),
-      fetchAll("/campaigns/"),
-    ]).then(([mf, ca]) => {
+    fetchAll("/media/").then((mf) => {
       setAllMedia(mf);
-      setAllCampaigns(ca);
       setLoadingData(false);
     }).catch(() => setLoadingData(false));
   }, []);
@@ -2186,7 +2181,6 @@ function PlaylistForm({ initial = {}, onSave, onClose }) {
         status:      form.status,
         loop:        form.loop,
         shuffle:     form.shuffle,
-        campaign_id: form.campaign_id ? Number(form.campaign_id) : null,
       };
       const result = initial.id
         ? await api.patch(`/playlists/${initial.id}`, body)
@@ -2224,13 +2218,6 @@ function PlaylistForm({ initial = {}, onSave, onClose }) {
               <option value="active">Ativa</option>
               <option value="inactive">Inativa</option>
               <option value="archived">Arquivada</option>
-            </select>
-          </div>
-          <div className="form-group">
-            <label>Campanha vinculada</label>
-            <select value={form.campaign_id} onChange={set("campaign_id")}>
-              <option value="">— Nenhuma —</option>
-              {allCampaigns.map(c => <option key={c.id} value={String(c.id)}>[#{c.id}] {c.name}</option>)}
             </select>
           </div>
           <div className="form-group full"><label>Descrição</label>
@@ -2463,7 +2450,6 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
               </div>
               <div className="detail-row"><span className="detail-key">Loop</span><span className="detail-val">{detail.loop ? "✓ Sim" : "Não"}</span></div>
               <div className="detail-row"><span className="detail-key">Aleatório</span><span className="detail-val">{detail.shuffle ? "✓ Sim" : "Não"}</span></div>
-              <div className="detail-row"><span className="detail-key">Campanha</span><span className="detail-val">{detail.campaign_id ? `#${detail.campaign_id}` : "—"}</span></div>
               {detail.description && <div className="detail-row"><span className="detail-key">Descrição</span><span className="detail-val" style={{ color: "var(--muted)" }}>{detail.description}</span></div>}
               <div className="detail-row"><span className="detail-key">Total de itens</span>
                 <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 20, color: "var(--accent)", fontWeight: 800 }}>{detail.items?.length || 0}</span>
@@ -3457,25 +3443,27 @@ const ALL_PAGES = [
   { key: "media",      label: "Mídias",        icon: "🎬", roles: null },
   { key: "insertions", label: "Inserções",     icon: "📊", roles: null },
   { key: "stats",      label: "Estatísticas",  icon: "📈", roles: null },
-  { key: "webhooks",   label: "Webhooks",      icon: "🔔", roles: ["superadmin","admin","operator"] },
+  { key: "webhooks",    label: "Webhooks",      icon: "🔔", roles: ["superadmin","admin","operator"] },
+  { key: "playlistlogs", label: "Logs Playlist", icon: "📊", roles: ["superadmin","admin","operator"] },
   { key: "users",      label: "Usuários",      icon: "👥", roles: ["superadmin","admin"] },
   { key: "auditlog",   label: "Auditoria",     icon: "📋", roles: ["superadmin","admin"] },
   { key: "settings",   label: "Configurações", icon: "⚙", roles: null },
 ];
 
 const PAGE_TITLES = {
-  dashboard:  "Dashboard",
-  agencies:   "Agências",
-  clients:    "Clientes",
-  campaigns:  "Campanhas",
-  playlists:  "Playlists",
-  media:      "Arquivos de Mídia",
-  insertions: "Acumulador de Inserções",
-  stats:      "Estatísticas por Agência",
-  webhooks:   "Webhooks",
-  users:      "Usuários",
-  auditlog:   "Log de Auditoria",
-  settings:   "Configurações",
+  dashboard:    "Dashboard",
+  agencies:     "Agências",
+  clients:      "Clientes",
+  campaigns:    "Campanhas",
+  playlists:    "Playlists",
+  media:        "Arquivos de Mídia",
+  insertions:   "Acumulador de Inserções",
+  stats:        "Estatísticas por Agência",
+  webhooks:     "Webhooks",
+  playlistlogs: "Logs de Exibição (Playlist)",
+  users:        "Usuários",
+  auditlog:     "Log de Auditoria",
+  settings:     "Configurações",
 };
 
 const SESSION_KEY = "mediaos_session";
@@ -3713,18 +3701,19 @@ export default function App() {
           </div>
 
           <div className="content">
-            {activePage === "dashboard"  && <Dashboard />}
-            {activePage === "agencies"   && <AgenciesPage />}
-            {activePage === "clients"    && <ClientsPage />}
-            {activePage === "campaigns"  && <CampaignsPage />}
-            {activePage === "playlists"  && <PlaylistsPage />}
-            {activePage === "media"      && <MediaPage />}
-            {activePage === "insertions" && <InsertionsPage />}
-            {activePage === "stats"      && <StatsPage />}
-            {activePage === "webhooks"   && <WebhooksPage />}
-            {activePage === "users"      && canAdmin && <UsersPage currentUser={currentUser} />}
-            {activePage === "auditlog"   && canAdmin && <AuditLogPage />}
-            {activePage === "settings"   && <SettingsPage apiBase={apiBase} setApiBase={setApiBase} />}
+            {activePage === "dashboard"     && <Dashboard />}
+            {activePage === "agencies"      && <AgenciesPage />}
+            {activePage === "clients"       && <ClientsPage />}
+            {activePage === "campaigns"     && <CampaignsPage />}
+            {activePage === "playlists"     && <PlaylistsPage />}
+            {activePage === "media"         && <MediaPage />}
+            {activePage === "insertions"    && <InsertionsPage />}
+            {activePage === "stats"         && <StatsPage />}
+            {activePage === "webhooks"      && <WebhooksPage />}
+            {activePage === "playlistlogs"  && <PlaylistLogsPage />}
+            {activePage === "users"         && canAdmin && <UsersPage currentUser={currentUser} />}
+            {activePage === "auditlog"      && canAdmin && <AuditLogPage />}
+            {activePage === "settings"      && <SettingsPage apiBase={apiBase} setApiBase={setApiBase} />}
           </div>
         </main>
       </div>
