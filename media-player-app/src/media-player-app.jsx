@@ -165,6 +165,245 @@ async function queueUpdate(id, updates) {
   });
 }
 
+// ══════════════════════════════════════════════════════════════
+// MEDIA CACHE — IndexedDB para cache offline de mídias
+// ══════════════════════════════════════════════════════════════
+const MEDIA_CACHE_DB_NAME = "mediacast_media_cache";
+const MEDIA_CACHE_STORE = "media_files";
+const MEDIA_CACHE_VERSION = 1;
+const MEDIA_CACHE_MAX_SIZE_MB = 500; // 500MB max cache
+const MEDIA_CACHE_TTL_DAYS = 30; // 30 days TTL
+
+let mediaCacheDB = null;
+
+async function initMediaCacheDB() {
+  if (mediaCacheDB) return mediaCacheDB;
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(MEDIA_CACHE_DB_NAME, MEDIA_CACHE_VERSION);
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => { mediaCacheDB = req.result; resolve(mediaCacheDB); };
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(MEDIA_CACHE_STORE)) {
+        const store = db.createObjectStore(MEDIA_CACHE_STORE, { keyPath: "media_id" });
+        store.createIndex("playlist_slug", "playlist_slug", { unique: false });
+        store.createIndex("cached_at", "cached_at", { unique: false });
+        store.createIndex("last_accessed", "last_accessed", { unique: false });
+        store.createIndex("media_type", "media_type", { unique: false });
+        store.createIndex("size", "size", { unique: false });
+      }
+    };
+  });
+}
+
+async function mediaCacheGet(mediaId) {
+  const db = await initMediaCacheDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(MEDIA_CACHE_STORE, "readonly");
+    const store = tx.objectStore(MEDIA_CACHE_STORE);
+    const req = store.get(mediaId);
+    req.onsuccess = () => {
+      const item = req.result;
+      if (item) {
+        // Atualiza last_accessed para LRU
+        const updateTx = db.transaction(MEDIA_CACHE_STORE, "readwrite");
+        const updateStore = updateTx.objectStore(MEDIA_CACHE_STORE);
+        updateStore.put({ ...item, last_accessed: Date.now() });
+      }
+      resolve(item);
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function mediaCacheSet(mediaId, data) {
+  const db = await initMediaCacheDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(MEDIA_CACHE_STORE, "readwrite");
+    const store = tx.objectStore(MEDIA_CACHE_STORE);
+    const req = store.put({
+      media_id: mediaId,
+      ...data,
+      cached_at: data.cached_at || Date.now(),
+      last_accessed: Date.now(),
+    });
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function mediaCacheDelete(mediaId) {
+  const db = await initMediaCacheDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(MEDIA_CACHE_STORE, "readwrite");
+    const store = tx.objectStore(MEDIA_CACHE_STORE);
+    const req = store.delete(mediaId);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function mediaCacheGetAll() {
+  const db = await initMediaCacheDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(MEDIA_CACHE_STORE, "readonly");
+    const store = tx.objectStore(MEDIA_CACHE_STORE);
+    const req = store.getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function mediaCacheGetByPlaylist(playlistSlug) {
+  const db = await initMediaCacheDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(MEDIA_CACHE_STORE, "readonly");
+    const store = tx.objectStore(MEDIA_CACHE_STORE);
+    const index = store.index("playlist_slug");
+    const req = index.getAll(playlistSlug);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function mediaCacheGetStats() {
+  const db = await initMediaCacheDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(MEDIA_CACHE_STORE, "readonly");
+    const store = tx.objectStore(MEDIA_CACHE_STORE);
+    const countReq = store.count();
+    const getAllReq = store.getAll();
+    countReq.onsuccess = () => {
+      getAllReq.onsuccess = () => {
+        const items = getAllReq.result;
+        let totalSize = 0;
+        let totalCount = items.length;
+        let oldestAccess = Date.now();
+        let newestAccess = 0;
+        for (const item of items) {
+          totalSize += item.size || 0;
+          if (item.last_accessed < oldestAccess) oldestAccess = item.last_accessed;
+          if (item.last_accessed > newestAccess) newestAccess = item.last_accessed;
+        }
+        resolve({
+          count: totalCount,
+          totalSizeBytes: totalSize,
+          totalSizeMB: (totalSize / (1024 * 1024)).toFixed(2),
+          oldestAccess: oldestAccess === Date.now() ? null : oldestAccess,
+          newestAccess,
+        });
+      };
+      getAllReq.onerror = () => reject(getAllReq.error);
+    };
+    countReq.onerror = () => reject(countReq.error);
+  });
+}
+
+// Cleanup: remove expired entries and enforce max size (LRU)
+async function mediaCacheCleanup() {
+  const db = await initMediaCacheDB();
+  const now = Date.now();
+  const ttlMs = MEDIA_CACHE_TTL_DAYS * 24 * 60 * 60 * 1000;
+  const maxSizeBytes = MEDIA_CACHE_MAX_SIZE_MB * 1024 * 1024;
+
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(MEDIA_CACHE_STORE, "readwrite");
+    const store = tx.objectStore(MEDIA_CACHE_STORE);
+    const getAllReq = store.getAll();
+
+    getAllReq.onsuccess = () => {
+      const items = getAllReq.result;
+      let totalSize = 0;
+
+      // 1. Remove expired entries
+      for (const item of items) {
+        if (now - (item.cached_at || 0) > ttlMs) {
+          store.delete(item.media_id);
+        } else {
+          totalSize += item.size || 0;
+        }
+      }
+
+      // 2. If still over max size, remove LRU entries
+      if (totalSize > maxSizeBytes) {
+        const validItems = items
+          .filter(i => now - (i.cached_at || 0) <= ttlMs)
+          .sort((a, b) => (a.last_accessed || 0) - (b.last_accessed || 0)); // LRU first
+
+        for (const item of validItems) {
+          if (totalSize <= maxSizeBytes) break;
+          store.delete(item.media_id);
+          totalSize -= item.size || 0;
+        }
+      }
+      resolve();
+    };
+    getAllReq.onerror = () => reject(getAllReq.error);
+  });
+}
+
+// Download and cache a single media file
+async function mediaCacheDownload(media, playlistSlug, apiBase) {
+  try {
+    // Check if already cached
+    const existing = await mediaCacheGet(media.id);
+    if (existing) {
+      // Update playlist_slug if different
+      if (existing.playlist_slug !== playlistSlug) {
+        await mediaCacheSet(media.id, { ...existing, playlist_slug: playlistSlug });
+      }
+      return existing;
+    }
+
+    const sub = media.media_type === "video" ? "videos" : "images";
+    const baseNoApi = apiBase.replace(/\/api\/v1\/?$/, "");
+    const url = `${baseNoApi}/uploads/${sub}/${media.stored_name}`;
+
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const blob = await response.blob();
+    const arrayBuffer = await blob.arrayBuffer();
+
+    // Store in IndexedDB
+    await mediaCacheSet(media.id, {
+      media_id: media.id,
+      playlist_slug: playlistSlug,
+      media_type: media.media_type,
+      original_name: media.original_name,
+      stored_name: media.stored_name,
+      mime_type: blob.type,
+      size: blob.size,
+      data: arrayBuffer,
+    });
+
+    return await mediaCacheGet(media.id);
+  } catch (e) {
+    console.warn(`[MediaCache] Falha ao baixar ${media.original_name}:`, e.message);
+    return null;
+  }
+}
+
+// Get cached URL (blob URL) for a media item
+async function mediaCacheGetUrl(mediaId) {
+  const item = await mediaCacheGet(mediaId);
+  if (!item || !item.data) return null;
+  const blob = new Blob([item.data], { type: item.mime_type });
+  return URL.createObjectURL(blob);
+}
+
+// Preload all media for a playlist
+async function mediaCachePreloadPlaylist(mediaFiles, playlistSlug, apiBase, onProgress) {
+  const results = { cached: 0, failed: 0, total: mediaFiles.length };
+  for (let i = 0; i < mediaFiles.length; i++) {
+    const media = mediaFiles[i];
+    const cached = await mediaCacheDownload(media, playlistSlug, apiBase);
+    if (cached) results.cached++; else results.failed++;
+    if (onProgress) onProgress(results, media);
+  }
+  return results;
+}
+
 async function queueDelete(id) {
   const db = await initQueueDB();
   return new Promise((resolve, reject) => {
@@ -1338,6 +1577,9 @@ select.inp.pl-sel:focus{border-color:var(--neon3);box-shadow:0 0 0 2px #b060ff15
 
 /* ── HTML BADGE ──────────────────────────────────────────── */
 .html-badge{position:absolute;top:4px;right:6px;z-index:3;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--neon2);background:#00c0ff18;border:1px solid #00c0ff30;padding:1px 5px;border-radius:3px;letter-spacing:.5px}
+
+/* ── CACHE BADGE ──────────────────────────────────────────── */
+.cache-badge{position:absolute;top:4px;right:24px;z-index:3;font-size:10px;color:var(--green);text-shadow:0 0 4px var(--green);background:rgba(0,0,0,.6);border:1px solid var(--green);padding:1px 4px;border-radius:3px;animation:pulse 1.5s ease-in-out infinite}
 `;
 
 
@@ -1412,9 +1654,63 @@ const GRID_LAYOUTS = [
   { key:"3x2",  ico:"⊕",  sub:"3×2",   cls:"g3x2",  slots:6 },
 ];
 
+// ══════════════════════════════════════════════════════════════
+// MEDIA CACHE HOOK — retorna URL (cache ou rede) para uma mídia
+// ══════════════════════════════════════════════════════════════
+function useMediaUrl(media, apiBase, isOnline) {
+  const [url, setUrl] = useState(null);
+  const [isCached, setIsCached] = useState(false);
+
+  useEffect(() => {
+    if (!media) { setUrl(null); setIsCached(false); return; }
+    let cancelled = false;
+
+    async function loadUrl() {
+      const isHTML = media.media_type === "html" || media.original_name?.endsWith(".html");
+      if (isHTML) {
+        // HTML não é cacheado (precisa de servidor para scripts)
+        const base = apiBase.replace("/api/v1", "");
+        if (!cancelled) setUrl(`${base}/uploads/html/${media.stored_name}`);
+        return;
+      }
+
+      if (!isOnline) {
+        // Offline: tenta cache
+        const cachedUrl = await mediaCacheGetUrl(media.id);
+        if (cachedUrl && !cancelled) {
+          setUrl(cachedUrl);
+          setIsCached(true);
+          return;
+        }
+      }
+
+      // Online ou cache miss: usa URL de rede
+      const base = apiBase.replace("/api/v1", "");
+      const sub = media.media_type === "video" ? "videos" : "images";
+      const networkUrl = `${base}/uploads/${sub}/${media.stored_name}`;
+
+      if (!cancelled) {
+        setUrl(networkUrl);
+        setIsCached(false);
+
+        // Se online, tenta baixar em background para cache futuro
+        if (isOnline) {
+          mediaCacheDownload(media, "", apiBase).catch(() => {});
+        }
+      }
+    }
+
+    loadUrl();
+    return () => { cancelled = true; };
+  }, [media?.id, apiBase, isOnline]);
+
+  return { url, isCached };
+}
+
 // ── GridCell — renderiza mídia num slot da grade ──────────────
-function GridCell({ media, apiBase, label, fitMode, showTimer, itemSecs }) {
+function GridCell({ media, apiBase, label, fitMode, showTimer, itemSecs, isOnline }) {
   const [timeLeft, setTimeLeft] = useState(itemSecs || 0);
+  const { url, isCached } = useMediaUrl(media, apiBase, isOnline);
 
   useEffect(() => {
     if (!showTimer || !itemSecs) return;
@@ -1432,16 +1728,21 @@ function GridCell({ media, apiBase, label, fitMode, showTimer, itemSecs }) {
     );
   }
 
-  const base  = apiBase.replace("/api/v1", "");
-  const isHTML= media.media_type === "html" || media.original_name?.endsWith(".html");
-  const sub   = media.media_type === "video" ? "videos" : "images";
-  const url   = isHTML
-    ? `${base}/uploads/html/${media.stored_name}`
-    : `${base}/uploads/${sub}/${media.stored_name}`;
+  if (!url) {
+    return (
+      <div className="grid-cell">
+        <div className="grid-cell-empty">CARREGANDO...</div>
+        <div className="grid-cell-lbl">{label}</div>
+      </div>
+    );
+  }
+
+  const isHTML = media.media_type === "html" || media.original_name?.endsWith(".html");
 
   return (
     <div className="grid-cell">
       <div className="grid-cell-lbl">{label}</div>
+      {isCached && <div className="cache-badge" title="Offline cache">◉</div>}
       {isHTML ? (
         <>
           <iframe src={url} title={media.original_name} sandbox="allow-scripts allow-same-origin" />
@@ -1947,13 +2248,14 @@ const SPLIT_LAYOUTS=[
   {key:"v2",    ico:"⬒",  sub:"V×2",   cls:"v2"},
   {key:"pip-lg",ico:"⧉",  sub:"PiP+",  cls:"pip-lg"},
 ];
-function SplitCell({media,apiBase,label,fitMode}){
+function SplitCell({media,apiBase,label,fitMode,isOnline}){
   if(!media) return <div className="split-cell"><div className="split-empty">SLOT VAZIO</div></div>;
-  const sub=media.media_type==="video"?"videos":"images";
-  const url=`${apiBase.replace("/api/v1","")}/uploads/${sub}/${media.stored_name}`;
+  const { url, isCached } = useMediaUrl(media, apiBase, isOnline);
+  if(!url) return <div className="split-cell"><div className="split-empty">CARREGANDO...</div></div>;
   return(
     <div className="split-cell">
       <div className="split-cell-lbl">{label}</div>
+      {isCached && <div className="cache-badge" title="Offline cache" style={{fontSize:10}}>◉</div>}
       {media.media_type==="video"
         ?<video src={url} autoPlay muted loop playsInline crossOrigin="anonymous" style={{objectFit:fitMode}}/>
         :<img src={url} alt={media.original_name} style={{objectFit:fitMode}}/>
@@ -2685,6 +2987,44 @@ export default function App(){
   const[reconnecting,setReconnecting]=useState(false);
   const[reconnectAttempt,setReconnectAttempt]=useState(0);
 
+  // ── Network / Cache ──────────────────────────────────────────
+  const[isOnline,setIsOnline]=useState(typeof navigator !== "undefined" ? navigator.onLine : true);
+  const[cacheStats,setCacheStats]=useState({ count: 0, totalSizeMB: "0", cachedCount: 0 });
+  const[cachePreloading,setCachePreloading]=useState(false);
+  const[cachePreloadProgress,setCachePreloadProgress]=useState({ cached: 0, total: 0, current: null });
+
+  // Network listener
+  useEffect(() => {
+    const handleOnline = () => { setIsOnline(true); toast.ok("CONEXÃO RESTAURADA — ONLINE"); addLog("Rede: ONLINE","ok"); };
+    const handleOffline = () => { setIsOnline(false); toast.warn("SEM CONEXÃO — MODO OFFLINE"); addLog("Rede: OFFLINE — usando cache","warn"); };
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
+
+  // Periodic cache stats update
+  useInterval(async () => {
+    try {
+      const stats = await mediaCacheGetStats();
+      setCacheStats({ count: stats.count, totalSizeMB: stats.totalSizeMB, cachedCount: stats.count });
+    } catch (e) {
+      console.warn("[MediaCache] Falha ao obter stats:", e);
+    }
+  }, 30000);
+
+  // Cache cleanup every hour
+  useInterval(async () => {
+    try {
+      await mediaCacheCleanup();
+      addLog("Cache: limpeza automática concluída","info");
+    } catch (e) {
+      console.warn("[MediaCache] Falha na limpeza:", e);
+    }
+  }, 60 * 60 * 1000);
+
   // ── Insertions ─────────────────────────────────────────────
   const[todayIns,setTodayIns]=useState(0);
   const[pendingSync,setPendingSync]=useState(0);
@@ -2913,6 +3253,22 @@ export default function App(){
       setPlaylistImgDurs(durs);
       setMediaFiles(finalMfs);
       setCurIdx(0); setProgress(0); setDuration(0); setCurTime(0);
+
+      // Preload media into cache for offline playback
+      if (finalMfs.length > 0) {
+        setCachePreloading(true);
+        setCachePreloadProgress({ cached: 0, total: finalMfs.length, current: null });
+        mediaCachePreloadPlaylist(finalMfs, slug, resolvedBase, (progress, currentMedia) => {
+          setCachePreloadProgress({ ...progress, current: currentMedia?.original_name || null });
+        }).then(results => {
+          setCachePreloading(false);
+          addLog(`Cache: ${results.cached}/${results.total} mídias baixadas (${results.failed} falharam)`,"ok");
+          toast.info(`CACHE: ${results.cached}/${results.total} mídias prontas para offline`);
+        }).catch(e => {
+          setCachePreloading(false);
+          addLog(`Cache preload error: ${e.message}`,"warn");
+        });
+      }
 
       if(finalMfs.length > 0){
         setPlaying(true);
@@ -3227,6 +3583,9 @@ export default function App(){
     return`${apiBaseRef.current.replace("/api/v1","")}/uploads/${sub}/${curMedia.stored_name}`;
   },[curMedia,apiBase]); // apiBase no dep array para reagir quando mudar
 
+  // Hook para URL com cache do media principal
+  const { url: mainMediaUrl, isCached: mainMediaCached } = useMediaUrl(curMedia, apiBaseRef.current, isOnline);
+
   const stageStyle=resConf.key==="fill"
     ?{}
     :{width:resConf.w,height:resConf.h,maxWidth:"100%",maxHeight:"100%"};
@@ -3291,7 +3650,7 @@ export default function App(){
 
             {/* Sidebar sub-tabs */}
             <div className="sb-tabs">
-              {[["campaign","📡"],["player","🎛"],["queue","📋"],["schedule","📅"],["stats","📊"]].map(([k,l])=>(
+              {[["campaign","📡"],["player","🎛"],["queue","📋"],["schedule","📅"],["stats","📊"],["cache","💾"]].map(([k,l])=>(
                 <button key={k} className={`sb-tab-btn${sbTab===k?" active":""}`} onClick={()=>setSbTab(k)} title={k.toUpperCase()}>{l}</button>
               ))}
               {mode==="playlist"&&selPlaylistSlug&&(
@@ -3526,6 +3885,17 @@ export default function App(){
             {sbTab==="queue"&&<PanelQueue queue={queue} setQueue={setQueue} campaigns={campaigns} selId={selId} setSelId={setSelId}/>}
             {sbTab==="schedule"&&<PanelScheduler campaign={campaign} weekData={weekData}/>}
             {sbTab==="stats"&&<PanelStats todayIns={todayIns} weekData={weekData} campaign={campaign} pendingSync={pendingSync} syncStatus={syncStatus} doSync={doSync}/>}
+            {sbTab==="cache"&&<PanelCache
+              cacheStats={cacheStats}
+              cachePreloading={cachePreloading}
+              cachePreloadProgress={cachePreloadProgress}
+              isOnline={isOnline}
+              mediaFiles={mediaFiles}
+              selPlaylistSlug={selPlaylistSlug}
+              apiBase={apiBaseRef.current}
+              addLog={addLog}
+              toast={toast}
+            />}
             {sbTab==="playlistqueue"&&<PanelPlaylistQueue
               playlist={playlist}
               playlistItems={mediaFiles}
@@ -3601,6 +3971,7 @@ export default function App(){
                       fitMode={cfg.fitMode}
                       showTimer={kiosk&&cfg.kioskTimer&&m?.media_type==="image"}
                       itemSecs={durSecs}
+                      isOnline={isOnline}
                     />
                   ))}
                 </div>
@@ -3615,6 +3986,7 @@ export default function App(){
                 style={resConf.key!=="fill"?stageStyle:undefined}>
                 {(()=>{
                   const isHTML=curMedia.media_type==="html"||curMedia.original_name?.endsWith(".html");
+                  const srcUrl = mainMediaUrl || mediaUrl; // fallback para URL de rede se cache não disponível
                   if(isHTML) return(
                     <>
                       <iframe
@@ -3626,12 +3998,12 @@ export default function App(){
                     </>
                   );
                   if(curMedia.media_type==="video") return(
-                    <video ref={videoRef} src={mediaUrl} autoPlay={playing} playsInline crossOrigin="anonymous"
+                    <video ref={videoRef} src={srcUrl} autoPlay={playing} playsInline crossOrigin="anonymous"
                       onEnded={onEnded} onTimeUpdate={onTimeUpdate} onLoadedMetadata={onLoadedMeta}
                       onError={()=>{toast.err("ERRO AO CARREGAR VÍDEO");addLog(`Erro: ${curMedia.original_name}`,"err");goNext("insertion");}}/>
                   );
                   return(
-                    <img src={mediaUrl} alt={curMedia.original_name}
+                    <img src={srcUrl} alt={curMedia.original_name}
                       onError={()=>{toast.err("ERRO AO CARREGAR IMAGEM");addLog(`Erro: ${curMedia.original_name}`,"err");}}/>
                   );
                 })()}
@@ -3744,13 +4116,14 @@ export default function App(){
               const nextIdx=(curIdx+1)%mediaFiles.length;
               const nextMedia=mediaFiles[nextIdx];
               if(!nextMedia||nextMedia.id===curMedia.id)return null;
-              const sub=nextMedia.media_type==="video"?"videos":"images";
-              const url=`${apiBase.replace("/api/v1","")}/uploads/${sub}/${nextMedia.stored_name}`;
+              // Use cached URL if available
+              const { url: pipUrl } = useMediaUrl(nextMedia, apiBaseRef.current, isOnline);
+              const srcUrl = pipUrl || `${apiBase.replace("/api/v1","")}/uploads/${nextMedia.media_type==="video"?"videos":"images"}/${nextMedia.stored_name}`;
               return(
                 <div className="pip">
                   <div className="pip-lbl">PRÓXIMA</div>
                   <button className="pip-close" onClick={e=>{e.stopPropagation();setCfg(c=>({...c,pip:false}))}}>×</button>
-                  {nextMedia.media_type==="video"?<video src={url} muted autoPlay loop playsInline crossOrigin="anonymous"/>:<img src={url} alt="preview"/>}
+                  {nextMedia.media_type==="video"?<video src={srcUrl} muted autoPlay loop playsInline crossOrigin="anonymous"/>:<img src={srcUrl} alt="preview"/>}
                 </div>
               );
             })()}
@@ -3826,5 +4199,194 @@ export default function App(){
       {showHotkeys&&<HotkeysModal onClose={()=>setShowHotkeys(false)}/>}
       {showReport&&<ReportModal campaign={campaign} weekData={weekData} todayIns={todayIns} logs={logs} onClose={()=>setShowReport(false)}/>}
     </>
+  );
+}
+// ═══════════════════════════════════════════════════════════════
+// PANEL CACHE — Gerenciamento de cache offline
+// ═══════════════════════════════════════════════════════════════
+function PanelCache({ cacheStats, cachePreloading, cachePreloadProgress, isOnline, mediaFiles, selPlaylistSlug, apiBase, addLog, toast }) {
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRefreshStats = async () => {
+    setRefreshing(true);
+    try {
+      const stats = await mediaCacheGetStats();
+      addLog(`Cache: ${stats.count} itens · ${stats.totalSizeMB} MB`,"info");
+    } catch (e) {
+      addLog(`Cache refresh error: ${e.message}`,"err");
+    }
+    setRefreshing(false);
+  };
+
+  const handleClearCache = async () => {
+    if (!confirm("Limpar todo o cache de mídia? Isso removerá todos os arquivos offline.")) return;
+    try {
+      const db = await initMediaCacheDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(MEDIA_CACHE_STORE, "readwrite");
+        const store = tx.objectStore(MEDIA_CACHE_STORE);
+        const req = store.clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+      addLog("Cache limpo completamente","ok");
+      toast.ok("CACHE LIMPO");
+      handleRefreshStats();
+    } catch (e) {
+      addLog(`Erro ao limpar cache: ${e.message}`,"err");
+      toast.err("FALHA AO LIMPAR CACHE");
+    }
+  };
+
+  const handlePreloadAll = async () => {
+    if (!selPlaylistSlug || mediaFiles.length === 0) {
+      toast.warn("Nenhuma playlist carregada");
+      return;
+    }
+    setCachePreloading(true);
+    setCachePreloadProgress({ cached: 0, total: mediaFiles.length, current: null });
+    try {
+      const results = await mediaCachePreloadPlaylist(mediaFiles, selPlaylistSlug, apiBase, (progress) => {
+        setCachePreloadProgress({ ...progress, current: progress.current?.original_name || null });
+      });
+      addLog(`Cache preload: ${results.cached}/${results.total} mídias`,"ok");
+      toast.ok(`CACHE: ${results.cached}/${results.total} mídias baixadas`);
+    } catch (e) {
+      addLog(`Cache preload error: ${e.message}`,"err");
+      toast.err("FALHA NO PRELOAD");
+    } finally {
+      setCachePreloading(false);
+      handleRefreshStats();
+    }
+  };
+
+  const handleCleanup = async () => {
+    try {
+      await mediaCacheCleanup();
+      addLog("Cache: limpeza manual concluída","ok");
+      toast.ok("LIMPEZA CONCLUÍDA");
+      handleRefreshStats();
+    } catch (e) {
+      addLog(`Cache cleanup error: ${e.message}`,"err");
+      toast.err("FALHA NA LIMPEZA");
+    }
+  };
+
+  return (
+    <div className="sb-scroll">
+      {/* Network Status */}
+      <div className="sec">
+        <div className="sec-lbl">STATUS DE REDE</div>
+        <div style={{display:"flex",alignItems:"center",gap:10,padding:"10px 0"}}>
+          <div className={`dot${isOnline?" on":" off"}`} style={{width:12,height:12}}/>
+          <span style={{fontSize:14,fontWeight:600,color:isOnline?"var(--green)":"var(--red)"}}>
+            {isOnline ? "ONLINE" : "OFFLINE (MODO CACHE)"}
+          </span>
+        </div>
+        <div style={{fontSize:11,color:"var(--muted3)",marginTop:4}}>
+          {isOnline
+            ? "Conexão ativa — mídias serão baixadas automaticamente"
+            : "Sem conexão — exibindo apenas mídias em cache"}
+        </div>
+      </div>
+
+      {/* Cache Stats */}
+      <div className="sec">
+        <div className="sec-lbl" style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          ESTATÍSTICAS DO CACHE
+          <button className="btn btn-ghost btn-sm" onClick={handleRefreshStats} disabled={refreshing} title="Atualizar">
+            {refreshing?"⟳":"↻"}
+          </button>
+        </div>
+        <div className="stat-grid" style={{gridTemplateColumns:"1fr 1fr"}}>
+          <div className="stat-card">
+            <div className="stat-num" style={{color:"var(--neon)"}}>{cacheStats.count || 0}</div>
+            <div className="stat-lbl">ITENS EM CACHE</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-num" style={{color:"var(--amber)"}}>{cacheStats.totalSizeMB || "0"} MB</div>
+            <div className="stat-lbl">TAMANHO TOTAL</div>
+            <div className="stat-sub">Máx: {MEDIA_CACHE_MAX_SIZE_MB} MB</div>
+          </div>
+        </div>
+        {cacheStats.oldestAccess && (
+          <div style={{fontSize:10,color:"var(--muted3)",marginTop:8,display:"flex",flexDirection:"column",gap:2}}>
+            <div>Mais antigo: {new Date(cacheStats.oldestAccess).toLocaleString("pt-BR")}</div>
+            <div>Mais recente: {new Date(cacheStats.newestAccess).toLocaleString("pt-BR")}</div>
+            <div>TTL: {MEDIA_CACHE_TTL_DAYS} dias</div>
+          </div>
+        )}
+      </div>
+
+      {/* Preload Progress */}
+      {cachePreloading && (
+        <div className="sec">
+          <div className="sec-lbl">PRELOAD EM ANDAMENTO</div>
+          <div style={{marginTop:8}}>
+            <div style={{display:"flex",justifyContent:"space-between",fontSize:11,marginBottom:4}}>
+              <span>{cachePreloadProgress.cached} / {cachePreloadProgress.total}</span>
+              <span>{Math.round((cachePreloadProgress.cached / cachePreloadProgress.total) * 100)}%</span>
+            </div>
+            <div style={{height:6,background:"var(--b2)",borderRadius:3,overflow:"hidden"}}>
+              <div style={{
+                height:"100%",
+                width:`${(cachePreloadProgress.cached / cachePreloadProgress.total) * 100}%`,
+                background:"var(--neon)",
+                transition:"width .3s ease"
+              }}/>
+            </div>
+            {cachePreloadProgress.current && (
+              <div style={{fontSize:9,color:"var(--muted3)",marginTop:4,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
+                {cachePreloadProgress.current}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Actions */}
+      <div className="sec">
+        <div className="sec-lbl">AÇÕES</div>
+        <div style={{display:"flex",flexDirection:"column",gap:6}}>
+          <button className="btn btn-primary" onClick={handlePreloadAll} disabled={cachePreloading || !selPlaylistSlug || mediaFiles.length === 0}>
+            {cachePreloading ? "⟳ PRELOAD..." : `⬇ BAIXAR ${mediaFiles.length} MÍDIA(S) DA PLAYLIST`}
+          </button>
+          <button className="btn btn-ghost" onClick={handleCleanup} disabled={cachePreloading}>
+            🧹 LIMPEZA (expirados + LRU)
+          </button>
+          <button className="btn btn-danger" onClick={handleClearCache} disabled={cachePreloading}>
+            🗑 LIMPAR TODO O CACHE
+          </button>
+        </div>
+      </div>
+
+      {/* Media list in playlist */}
+      {selPlaylistSlug && mediaFiles.length > 0 && (
+        <div className="sec">
+          <div className="sec-lbl">MÍDIAS DA PLAYLIST ATUAL</div>
+          <div style={{maxHeight:200,overflow:"auto",display:"flex",flexDirection:"column",gap:4}}>
+            {mediaFiles.map((m,i) => (
+              <div key={m.id} style={{
+                display:"flex",alignItems:"center",gap:8,padding:"6px 8px",
+                background:"var(--b2)",borderRadius:6,fontSize:10,
+                border:"1px solid var(--b3)"
+              }}>
+                <span style={{width:18,textAlign:"center",fontFamily:"'Share Tech Mono',monospace",color:"var(--muted)"}}>{i+1}.</span>
+                <div style={{flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+                  {m.original_name}
+                </div>
+                <span style={{
+                  fontSize:9,padding:"1px 5px",borderRadius:3,
+                  background: isOnline ? "var(--green)" : "var(--amber)",
+                  color: isOnline ? "var(--bg)" : "var(--bg)"
+                }}>
+                  {isOnline ? "ONLINE" : "CACHE"}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
