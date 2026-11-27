@@ -1,8 +1,8 @@
-# 📺 MediaCast — Digital Signage Player v3.1
+# 📺 MediaCast — Digital Signage Player v3.2
 
-Player profissional para Digital Signage com **multi-mode**, **split-screen**, **outbox persistente**, **NTP multi-source** e **queue com drag-drop**.
+Player profissional para Digital Signage com **multi-mode**, **split-screen**, **outbox persistente**, **NTP multi-source**, **queue com drag-drop** e **cache offline de mídia**.
 
-**Novidades v3.1:** Queue persistence (IndexedDB + scheduling), Drag-drop reorder, Panel Playlist Queue, Signed URLs + Rate Limit, Idempotência + ACK, NTP Stratum badges.
+**Novidades v3.2:** Cache offline IndexedDB (500MB, TTL 30d, LRU), Network Detection ONLINE/OFFLINE, `useMediaUrl` hook, PanelCache sidebar tab, Auto-preload playlist, Cache badge UI.
 
 ---
 
@@ -128,6 +128,32 @@ const response = await fetch(`${apiBase}${signed_url}`, {
 // 3. Fallback compatível se signed URL expirar/inválida
 ```
 
+### Cache Offline de Mídia (NOVO v3.2)
+```javascript
+// IndexedDB: mediacast_media_cache / media_files
+// Config: 500MB max, TTL 30 dias, LRU eviction
+
+// Download automático ao carregar playlist
+await mediaCachePreloadPlaylist(mediaFiles, slug, apiBase, onProgress);
+// onProgress({ cached, total, current: mediaName })
+
+// Hook useMediaUrl — retorna blob URL se offline, network URL se online
+const { url, isCached } = useMediaUrl(media, apiBase, isOnline);
+// <video src={url} /> ou <img src={url} />
+
+// Network detection
+window.addEventListener("online",  () => { setIsOnline(true);  toast.ok("ONLINE"); });
+window.addEventListener("offline", () => { setIsOnline(false); toast.warn("OFFLINE — MODO CACHE"); });
+
+// PanelCache (Sidebar 💾)
+- Network status: 🟢 ONLINE / 🔴 OFFLINE (MODO CACHE)
+- Stats: itens em cache, tamanho total (MB), mais antigo/recente, TTL
+- Preload: ⬇ BAIXAR N MÍDIAS DA PLAYLIST (com progress bar)
+- Cleanup: 🧹 LIMPEZA (expirados + LRU)
+- Clear: 🗑 LIMPAR TODO O CACHE
+- Lista mídias: status ONLINE/CACHE por item
+```
+
 ---
 
 ## 🎮 Interface — Sidebar Tabs
@@ -137,9 +163,10 @@ const response = await fetch(`${apiBase}${signed_url}`, {
 | **Campaign** | 📡 | API endpoint, seletor campanha/playlist, agendamento, inserções |
 | **Player** | 🎛 | Config: volume, loop, shuffle, PiP, split-screen, ticker, overlay, scanlines |
 | **Queue** | 📋 | Fila multi-campanha (campanha mode) |
-| **📋 Playlist Queue** | 📋 | **NOVO** — Fila persistente da playlist ativa (drag-drop, agendamento, status) |
+| **📋 Playlist Queue** | 📋 | Fila persistente da playlist ativa (drag-drop, agendamento, status) |
 | **Schedule** | 📅 | Calendário semanal + janela diária |
 | **Stats** | 📊 | Inserções hoje/semana, gráfico, sync status |
+| **💾 Cache** | 💾 | **NOVO v3.2** — Cache offline mídia: stats, preload, cleanup, network status |
 
 ---
 
@@ -171,6 +198,7 @@ const response = await fetch(`${apiBase}${signed_url}`, {
 |----------|-------|-------|---------|-----------|
 | `mediacast_outbox` | `playlist_logs` | `id` (auto) | `synced`, `playlist_slug`, `device_id`, `created_at` | Logs de exibição para retry |
 | `mediacast_queue` | `playlist_queue` | `id` (auto) | `playlist_slug`, `device_id`, `position`, `scheduled_at`, `status` | Fila persistente da playlist |
+| `mediacast_media_cache` | `media_files` | `media_id` | `playlist_slug`, `cached_at`, `last_accessed`, `media_type`, `size` | **NOVO v3.2** Cache offline mídia |
 
 ### Outbox Schema
 ```javascript
@@ -209,6 +237,27 @@ const response = await fetch(`${apiBase}${signed_url}`, {
   play_count: 0,
   created_at: 1701000000000
 }
+```
+
+### Media Cache Schema (NOVO v3.2)
+```javascript
+{
+  media_id: 42,               // PK
+  playlist_slug: "slug",
+  media_type: "video",        // image | video | html
+  original_name: "video.mp4",
+  stored_name: "uuid.mp4",
+  mime_type: "video/mp4",
+  size: 5242880,              // bytes
+  data: ArrayBuffer,          // blob content
+  cached_at: 1701000000000,   // timestamp
+  last_accessed: 1701000000000 // timestamp (LRU)
+}
+
+// Limpeza automática:
+// - TTL: 30 dias (MEDIA_CACHE_TTL_DAYS)
+// - Max size: 500MB (MEDIA_CACHE_MAX_SIZE_MB) → LRU eviction
+// - Roda a cada 1h (useInterval)
 ```
 
 ---
@@ -307,8 +356,20 @@ npm run preview
 
 ---
 
-## 📝 Changelog v3.1
+## 📝 Changelog
 
+### v3.2 (2026-11)
+| Área | Mudança |
+|------|---------|
+| **Media Cache** | IndexedDB `mediacast_media_cache` (500MB, TTL 30d, LRU) |
+| **Network Detection** | Event listeners online/offline + toast notifications |
+| **useMediaUrl Hook** | Retorna blob URL offline, network URL online |
+| **PanelCache** | Nova aba sidebar 💾: stats, preload, cleanup, clear, media list |
+| **Auto Preload** | loadPlaylist() dispara download automático de todas mídias |
+| **GridCell/SplitCell** | Usam useMediaUrl + badge ◉ cacheado |
+| **CSS** | `.cache-badge` com animação pulse |
+
+### v3.1 (2026-11)
 | Área | Mudança |
 |------|---------|
 | **Queue** | IndexedDB `mediacast_queue` + drag-drop nativo + agendamento + status machine |

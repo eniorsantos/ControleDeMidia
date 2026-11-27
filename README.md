@@ -248,6 +248,28 @@ syncOutboxLogs(base) → { sent, failed }
 → ACK periódico: POST /playlist-logs/ack { log_ids }
 ```
 
+### Cache Offline de Mídia (NOVO v3.2)
+```javascript
+// IndexedDB: mediacast_media_cache / media_files
+// Config: 500MB max, TTL 30 dias, LRU eviction
+
+Features:
+✅ Download automático ao carregar playlist (loadPlaylist)
+✅ Preload manual via sidebar "💾 Cache"
+✅ useMediaUrl hook: blob URL offline, network URL online
+✅ GridCell/SplitCell mostram badge ◉ quando cacheado
+✅ Network listeners: toast ONLINE/OFFLINE + auto-switch
+✅ Stats periódicas (30s) + cleanup automático (1h)
+✅ PanelCache: actions preload/cleanup/clear + lista mídias
+
+Storage Schema:
+{
+  media_id, playlist_slug, media_type, original_name,
+  stored_name, mime_type, size, data: ArrayBuffer,
+  cached_at, last_accessed
+}
+```
+
 ---
 
 ## 📡 Endpoints Principais
@@ -504,6 +526,7 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 | 2026-11 | v3.1 | Player | **NTP Multi-source** (Cloudflare/Google/WorldTimeAPI) + Stratum badges |
 | 2026-11 | v3.1 | Player | **Outbox Pattern** IndexedDB para logs + retry exponencial + ACK |
 | 2026-11 | v3.1 | Player | **Signed URLs + Rate Limit** integração completa com backend v2.1 |
+| 2026-11 | v3.2 | Player | **Cache Offline Mídia** IndexedDB (500MB, TTL 30d, LRU) + Network Detection |
 
 ---
 
