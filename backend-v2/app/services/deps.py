@@ -219,6 +219,13 @@ require_playlist_delete   = require_permission(Permission.PLAYLIST_DELETE)
 require_playlist_items    = require_permission(Permission.PLAYLIST_MANAGE_ITEMS)
 require_playlist_signed   = require_permission(Permission.PLAYLIST_GENERATE_SIGNED_URL)
 
+# Players
+require_player_create = require_permission(Permission.PLAYER_CREATE)
+require_player_read   = require_permission(Permission.PLAYER_READ)
+require_player_update = require_permission(Permission.PLAYER_UPDATE)
+require_player_delete = require_permission(Permission.PLAYER_DELETE)
+
+
 # Playlist Logs
 require_playlist_log_create = require_permission(Permission.PLAYLIST_LOG_CREATE)
 require_playlist_log_read   = require_permission(Permission.PLAYLIST_LOG_READ)

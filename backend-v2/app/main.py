@@ -13,7 +13,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from app.config import settings
 from app.database import create_tables, AsyncSessionLocal
 from app.services.rate_limit import limiter, play_limiter
-from app.routers import agencies, clients, campaigns, media, insertions, playlists
+from app.routers import agencies, clients, campaigns, media, insertions, playlists, players
 from app.routers import auth, users, reports, webhooks, stats, playlist_logs
 
 
@@ -93,6 +93,7 @@ app.include_router(campaigns.router,  prefix="/api/v1")
 app.include_router(media.router,      prefix="/api/v1")
 app.include_router(insertions.router, prefix="/api/v1")
 app.include_router(playlists.router,  prefix="/api/v1")
+app.include_router(players.router,    prefix="/api/v1")
 app.include_router(reports.router,    prefix="/api/v1")
 app.include_router(webhooks.router,   prefix="/api/v1")
 app.include_router(stats.router,      prefix="/api/v1")

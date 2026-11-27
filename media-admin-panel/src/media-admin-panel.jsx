@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 import { PlaylistLogsPage } from "./PlaylistLogsPage.jsx";
+import { PlayersPage } from "./PlayersPage.jsx";
 
 // ─── API CONFIG ────────────────────────────────────────────
 export const API_BASE = "http://localhost:8000/api/v1";
@@ -3440,6 +3441,7 @@ const ALL_PAGES = [
   { key: "clients",    label: "Clientes",      icon: "👤", roles: null },
   { key: "campaigns",  label: "Campanhas",     icon: "📢", roles: null },
   { key: "playlists",  label: "Playlists",     icon: "🎵", roles: null },
+  { key: "players",    label: "Players",       icon: "🖥", roles: ["superadmin","admin","operator"] },
   { key: "media",      label: "Mídias",        icon: "🎬", roles: null },
   { key: "insertions", label: "Inserções",     icon: "📊", roles: null },
   { key: "stats",      label: "Estatísticas",  icon: "📈", roles: null },
@@ -3456,6 +3458,7 @@ const PAGE_TITLES = {
   clients:      "Clientes",
   campaigns:    "Campanhas",
   playlists:    "Playlists",
+  players:      "Players",
   media:        "Arquivos de Mídia",
   insertions:   "Acumulador de Inserções",
   stats:        "Estatísticas por Agência",
@@ -3706,6 +3709,7 @@ export default function App() {
             {activePage === "clients"       && <ClientsPage />}
             {activePage === "campaigns"     && <CampaignsPage />}
             {activePage === "playlists"     && <PlaylistsPage />}
+            {activePage === "players"       && <PlayersPage />}
             {activePage === "media"         && <MediaPage />}
             {activePage === "insertions"    && <InsertionsPage />}
             {activePage === "stats"         && <StatsPage />}

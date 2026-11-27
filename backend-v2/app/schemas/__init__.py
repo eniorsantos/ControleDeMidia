@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator, EmailSt
 from typing import Optional, List
 from datetime import date, time, datetime
 from decimal import Decimal
-from app.models import MediaType, CampaignStatus, VideoResolution, PlaylistStatus, UserRole
+from app.models import MediaType, CampaignStatus, VideoResolution, PlaylistStatus, UserRole, PlayerOS
 import re
 
 
@@ -338,6 +338,47 @@ class PlaylistReorderRequest(BaseModel):
 class PlaylistBulkAddRequest(BaseModel):
     media_file_ids:  List[int]      = Field(..., min_length=1)
     display_seconds: Optional[int]  = Field(None, ge=1, le=3600)
+
+
+# ══════════════════════════════════════════════════════
+# PLAYER
+# ══════════════════════════════════════════════════════
+
+class PlayerBase(BaseModel):
+    name:          str         = Field(..., min_length=2, max_length=200)
+    description:   Optional[str] = None
+    playlist_id:   Optional[int] = None
+    width:         int          = Field(1920, ge=1, le=7680)
+    height:        int          = Field(1080, ge=1, le=4320)
+    os_type:       PlayerOS     = PlayerOS.WEB
+    os_version:    Optional[str] = Field(None, max_length=100)
+    device_id:     Optional[str] = Field(None, max_length=200)
+    is_active:     bool         = True
+
+
+class PlayerCreate(PlayerBase):
+    pass
+
+
+class PlayerUpdate(BaseModel):
+    name:          Optional[str]   = Field(None, min_length=2, max_length=200)
+    description:   Optional[str]   = None
+    playlist_id:   Optional[int]   = None
+    width:         Optional[int]   = Field(None, ge=1, le=7680)
+    height:        Optional[int]   = Field(None, ge=1, le=4320)
+    os_type:       Optional[PlayerOS] = None
+    os_version:    Optional[str]   = Field(None, max_length=100)
+    device_id:     Optional[str]   = Field(None, max_length=200)
+    is_active:     Optional[bool]  = None
+
+
+class PlayerResponse(PlayerBase, TimestampMixin):
+    id:            int
+    last_seen_at:  Optional[datetime] = None
+
+
+class PlayerDetail(PlayerResponse):
+    playlist: Optional[PlaylistResponse] = None
 
 
 # ══════════════════════════════════════════════════════

@@ -39,6 +39,15 @@ class PlaylistStatus(str, enum.Enum):
     ARCHIVED = "archived"
 
 
+class PlayerOS(str, enum.Enum):
+    WINDOWS  = "windows"
+    LINUX    = "linux"
+    ANDROID  = "android"
+    IOS      = "ios"
+    WEB      = "web"
+    OTHER    = "other"
+
+
 # ─────────────────────────────────────────────
 # PERMISSÕES (Policy-based RBAC)
 # ─────────────────────────────────────────────
@@ -86,6 +95,12 @@ class Permission(str, enum.Enum):
     PLAYLIST_DELETE    = "playlist:delete"
     PLAYLIST_MANAGE_ITEMS = "playlist:manage_items"
     PLAYLIST_GENERATE_SIGNED_URL = "playlist:generate_signed_url"
+
+    # Players
+    PLAYER_CREATE      = "player:create"
+    PLAYER_READ        = "player:read"
+    PLAYER_UPDATE      = "player:update"
+    PLAYER_DELETE      = "player:delete"
 
     # Playlist Logs
     PLAYLIST_LOG_CREATE = "playlist_log:create"
@@ -147,6 +162,8 @@ class UserRole(str, enum.Enum):
                 Permission.PLAYLIST_CREATE, Permission.PLAYLIST_READ,
                 Permission.PLAYLIST_UPDATE, Permission.PLAYLIST_DELETE,
                 Permission.PLAYLIST_MANAGE_ITEMS, Permission.PLAYLIST_GENERATE_SIGNED_URL,
+                Permission.PLAYER_CREATE, Permission.PLAYER_READ,
+                Permission.PLAYER_UPDATE, Permission.PLAYER_DELETE,
                 Permission.PLAYLIST_LOG_READ, Permission.PLAYLIST_LOG_ACK,
                 Permission.PLAYLIST_LOG_RETRY,
                 Permission.USER_CREATE, Permission.USER_READ, Permission.USER_UPDATE,
@@ -170,6 +187,8 @@ class UserRole(str, enum.Enum):
                 Permission.PLAYLIST_CREATE, Permission.PLAYLIST_READ,
                 Permission.PLAYLIST_UPDATE, Permission.PLAYLIST_MANAGE_ITEMS,
                 Permission.PLAYLIST_GENERATE_SIGNED_URL,
+                Permission.PLAYER_CREATE, Permission.PLAYER_READ,
+                Permission.PLAYER_UPDATE,
                 Permission.PLAYLIST_LOG_CREATE, Permission.PLAYLIST_LOG_READ,
                 Permission.WEBHOOK_READ,
             },
@@ -180,6 +199,7 @@ class UserRole(str, enum.Enum):
                 Permission.MEDIA_READ,
                 Permission.INSERTION_READ,
                 Permission.PLAYLIST_READ,
+                Permission.PLAYER_READ,
                 Permission.PLAYLIST_LOG_READ,
             },
         }
@@ -489,6 +509,34 @@ class PlaylistItem(Base):
 
     playlist   = relationship("Playlist",  back_populates="items")
     media_file = relationship("MediaFile", backref="playlist_items")
+
+
+# ─────────────────────────────────────────────
+# PLAYER
+# ─────────────────────────────────────────────
+
+class Player(Base):
+    """
+    Player device que exibe uma playlist específica.
+    Cada player tem dimensões, SO, e está vinculado a uma playlist.
+    """
+    __tablename__ = "players"
+
+    id            = Column(Integer, primary_key=True, index=True)
+    name          = Column(String(200), nullable=False, index=True)
+    description   = Column(Text, nullable=True)
+    playlist_id   = Column(Integer, ForeignKey("playlists.id", ondelete="SET NULL"), nullable=True)
+    width         = Column(Integer, nullable=False, default=1920)
+    height        = Column(Integer, nullable=False, default=1080)
+    os_type       = Column(SAEnum(PlayerOS), default=PlayerOS.WEB, nullable=False)
+    os_version    = Column(String(100), nullable=True)
+    device_id     = Column(String(200), nullable=True, unique=True, index=True)  # ID único do device
+    is_active     = Column(Boolean, default=True, nullable=False)
+    last_seen_at  = Column(DateTime(timezone=True), nullable=True)
+    created_at    = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at    = Column(DateTime(timezone=True), onupdate=func.now())
+
+    playlist = relationship("Playlist", backref="players")
 
 
 # ─────────────────────────────────────────────
