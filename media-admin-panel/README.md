@@ -1,7 +1,8 @@
-# MediaOS - Painel Administrativo v2.1
+# MediaOS - Painel Administrativo v2.4
 
 Dashboard React 18 + Vite para gestão do Media Campaign API.
 
+**Novidades v2.4:** **Transcoding Job Monitoring** — Tabela paginada com filtros, progress bars, download/retry, detail modal.
 **Novidades v2.1:** Compatível com Signed URLs, Rate Limiting, Playlist Logs com idempotência.
 
 ---
@@ -35,6 +36,7 @@ npm run build      # Produção → dist/
 | **Clientes** | CRUD + campanhas associadas |
 | **Campanhas** | CRUD + status (draft/active/paused/finished) + agendamento + mídias |
 | **Mídias** | Upload (drag-drop) + validação + metadados ffprobe + download |
+| **Transcoding** | **NOVO v2.4** — Monitoramento de jobs: tabela paginada, filtros (profile/status/campanha), progress bars, download (vídeo/thumbnail), retry falhados, modal detalhes |
 | **Playlists** | CRUD + itens (reorder drag-drop) + **Signed URL generator** + cover |
 | **Inserções** | Registro manual + summary semanal + export CSV |
 | **Usuários** | Gestão RBAC (superadmin/admin/operator/viewer) + audit log |
@@ -64,6 +66,23 @@ Admin Panel → Logs → Playlist Logs
 → GET /api/v1/playlist-logs/summary (agregado)
 → GET /api/v1/playlist-logs/pending (não confirmados)
 → DELETE /api/v1/playlist-logs/{id} (admin)
+```
+
+### Transcoding Job Monitoring (NOVO v2.4)
+```
+Admin Panel → Transcoding (sidebar ⚙️)
+→ GET /api/v1/media/transcodes (paginado, filtros)
+→ GET /api/v1/media/transcode/{id}/file (download)
+
+Recursos:
+✅ Tabela paginada (20 por página) com ordenação por data
+✅ Filtros: Profile (thumbnail/480p/720p/1080p/1440p/4K), Status (pending/queued/running/completed/failed), Campaign
+✅ Status badges coloridos: 🟢 Concluído, 🔴 Falhou, 🟡 Processando, ⚪ Na Fila/Pendente
+✅ Progress bars: Verde (concluído), Vermelho (falhou), Amarelo animado (processando), Cinza (pendente)
+✅ Ações por linha: 👁️ Ver detalhes (modal), 📼/🖼️ Baixar (concluídos), 🔁 Reencaminhar (falhados)
+✅ Modal de detalhes: ID, perfil, status, progresso, dimensões, bitrate, tamanho, duração, timestamps, erro, media_id
+✅ Auto-refresh via botão ↻
+✅ Colunas: ID, Mídia (nome + campanha), Perfil, Status, Progresso, Dimensões, Tamanho, Iniciado, Concluído, Ações
 ```
 
 ---

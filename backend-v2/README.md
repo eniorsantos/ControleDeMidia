@@ -658,6 +658,12 @@ count = await retry_failed_transcodes(db, media_file_id)
 
 ## 📝 Changelog
 
+### v2.4 (2026-11)
+| Arquivo | Mudança |
+|---------|---------|
+| `routers/media.py` | + `GET /media/transcodes` endpoint global com paginação + filtros (profile, status, campaign_id) + joins para media_file_name, campaign_name |
+| `schemas/__init__.py` | + `MediaTranscodeListResponse` schema estendido com `media_file_name`, `campaign_name` |
+
 ### v2.3 (2026-11)
 | Arquivo | Mudança |
 |---------|---------|

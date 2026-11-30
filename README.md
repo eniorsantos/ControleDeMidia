@@ -319,12 +319,13 @@ Storage Schema:
 | GET | `/media/{id}/download` | **Público** — Player baixa |
 | GET | `/media/` | Lista com filtros |
 
-### Transcoding (NOVO v2.2)
+### Transcoding (NOVO v2.2 / v2.4)
 | Método | Rota | Notas |
 |--------|------|-------|
 | GET | `/media/{media_id}/transcodes` | Lista jobs + progresso |
 | POST | `/media/{media_id}/transcodes/retry` | Reencoda falhados |
 | GET | `/media/transcode/{transcode_id}/file` | Download transcodificado |
+| GET | `/media/transcodes` | **NOVO v2.4** Lista global com filtros (profile, status, campaign) |
 
 ### Prometheus Metrics (NOVO v2.3)
 | Método | Rota | Notas |
@@ -542,6 +543,11 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 | 2026-11 | **v2.3** | **Backend** | **Prometheus Metrics** `/metrics` — HTTP, Auth, Campaigns, Webhooks, Transcoding, Media, Playlist Logs, Rate Limit |
 | 2026-11 | **v2.3** | **Backend** | **Webhooks de Campanha** — `campaign.started/finished/paused`, `insertion.synced` disparados automaticamente |
 | 2026-11 | v2.2 | Backend | **Transcoding Assíncrono** Celery + ffmpeg (profiles 1080p/720p/480p) |
+| 2026-11 | **v2.4** | **Admin Panel** | **Transcoding Job Monitoring UI** — Tabela paginada com filtros (profile, status, campaign), progress bars, download/retry actions, detail modal |
+| 2026-11 | **v2.4** | **Backend** | **GET /media/transcodes** — Endpoint global de listagem com filtros e joins para nomes de mídia/campanha |
+| 2026-11 | v2.3 | Backend | **Prometheus Metrics** `/metrics` — HTTP, Auth, Campaigns, Webhooks, Transcoding, Media, Playlist Logs, Rate Limit |
+| 2026-11 | v2.3 | Backend | **Webhooks de Campanha** — `campaign.started/finished/paused`, `insertion.synced` disparados automaticamente |
+| 2026-11 | v2.2 | Backend | **Transcoding Assíncrono** Celery + ffmpeg (profiles 1080p/720p/480p) |
 | 2026-11 | v2.2 | Backend | **Thumbnails Automáticos** geração no upload de vídeo |
 | 2026-11 | v2.2 | Backend | **MediaTranscode model** + progress tracking + retry endpoint |
 | 2026-11 | v2.2 | Backend | **Worker Celery** com retry exponencial (max 3) |
@@ -564,9 +570,9 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 
 - [x] **Webhooks Campanha** — Disparos em start/pause/finish/insertion ✅ **v2.3**
 - [x] **Métricas Prometheus** — `/metrics` para Grafana ✅ **v2.3**
+- [x] **Notificações Webhook** — Transcoding completed/failed ✅ **v2.3**
+- [x] **Admin Panel** — UI para monitorar transcoding jobs ✅ **v2.4**
 - [ ] **Testes E2E** — Playwright (player) + pytest (API)
-- [ ] **Notificações Webhook** — Transcoding completed/failed
-- [ ] **Admin Panel** — UI para monitorar transcoding jobs
 
 ---
 
