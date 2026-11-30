@@ -382,6 +382,13 @@ npm run preview
 
 ## 📝 Changelog
 
+### v3.3 (2026-11)
+| Área | Mudança |
+|------|---------|
+| **Device ID** | ID único persistente no localStorage (`mediacast_settings_v2.cfg.deviceId`) |
+| **Persistência** | Gera na 1ª execução, reutiliza em recarregamentos |
+| **Uso** | Rate limiting (`X-Device-ID`), idempotência logs, queue/outbox IndexedDB |
+
 ### v3.2 (2026-11)
 | Área | Mudança |
 |------|---------|

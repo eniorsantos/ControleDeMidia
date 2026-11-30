@@ -658,6 +658,21 @@ count = await retry_failed_transcodes(db, media_file_id)
 
 ## 📝 Changelog
 
+### v2.3 (2026-11)
+| Arquivo | Mudança |
+|---------|---------|
+| `services/metrics.py` | **NOVO** — Prometheus metrics (Counters, Histograms, Gauges) |
+| `main.py` | + Metrics middleware HTTP + `/metrics` endpoint + custom rate limit handler |
+| `routers/campaigns.py` | + Métricas: `campaign_created_total`, `campaign_status_changes_total`, `active_campaigns` gauge |
+| `routers/insertions.py` | + Métrica: `insertions_recorded_total` por campaign_id |
+| `routers/playlist_logs.py` | + Métricas: `playlist_logs_received_total`, `pending_playlist_logs` gauge |
+| `routers/playlists.py` | + Métrica: `playlist_plays_total` por slug/result |
+| `routers/media.py` | + Métrica: `media_uploads_total` por media_type/result |
+| `routers/auth.py` | + Métricas: `auth_logins_total`, `auth_refresh_total` |
+| `services/webhook_service.py` | + Métricas: `webhook_dispatches_total`, `webhook_delivery_duration_seconds` |
+| `services/transcode_service.py` | + Métricas: `transcode_jobs_total`, `transcode_duration_seconds`, `pending_transcode_jobs` gauge |
+| `requirements.txt` | + `prometheus-client==0.20.0` |
+
 ### v2.2 (2026-11)
 | Arquivo | Mudança |
 |---------|---------|

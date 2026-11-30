@@ -539,6 +539,8 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 
 | Data | Versão | Componente | Mudança |
 |------|--------|------------|---------|
+| 2026-11 | **v2.3** | **Backend** | **Prometheus Metrics** `/metrics` — HTTP, Auth, Campaigns, Webhooks, Transcoding, Media, Playlist Logs, Rate Limit |
+| 2026-11 | **v2.3** | **Backend** | **Webhooks de Campanha** — `campaign.started/finished/paused`, `insertion.synced` disparados automaticamente |
 | 2026-11 | v2.2 | Backend | **Transcoding Assíncrono** Celery + ffmpeg (profiles 1080p/720p/480p) |
 | 2026-11 | v2.2 | Backend | **Thumbnails Automáticos** geração no upload de vídeo |
 | 2026-11 | v2.2 | Backend | **MediaTranscode model** + progress tracking + retry endpoint |
@@ -560,8 +562,8 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 
 ## 🗺️ Roadmap (Próximos Passos)
 
-- [ ] **Webhooks Campanha** — Disparos em start/pause/finish/insertion
-- [ ] **Métricas Prometheus** — `/metrics` para Grafana
+- [x] **Webhooks Campanha** — Disparos em start/pause/finish/insertion ✅ **v2.3**
+- [x] **Métricas Prometheus** — `/metrics` para Grafana ✅ **v2.3**
 - [ ] **Testes E2E** — Playwright (player) + pytest (API)
 - [ ] **Notificações Webhook** — Transcoding completed/failed
 - [ ] **Admin Panel** — UI para monitorar transcoding jobs
