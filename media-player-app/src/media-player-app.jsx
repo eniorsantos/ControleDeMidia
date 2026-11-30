@@ -2873,6 +2873,15 @@ function PanelStats({todayIns,weekData,campaign,pendingSync,syncStatus,doSync}){
 // MAIN APP
 // ══════════════════════════════════════════════════════════════
 const saved=loadSettings();
+
+// Gera deviceId persistente: usa o salvo ou cria novo uma única vez
+function getPersistedDeviceId() {
+  const existing = saved.cfg?.deviceId;
+  if (existing) return existing;
+  const newId = `player-${Math.random().toString(36).substring(2, 10)}`; // 8 chars
+  return newId;
+}
+
 const DEFAULT_CFG={
   resolution:"fill", fitMode:"contain", transition:"fade", imgDur:8,
   tickerOn:false, tickerText:"Bem-vindo! Confira nossas ofertas especiais.", tickerSpeed:"med",
@@ -2880,7 +2889,7 @@ const DEFAULT_CFG={
   scanlines:true, vignette:true, pip:false, hudAlways:false,
   loop:true, shuffle:false, splitLayout:"off",
   gridLayout:"off", kioskTimer:true, ntpSync:true,
-  deviceId: `player-${Math.random().toString(36).substring(2,8)}`, // ID único do player
+  deviceId: getPersistedDeviceId(), // ID único do player (persistido)
 };
 
 export default function App(){

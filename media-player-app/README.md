@@ -1,7 +1,8 @@
-# 📺 MediaCast — Digital Signage Player v3.2
+# 📺 MediaCast — Digital Signage Player v3.3
 
-Player profissional para Digital Signage com **multi-mode**, **split-screen**, **outbox persistente**, **NTP multi-source**, **queue com drag-drop** e **cache offline de mídia**.
+Player profissional para Digital Signage com **multi-mode**, **split-screen**, **outbox persistente**, **NTP multi-source**, **queue com drag-drop**, **cache offline de mídia** e **Device ID persistente**.
 
+**Novidades v3.3:** **Device ID persistente** (localStorage, sobrevive a reloads) — essencial para rate limiting, idempotência e queue.
 **Novidades v3.2:** Cache offline IndexedDB (500MB, TTL 30d, LRU), Network Detection ONLINE/OFFLINE, `useMediaUrl` hook, PanelCache sidebar tab, Auto-preload playlist, Cache badge UI.
 
 ---
@@ -108,6 +109,29 @@ Badge visual no HUD:
   🔴 Stratum 5  (>500ms)  "CRÍTICO"
 ```
 
+### Device ID Persistente (NOVO v3.3)
+O player gera um **ID único persistente** na primeira execução e salva no `localStorage`:
+```javascript
+// Formato: player-{8 chars aleatórios}  (ex: player-a1b2c3d4)
+// Persistido em localStorage: mediacast_settings_v2.cfg.deviceId
+// Reutilizado em TODOS os recarregamentos da página
+```
+
+**Para que serve:**
+- **Rate Limiting** backend: header `X-Device-ID` (60 req/min por device)
+- **Idempotência logs**: chave `playlist_slug:media_id:viewed_at:device_id`
+- **Queue persistente**: indexada por `device_id` no IndexedDB
+- **Outbox pattern**: logs indexados por `device_id` para retry/ACK
+- **Identificação** nos logs do servidor (auditoria, debugging)
+
+**Comportamento:**
+| Cenário | Resultado |
+|---------|-----------|
+| Primeira execução | Gera novo ID → salva no localStorage |
+| Recarregar página | Lê do localStorage → **mesmo ID** |
+| Limpar localStorage | Gera novo ID na próxima carga |
+| Múltiplas abas | Cada aba = ID próprio (isolado) |
+
 ### Signed URLs + Rate Limit (Backend v2.1)
 ```javascript
 // 1. Solicita signed URL (requer auth)
@@ -117,7 +141,7 @@ const signedResp = await api.post(apiBase, `/playlists/${slug}/signed-url`, {
 // { signed_url: "/api/v1/playlists/slug/play?exp=...&sig=...", ... }
 
 // 2. Usa signed URL (SEM auth, COM device_id para rate limit)
-const deviceId = cfg.deviceId || "unknown";
+const deviceId = cfg.deviceId || "unknown";  // ← Agora persistente!
 const response = await fetch(`${apiBase}${signed_url}`, {
   headers: { "X-Device-ID": deviceId }
 });

@@ -55,7 +55,7 @@ npm run dev
 |--------|-----------|
 | **Backend** | FastAPI async, SQLAlchemy 2.0, JWT (access/refresh), **RBAC Policy-based 4 níveis**, Webhooks, Auditoria, **Transcoding Assíncrono (Celery + ffmpeg)** |
 | **Admin** | CRUD completo, Dashboard com Recharts, Design System custom CSS-in-JS, **Signed URL Generator** |
-| **Player** | Multi-mode (Campanha/Playlist), Split-screen, PiP, Outbox IndexedDB, NTP Multi-source, **Drag-drop Queue**, **Signed URLs + Rate Limit** |
+| **Player** | Multi-mode (Campanha/Playlist), Split-screen, PiP, Outbox IndexedDB, NTP Multi-source, **Drag-drop Queue**, **Signed URLs + Rate Limit**, **Device ID Persistente** |
 
 ---
 
@@ -526,6 +526,7 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 | 2026-11 | v3.1 | Player | **NTP Multi-source** (Cloudflare/Google/WorldTimeAPI) + Stratum badges |
 | 2026-11 | v3.1 | Player | **Outbox Pattern** IndexedDB para logs + retry exponencial + ACK |
 | 2026-11 | v3.1 | Player | **Signed URLs + Rate Limit** integração completa com backend v2.1 |
+| 2026-11 | v3.3 | Player | **Device ID Persistente** — ID único salvo no localStorage, sobrevivente a reloads |
 | 2026-11 | v3.2 | Player | **Cache Offline Mídia** IndexedDB (500MB, TTL 30d, LRU) + Network Detection |
 
 ---
