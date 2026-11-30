@@ -26,6 +26,9 @@ from app.services.deps import (
     require_playlist_log_read, require_playlist_log_ack, require_playlist_log_retry,
     require_playlist_log_delete,
 )
+from app.services.metrics import (
+    playlist_logs_received_total, playlist_plays_total, pending_playlist_logs
+)
 
 router = APIRouter(prefix="/playlist-logs", tags=["Logs de Exibição de Playlist"])
 
@@ -96,6 +99,7 @@ async def log_view(
         )
         existing_log = existing.scalar_one_or_none()
         if existing_log:
+            playlist_logs_received_total.labels(result="duplicate").inc()
             return {
                 "id": existing_log.id,
                 "message": "Exibição já registrada (idempotente).",
@@ -115,6 +119,16 @@ async def log_view(
     )
     db.add(log)
     await db.flush()
+
+    # Métricas
+    playlist_logs_received_total.labels(result="success").inc()
+    playlist_plays_total.labels(playlist_slug=payload.playlist_slug, result="success").inc()
+    # Atualiza gauge de logs pendentes
+    pending_count = (await db.execute(
+        select(func.count()).select_from(PlaylistViewLog).where(PlaylistViewLog.synced == False)  # noqa
+    )).scalar() or 0
+    pending_playlist_logs.set(pending_count)
+
     return {"id": log.id, "message": "Exibição registrada.", "duplicate": False}
 
 
@@ -151,6 +165,12 @@ async def ack_logs(
 
     if count > 0:
         await db.flush()
+
+    # Atualiza gauge de logs pendentes
+    pending_count = (await db.execute(
+        select(func.count()).select_from(PlaylistViewLog).where(PlaylistViewLog.synced == False)  # noqa
+    )).scalar() or 0
+    pending_playlist_logs.set(pending_count)
 
     return {"acknowledged": count, "message": f"{count} log(s) confirmado(s)."}
 

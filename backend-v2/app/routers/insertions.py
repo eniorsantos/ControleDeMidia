@@ -10,6 +10,7 @@ from app.services.deps import (
     require_insertion_create, require_insertion_read, require_insertion_update, require_insertion_delete,
     require_insertion_sync,
 )
+from app.services.metrics import insertions_recorded_total
 
 router = APIRouter(prefix="/insertions", tags=["Acumulador de Inserções"])
 
@@ -28,11 +29,16 @@ async def create_or_accumulate(payload: InsertionLogCreate, db: AsyncSession = D
         if payload.notes: existing.notes = payload.notes
         await db.flush(); await db.refresh(existing)
         await _fire_insertion_webhook(db, payload.campaign_id, existing.insertions, existing.log_date)
-        return existing
-    log = InsertionLogModel(**payload.model_dump())
-    db.add(log); await db.flush(); await db.refresh(log)
-    await _fire_insertion_webhook(db, payload.campaign_id, log.insertions, log.log_date)
-    return log
+    else:
+        log = InsertionLogModel(**payload.model_dump())
+        db.add(log); await db.flush(); await db.refresh(log)
+        await _fire_insertion_webhook(db, payload.campaign_id, log.insertions, log.log_date)
+        existing = log
+
+    # Métrica: inserções registradas
+    insertions_recorded_total.labels(campaign_id=str(payload.campaign_id)).inc(payload.insertions)
+
+    return existing
 
 @router.get("/", response_model=PaginatedResponse, dependencies=[Depends(require_insertion_read)])
 async def list_insertions(

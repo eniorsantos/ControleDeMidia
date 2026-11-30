@@ -13,6 +13,7 @@ from app.services.deps import (
     require_media_upload, require_media_read, require_media_update, require_media_delete,
     require_media_download,
 )
+from app.services.metrics import media_uploads_total, transcode_jobs_total
 
 router = APIRouter(prefix="/media", tags=["Arquivos de Mídia"])
 
@@ -28,6 +29,10 @@ async def upload_media(
     safe = {k: v for k, v in meta.items() if k in MEDIA_FILE_FIELDS}
     media = MediaFileModel(**safe)
     db.add(media); await db.flush(); await db.refresh(media)
+
+    # Métrica de upload
+    media_type = media.media_type.value if hasattr(media.media_type, "value") else str(media.media_type)
+    media_uploads_total.labels(media_type=media_type, result="success").inc()
 
     # Cria jobs de transcoding/thumbnail assíncronos para vídeos
     if media.media_type == MediaType.VIDEO:

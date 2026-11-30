@@ -1,10 +1,11 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 from pathlib import Path
 import traceback
+import time
 
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -13,6 +14,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from app.config import settings
 from app.database import create_tables, AsyncSessionLocal
 from app.services.rate_limit import limiter, play_limiter
+from app.services.metrics import get_metrics_response, record_http_request, rate_limit_exceeded_total
 from app.routers import agencies, clients, campaigns, media, insertions, playlists, players
 from app.routers import auth, users, reports, webhooks, stats, playlist_logs
 
@@ -65,9 +67,25 @@ app = FastAPI(
 )
 
 # ── Rate Limiting ──────────────────────────────────────────────
+
+# Custom handler para métricas de rate limit
+async def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded):
+    # Determina o tipo de chave (user, device, ip)
+    key_type = "unknown"
+    if request.url.path.startswith("/api/v1/playlists/") and request.url.path.endswith("/play"):
+        key_type = "device"
+    elif request.headers.get("Authorization", "").startswith("Bearer "):
+        key_type = "user"
+    else:
+        key_type = "ip"
+
+    rate_limit_exceeded_total.labels(endpoint=request.url.path, key_type=key_type).inc()
+    return await _rate_limit_exceeded_handler(request, exc)
+
+
 app.state.limiter = limiter
 app.state.play_limiter = play_limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)
 
 # ── CORS ──────────────────────────────────────────────────────
@@ -83,6 +101,32 @@ app.add_middleware(
 # ── Static Files ───────────────────────────────────────────────
 _upload_abs = str(Path(settings.UPLOAD_DIR).resolve())
 app.mount("/uploads", StaticFiles(directory=_upload_abs), name="uploads")
+
+# ── Metrics Middleware ─────────────────────────────────────────
+@app.middleware("http")
+async def metrics_middleware(request: Request, call_next):
+    start = time.monotonic()
+    response = await call_next(request)
+    duration = time.monotonic() - start
+
+    # Normaliza path para agrupamento (ex: /api/v1/campaigns/123 -> /api/v1/campaigns/{id})
+    path = request.url.path
+    for route in app.routes:
+        if hasattr(route, "path") and route.path and route.path != "/":
+            import re
+            pattern = route.path.replace("{", "(?P<").replace("}", ">[^/]+)")
+            if re.match(f"^{pattern}$", path):
+                path = route.path
+                break
+
+    record_http_request(request.method, path, response.status_code, duration)
+    return response
+
+# ── Prometheus /metrics endpoint ───────────────────────────────
+@app.get("/metrics", tags=["Sistema"], include_in_schema=False)
+async def metrics():
+    """Endpoint Prometheus para scraping de métricas."""
+    return get_metrics_response()
 
 # ── Routers ────────────────────────────────────────────────────
 app.include_router(auth.router,       prefix="/api/v1")

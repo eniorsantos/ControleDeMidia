@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from app.models import Webhook, WebhookLog, WebhookEvent
+from app.services.metrics import webhook_dispatches_total, webhook_delivery_duration_seconds
 
 
 async def _sign_payload(secret: str, payload_bytes: bytes) -> str:
@@ -70,6 +71,11 @@ async def fire_webhook(
             await asyncio.sleep(2 ** attempt)  # 1s, 2s
 
     duration_ms = int((time.monotonic() - start) * 1000)
+    duration_sec = time.monotonic() - start
+
+    # Métricas Prometheus
+    webhook_dispatches_total.labels(event=event, result="success" if success else "failure").inc()
+    webhook_delivery_duration_seconds.labels(event=event).observe(duration_sec)
 
     log = WebhookLog(
         webhook_id  = webhook.id,

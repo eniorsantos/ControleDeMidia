@@ -13,6 +13,9 @@ from app.services.deps import (
     require_campaign_status, require_campaign_media,
 )
 from app.services.webhook_service import dispatch_event
+from app.services.metrics import (
+    campaign_created_total, campaign_status_changes_total, active_campaigns
+)
 
 router = APIRouter(prefix="/campaigns", tags=["Campanhas"])
 
@@ -47,6 +50,12 @@ async def create_campaign(payload: CampaignCreate, db: AsyncSession = Depends(ge
     db.add(campaign)
     await db.flush()
     await db.refresh(campaign)
+
+    # Métricas
+    campaign_created_total.inc()
+    if campaign.status == CampaignStatus.ACTIVE:
+        active_campaigns.inc()
+
     return campaign
 
 
@@ -113,6 +122,18 @@ async def update_campaign(campaign_id: int, payload: CampaignUpdate, db: AsyncSe
     await db.flush()
     await db.refresh(c)
 
+    # Métricas de mudança de status
+    if payload.status and payload.status != old_status:
+        campaign_status_changes_total.labels(
+            from_status=old_status.value, to_status=payload.status.value
+        ).inc()
+
+        # Atualiza gauge de campanhas ativas
+        if old_status == CampaignStatus.ACTIVE and payload.status != CampaignStatus.ACTIVE:
+            active_campaigns.dec()
+        elif old_status != CampaignStatus.ACTIVE and payload.status == CampaignStatus.ACTIVE:
+            active_campaigns.inc()
+
     # Dispara webhook se status mudou
     if payload.status and payload.status != old_status:
         event = STATUS_TO_EVENT.get(c.status)
@@ -132,6 +153,17 @@ async def change_status(campaign_id: int, new_status: CampaignStatus, db: AsyncS
     c.status = new_status
     await db.flush()
     await db.refresh(c)
+
+    # Métricas
+    campaign_status_changes_total.labels(
+        from_status=old_status.value, to_status=new_status.value
+    ).inc()
+
+    # Atualiza gauge de campanhas ativas
+    if old_status == CampaignStatus.ACTIVE and new_status != CampaignStatus.ACTIVE:
+        active_campaigns.dec()
+    elif old_status != CampaignStatus.ACTIVE and new_status == CampaignStatus.ACTIVE:
+        active_campaigns.inc()
 
     # Dispara webhook de mudança de status
     event = STATUS_TO_EVENT.get(new_status)

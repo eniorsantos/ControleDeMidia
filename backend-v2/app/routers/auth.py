@@ -26,6 +26,7 @@ from app.services.auth_service import (
     revoke_all_user_tokens, get_user_by_id, hash_password, verify_password,
 )
 from app.services.deps import get_current_user, audit
+from app.services.metrics import auth_logins_total, auth_refresh_total
 
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
@@ -61,6 +62,7 @@ async def login(
 ):
     user = await authenticate_user(db, form.username, form.password)
     if not user:
+        auth_logins_total.labels(result="failure").inc()
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="E-mail ou senha incorretos.",
@@ -89,6 +91,9 @@ async def login(
 
     await audit(db, user, "login", request=request)
 
+    # Métrica de login bem-sucedido
+    auth_logins_total.labels(result="success").inc()
+
     # Monta resposta com dict primitivo — sem depender de lazy-load pós-sessão
     user_dict["last_login_at"] = user.last_login_at  # atualizado acima
 
@@ -113,10 +118,12 @@ async def refresh_token_endpoint(
 ):
     rt = await get_valid_refresh_token(db, payload.refresh_token)
     if not rt:
+        auth_refresh_total.labels(result="failure").inc()
         raise HTTPException(status_code=401, detail="Refresh token inválido ou expirado.")
 
     user = await get_user_by_id(db, rt.user_id)
     if not user or not user.is_active:
+        auth_refresh_total.labels(result="failure").inc()
         raise HTTPException(status_code=401, detail="Usuário inativo.")
 
     user_id    = user.id
@@ -135,6 +142,9 @@ async def refresh_token_endpoint(
     )
 
     access_token = create_access_token(user_id, user_email, user_role, agency_id)
+
+    # Métrica de refresh bem-sucedido
+    auth_refresh_total.labels(result="success").inc()
 
     return {
         "access_token":  access_token,

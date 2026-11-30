@@ -1,7 +1,8 @@
-# 🎬 Media Campaign API v2.2
+# 🎬 Media Campaign API v2.3
 
 Backend completo em **Python + FastAPI + PostgreSQL** para gestão de campanhas de mídia e playlists.
 
+**Novidades v2.3:** **Prometheus Metrics** (`/metrics`), **Webhooks de Campanha** (start/pause/finish/insertion).
 **Novidades v2.2:** **Transcoding Assíncrono** (Celery + ffmpeg), **Thumbnails Automáticos**, **RBAC Policy-based** permissions.
 
 ---
@@ -204,6 +205,28 @@ Base URL: `http://localhost:8000/api/v1`
 | GET | `/media/{media_id}/transcodes` | `media:read` | Lista jobs + progresso |
 | POST | `/media/{media_id}/transcodes/retry` | `media:upload` | Reencoda jobs falhados |
 | GET | `/media/transcode/{transcode_id}/file` | `media:download` | Download transcodificado |
+
+### Prometheus Metrics (NOVO v2.3)
+| Método | Rota | Auth | Descrição |
+|--------|------|------|-----------|
+| GET | `/metrics` | **Público** | Métricas Prometheus para Grafana |
+
+### Webhooks — Eventos de Campanha (NOVO v2.3)
+Além dos webhooks configuráveis via CRUD (`/webhooks`), os seguintes eventos de campanha são disparados automaticamente:
+
+| Evento | Trigger | Payload |
+|--------|---------|---------|
+| `campaign.started` | Campanha → `active` | `id, name, status, start_date, end_date, daily_insertions, agency_id, client_id` |
+| `campaign.finished` | Campanha → `finished` | `id, name, status, start_date, end_date, daily_insertions, agency_id, client_id` |
+| `campaign.paused` | Campanha → `paused` | `id, name, status, start_date, end_date, daily_insertions, agency_id, client_id` |
+| `insertion.synced` | POST/PATCH `/insertions/` | `campaign_id, campaign_name, log_date, insertions` |
+
+Configure no webhook:
+```json
+{
+  "events": ["campaign.started", "campaign.finished", "campaign.paused", "insertion.synced"]
+}
+```
 
 ---
 

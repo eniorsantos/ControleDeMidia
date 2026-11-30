@@ -53,7 +53,7 @@ npm run dev
 
 | Módulo | Destaques |
 |--------|-----------|
-| **Backend** | FastAPI async, SQLAlchemy 2.0, JWT (access/refresh), **RBAC Policy-based 4 níveis**, Webhooks, Auditoria, **Transcoding Assíncrono (Celery + ffmpeg)** |
+| **Backend** | FastAPI async, SQLAlchemy 2.0, JWT (access/refresh), **RBAC Policy-based 4 níveis**, **Webhooks de Campanha**, Auditoria, **Transcoding Assíncrono (Celery + ffmpeg)**, **Prometheus /metrics** |
 | **Admin** | CRUD completo, Dashboard com Recharts, Design System custom CSS-in-JS, **Signed URL Generator** |
 | **Player** | Multi-mode (Campanha/Playlist), Split-screen, PiP, Outbox IndexedDB, NTP Multi-source, **Drag-drop Queue**, **Signed URLs + Rate Limit**, **Device ID Persistente** |
 
@@ -325,6 +325,33 @@ Storage Schema:
 | GET | `/media/{media_id}/transcodes` | Lista jobs + progresso |
 | POST | `/media/{media_id}/transcodes/retry` | Reencoda falhados |
 | GET | `/media/transcode/{transcode_id}/file` | Download transcodificado |
+
+### Prometheus Metrics (NOVO v2.3)
+| Método | Rota | Notas |
+|--------|------|-------|
+| GET | `/metrics` | Métricas Prometheus (sem auth) |
+
+### Webhooks — Eventos de Campanha (NOVO v2.3)
+Os webhooks configurados em `/api/v1/webhooks/` agora disparam eventos automáticos para campanhas:
+
+| Evento | Trigger | Payload |
+|--------|---------|---------|
+| `campaign.started` | Campanha muda para status `active` | `{id, name, status, start_date, end_date, daily_insertions, agency_id, client_id}` |
+| `campaign.finished` | Campanha muda para status `finished` | `{id, name, status, start_date, end_date, daily_insertions, agency_id, client_id}` |
+| `campaign.paused` | Campanha muda para status `paused` | `{id, name, status, start_date, end_date, daily_insertions, agency_id, client_id}` |
+| `insertion.synced` | Inserção registrada/atualizada via `/api/v1/insertions/` | `{campaign_id, campaign_name, log_date, insertions}` |
+
+**Configuração:** No cadastro do webhook, inclua estes eventos na lista `events`:
+```json
+{
+  "name": "Meu Webhook",
+  "url": "https://meu-sistema.com/webhook",
+  "events": ["campaign.started", "campaign.finished", "campaign.paused", "insertion.synced"],
+  "secret": "chave-secreta-para-hmac"
+}
+```
+
+**Assinatura HMAC:** O header `X-MediaOS-Signature` contém `sha256=<hash>` para verificação de integridade.
 
 ---
 

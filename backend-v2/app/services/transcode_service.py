@@ -10,11 +10,12 @@ from typing import Dict, Any, List, Optional
 from datetime import datetime, timezone
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update
+from sqlalchemy import select, update, func
 
 from app.config import settings
 from app.models import MediaFile, MediaTranscode, TranscodeStatus, MediaType, VideoResolution
 from app.database import AsyncSessionLocal
+from app.services.metrics import transcode_jobs_total, transcode_duration_seconds, pending_transcode_jobs
 
 
 def parse_profiles(profiles_str: str) -> List[Dict[str, Any]]:
@@ -172,6 +173,16 @@ async def create_transcode_jobs(db: AsyncSession, media_file: MediaFile) -> List
         jobs.append(job)
 
     await db.flush()
+
+    # Atualiza gauge de jobs pendentes
+    for job in jobs:
+        pending = (await db.execute(
+            select(func.count()).select_from(MediaTranscode).where(
+                MediaTranscode.status.in_([TranscodeStatus.QUEUED, TranscodeStatus.RUNNING])
+            )
+        )).scalar() or 0
+        pending_transcode_jobs.labels(profile=job.profile).set(pending)
+
     return jobs
 
 
@@ -278,6 +289,22 @@ async def process_transcode_job(job_id: int) -> None:
             job.status = TranscodeStatus.FAILED
             job.error_message = str(e)[:1000]
             job.completed_at = datetime.now(timezone.utc)
+
+        # Métricas de transcoding
+        duration_sec = (job.completed_at - job.started_at).total_seconds() if job.started_at else 0
+        if job.status == TranscodeStatus.COMPLETED:
+            transcode_jobs_total.labels(profile=job.profile, status="completed").inc()
+            transcode_duration_seconds.labels(profile=job.profile).observe(duration_sec)
+        else:
+            transcode_jobs_total.labels(profile=job.profile, status="failed").inc()
+
+        # Atualiza gauge de jobs pendentes
+        pending = (await db.execute(
+            select(func.count()).select_from(MediaTranscode).where(
+                MediaTranscode.status.in_([TranscodeStatus.QUEUED, TranscodeStatus.RUNNING])
+            )
+        )).scalar() or 0
+        pending_transcode_jobs.labels(profile=job.profile).set(pending)
 
         await db.flush()
 

@@ -25,6 +25,7 @@ from app.services.deps import (
 )
 from app.services.playlist_signed_url import verify_playlist_signature, sign_playlist_url
 from app.services.rate_limit import play_limiter
+from app.services.metrics import playlist_plays_total
 
 router = APIRouter(prefix="/playlists", tags=["Playlists"])
 
@@ -167,10 +168,15 @@ async def play_playlist(
     Mídias inativas são omitidas automaticamente.
     """
     # Valida assinatura HMAC
-    _require_valid_signature(request, slug)
+    try:
+        _require_valid_signature(request, slug)
+    except HTTPException as e:
+        playlist_plays_total.labels(playlist_slug=slug, result="signature_invalid").inc()
+        raise
 
     pl = await _by_slug(db, slug, with_items=True)
     if pl.status != PlaylistStatus.ACTIVE:
+        playlist_plays_total.labels(playlist_slug=slug, result="inactive").inc()
         raise HTTPException(status_code=403,
                             detail=f"Playlist '{slug}' está {pl.status.value} e não pode ser reproduzida.")
     items_sorted = sorted(pl.items, key=lambda i: i.position)
@@ -192,6 +198,10 @@ async def play_playlist(
                 "download_url": f"/api/v1/media/{mf.id}/download",
             },
         })
+
+    # Métrica de sucesso
+    playlist_plays_total.labels(playlist_slug=slug, result="success").inc()
+
     return {
         "playlist": {
             "id": pl.id, "name": pl.name, "slug": pl.slug,
