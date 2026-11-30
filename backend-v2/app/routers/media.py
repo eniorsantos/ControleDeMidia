@@ -139,3 +139,69 @@ async def download_transcode(transcode_id: int, db: AsyncSession = Depends(get_d
         filename=transcode.output_name,
         media_type="video/mp4" if transcode.profile != "thumbnail" else "image/jpeg",
     )
+
+
+@router.get("/transcodes", response_model=PaginatedResponse, dependencies=[Depends(require_media_read)])
+async def list_all_transcodes(
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    profile: Optional[str] = Query(None),
+    status: Optional[TranscodeStatus] = Query(None),
+    campaign_id: Optional[int] = Query(None),
+    db: AsyncSession = Depends(get_db),
+):
+    """Lista todos os jobs de transcoding com filtros opcionais."""
+    from app.models import Campaign as CampaignModel
+
+    # Base query com joins para obter nome da mídia e campanha
+    q = select(
+        MediaTranscode,
+        MediaFileModel.original_name.label("media_file_name"),
+        CampaignModel.name.label("campaign_name"),
+    ).join(
+        MediaFileModel, MediaTranscode.media_file_id == MediaFileModel.id
+    ).outerjoin(
+        CampaignModel, MediaFileModel.campaign_id == CampaignModel.id
+    )
+
+    cq = select(func.count()).select_from(
+        MediaTranscode
+    ).join(
+        MediaFileModel, MediaTranscode.media_file_id == MediaFileModel.id
+    ).outerjoin(
+        CampaignModel, MediaFileModel.campaign_id == CampaignModel.id
+    )
+
+    filters = []
+    if profile:
+        filters.append(MediaTranscode.profile == profile)
+    if status:
+        filters.append(MediaTranscode.status == status)
+    if campaign_id:
+        filters.append(MediaFileModel.campaign_id == campaign_id)
+
+    if filters:
+        q = q.where(and_(*filters))
+        cq = cq.where(and_(*filters))
+
+    total = (await db.execute(cq)).scalar()
+    rows = (await db.execute(
+        q.offset((page-1)*per_page)
+         .limit(per_page)
+         .order_by(MediaTranscode.created_at.desc())
+    )).all()
+
+    items = []
+    for transcode, media_name, campaign_name in rows:
+        item = MediaTranscodeResponse.model_validate(transcode).model_dump()
+        item["media_file_name"] = media_name
+        item["campaign_name"] = campaign_name
+        items.append(item)
+
+    return {
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+        "pages": -(-total//per_page),
+        "items": items
+    }

@@ -207,10 +207,12 @@ class UserRole(str, enum.Enum):
 
 
 class WebhookEvent(str, enum.Enum):
-    CAMPAIGN_STARTED  = "campaign.started"
-    CAMPAIGN_FINISHED = "campaign.finished"
-    CAMPAIGN_PAUSED   = "campaign.paused"
-    INSERTION_SYNCED  = "insertion.synced"
+    CAMPAIGN_STARTED      = "campaign.started"
+    CAMPAIGN_FINISHED     = "campaign.finished"
+    CAMPAIGN_PAUSED       = "campaign.paused"
+    INSERTION_SYNCED      = "insertion.synced"
+    TRANSCODE_COMPLETED   = "transcode.completed"
+    TRANSCODE_FAILED      = "transcode.failed"
 
 
 # ─────────────────────────────────────────────

@@ -231,6 +231,12 @@ class MediaTranscodeResponse(MediaTranscodeBase, TimestampMixin):
         from_attributes = True
 
 
+class MediaTranscodeListResponse(MediaTranscodeResponse):
+    """Extended response for list endpoint with media and campaign names."""
+    media_file_name: Optional[str] = None
+    campaign_name: Optional[str] = None
+
+
 class TranscodeProfilesConfig(BaseModel):
     profiles: List[str] = Field(default_factory=lambda: ["1080p", "720p", "480p"])
     thumbnail_enabled: bool = True

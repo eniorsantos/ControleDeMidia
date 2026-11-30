@@ -16,6 +16,7 @@ from app.config import settings
 from app.models import MediaFile, MediaTranscode, TranscodeStatus, MediaType, VideoResolution
 from app.database import AsyncSessionLocal
 from app.services.metrics import transcode_jobs_total, transcode_duration_seconds, pending_transcode_jobs
+from app.services.webhook_service import dispatch_event
 
 
 def parse_profiles(profiles_str: str) -> List[Dict[str, Any]]:
@@ -307,6 +308,24 @@ async def process_transcode_job(job_id: int) -> None:
         pending_transcode_jobs.labels(profile=job.profile).set(pending)
 
         await db.flush()
+
+        # Dispara webhook de transcoding completed/failed
+        event = "transcode.completed" if job.status == TranscodeStatus.COMPLETED else "transcode.failed"
+        await dispatch_event(db, event, {
+            "job_id": job.id,
+            "media_file_id": job.media_file_id,
+            "media_file_name": media_file.original_name,
+            "profile": job.profile,
+            "status": job.status.value,
+            "width": job.width,
+            "height": job.height,
+            "bitrate_kbps": job.bitrate_kbps,
+            "file_size_bytes": job.file_size_bytes,
+            "duration_seconds": duration_sec,
+            "error_message": job.error_message,
+            "started_at": job.started_at.isoformat() if job.started_at else None,
+            "completed_at": job.completed_at.isoformat() if job.completed_at else None,
+        }, agency_id=media_file.campaign.agency_id if media_file.campaign else None)
 
 
 async def get_transcode_status(db: AsyncSession, media_file_id: int) -> List[Dict[str, Any]]:

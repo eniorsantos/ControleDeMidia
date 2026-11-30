@@ -1,12 +1,12 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+﻿import { useState, useEffect, useCallback, useRef } from "react";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 import { PlaylistLogsPage } from "./PlaylistLogsPage.jsx";
 import { PlayersPage } from "./PlayersPage.jsx";
 
-// ─── API CONFIG ────────────────────────────────────────────
+// â”€â”€â”€ API CONFIG â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export const API_BASE = "http://localhost:8000/api/v1";
 
-// Token store — atualizado após login, lido por todas as requisições
+// Token store â€” atualizado apÃ³s login, lido por todas as requisiÃ§Ãµes
 export const tokenStore = { token: null };
 
 export function authHeaders(extra = {}) {
@@ -15,14 +15,14 @@ export function authHeaders(extra = {}) {
   return h;
 }
 
-// Dispara evento global quando recebe 401 — capturado pelo App para deslogar
+// Dispara evento global quando recebe 401 â€” capturado pelo App para deslogar
 export function handle401() {
   window.dispatchEvent(new CustomEvent("auth:expired"));
 }
 
 const api = {
   get: (path) => fetch(`${API_BASE}${path}`, { headers: authHeaders() }).then(async r => {
-    if (r.status === 401) { handle401(); throw new Error("Sessão expirada"); }
+    if (r.status === 401) { handle401(); throw new Error("SessÃ£o expirada"); }
     const data = await r.json();
     if (!r.ok) throw new Error(data.detail || `Erro ${r.status}`);
     return data;
@@ -32,7 +32,7 @@ const api = {
     headers: authHeaders(body !== null && body !== undefined ? { "Content-Type": "application/json" } : {}),
     ...(body !== null && body !== undefined ? { body: JSON.stringify(body) } : {}),
   }).then(async r => {
-    if (r.status === 401) { handle401(); throw new Error("Sessão expirada"); }
+    if (r.status === 401) { handle401(); throw new Error("SessÃ£o expirada"); }
     const data = await r.json();
     if (!r.ok) throw new Error(data.detail || `Erro ${r.status}`);
     return data;
@@ -42,7 +42,7 @@ const api = {
     headers: authHeaders(),
     body: formData,
   }).then(async r => {
-    if (r.status === 401) { handle401(); throw new Error("Sessão expirada"); }
+    if (r.status === 401) { handle401(); throw new Error("SessÃ£o expirada"); }
     const data = await r.json();
     if (!r.ok) throw new Error(data.detail || `Erro ${r.status}`);
     return data;
@@ -50,13 +50,13 @@ const api = {
   patch: (path, body) => fetch(`${API_BASE}${path}`, {
     method: "PATCH", headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(body)
   }).then(async r => {
-    if (r.status === 401) { handle401(); throw new Error("Sessão expirada"); }
+    if (r.status === 401) { handle401(); throw new Error("SessÃ£o expirada"); }
     const data = await r.json();
     if (!r.ok) throw new Error(data.detail || `Erro ${r.status}`);
     return data;
   }),
   delete: (path) => fetch(`${API_BASE}${path}`, { method: "DELETE", headers: authHeaders() }).then(async r => {
-    if (r.status === 401) { handle401(); throw new Error("Sessão expirada"); }
+    if (r.status === 401) { handle401(); throw new Error("SessÃ£o expirada"); }
     const data = await r.json();
     if (!r.ok) throw new Error(data.detail || `Erro ${r.status}`);
     return data;
@@ -64,7 +64,7 @@ const api = {
   put: (path, body) => fetch(`${API_BASE}${path}`, {
     method: "PUT", headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(body)
   }).then(async r => {
-    if (r.status === 401) { handle401(); throw new Error("Sessão expirada"); }
+    if (r.status === 401) { handle401(); throw new Error("SessÃ£o expirada"); }
     const data = await r.json();
     if (!r.ok) throw new Error(data.detail || `Erro ${r.status}`);
     return data;
@@ -72,7 +72,7 @@ const api = {
   upload: (path, formData) => fetch(`${API_BASE}${path}`, {
     method: "POST", headers: authHeaders(), body: formData
   }).then(async r => {
-    if (r.status === 401) { handle401(); throw new Error("Sessão expirada"); }
+    if (r.status === 401) { handle401(); throw new Error("SessÃ£o expirada"); }
     const data = await r.json();
     if (!r.ok) throw new Error(data.detail || `Erro ${r.status}`);
     return data;
@@ -84,12 +84,12 @@ const api = {
     body: new URLSearchParams({ username: email, password }),
   }).then(async r => {
     const data = await r.json();
-    if (!r.ok) throw new Error(data.detail || "Credenciais inválidas");
+    if (!r.ok) throw new Error(data.detail || "Credenciais invÃ¡lidas");
     return data;
   }),
 };
 
-// Helper: busca todas as páginas respeitando o limite máximo de 100 do backend
+// Helper: busca todas as pÃ¡ginas respeitando o limite mÃ¡ximo de 100 do backend
 async function fetchAll(path) {
   let page = 1, all = [];
   while (true) {
@@ -676,7 +676,7 @@ const CSS = `
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
   }
 
-  /* ── LOGIN SCREEN ───────────────────────────────────────── */
+  /* â”€â”€ LOGIN SCREEN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .login-screen {
     min-height: 100vh; display: flex; align-items: center; justify-content: center;
     background: radial-gradient(ellipse at 60% 40%, #1a1a2e 0%, var(--bg) 70%);
@@ -723,7 +723,7 @@ const CSS = `
     padding: 10px 14px; font-size: 13px; color: var(--danger); margin-bottom: 16px;
   }
 
-  /* ── USER MENU (sidebar footer) ─────────────────────────── */
+  /* â”€â”€ USER MENU (sidebar footer) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .user-menu {
     padding: 12px 16px; border-top: 1px solid var(--border);
     display: flex; align-items: center; gap: 10px; cursor: pointer;
@@ -753,7 +753,7 @@ const CSS = `
   .role-badge.operator   { background: #f59e0b20; color: var(--warning); border: 1px solid #f59e0b30; }
   .role-badge.viewer     { background: #6b6b8020; color: var(--muted);   border: 1px solid #6b6b8030; }
 
-  /* ── USER DROPDOWN ──────────────────────────────────────── */
+  /* â”€â”€ USER DROPDOWN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .user-dropdown {
     position: absolute; bottom: 60px; left: 12px; right: 12px;
     background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--radius);
@@ -768,7 +768,7 @@ const CSS = `
   .user-dropdown-item.danger { color: var(--danger); }
   .user-dropdown-sep { height: 1px; background: var(--border); }
 
-  /* ── USERS PAGE ─────────────────────────────────────────── */
+  /* â”€â”€ USERS PAGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .role-select {
     padding: 4px 10px; background: var(--bg3); border: 1px solid var(--border2);
     border-radius: var(--radius-sm); color: var(--text); font-size: 12px;
@@ -779,7 +779,7 @@ const CSS = `
     width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px;
   }
 
-  /* ── PROFILE MODAL ──────────────────────────────────────── */
+  /* â”€â”€ PROFILE MODAL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   .profile-avatar-big {
     width: 72px; height: 72px; border-radius: 50%; background: var(--accent3);
     display: flex; align-items: center; justify-content: center;
@@ -788,7 +788,7 @@ const CSS = `
 `;
 
 
-// ─── TOAST ──────────────────────────────────────────────────
+// â”€â”€â”€ TOAST â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 let _toastId = 0;
 const _toastListeners = new Set();
 const toastStore = {
@@ -811,13 +811,13 @@ function useToasts() {
 }
 const toast = { success: m => toastStore.add(m, "success"), error: m => toastStore.add(m, "error"), info: m => toastStore.add(m, "info") };
 
-// ─── HELPERS ────────────────────────────────────────────────
+// â”€â”€â”€ HELPERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const STATUS_LABELS = { draft: "Rascunho", active: "Ativo", paused: "Pausado", finished: "Encerrado" };
 const STATUS_COLORS = { draft: "draft", active: "active", paused: "paused", finished: "finished" };
 const RES_LABELS = { "480p": "SD 480p", "720p": "HD 720p", "1080p": "Full HD 1080p", "1440p": "QHD 1440p", "4K": "4K UHD", "custom": "Personalizada" };
-const fmt = { date: d => d ? new Date(d).toLocaleDateString("pt-BR") : "—", num: n => n?.toLocaleString("pt-BR") ?? "—", size: b => b ? (b / 1048576).toFixed(1) + " MB" : "—" };
+const fmt = { date: d => d ? new Date(d).toLocaleDateString("pt-BR") : "â€”", num: n => n?.toLocaleString("pt-BR") ?? "â€”", size: b => b ? (b / 1048576).toFixed(1) + " MB" : "â€”" };
 
-// ─── MODALS ─────────────────────────────────────────────────
+// â”€â”€â”€ MODALS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function Modal({ title, onClose, children, footer, size = "" }) {
   useEffect(() => {
     const handler = e => e.key === "Escape" && onClose();
@@ -829,7 +829,7 @@ function Modal({ title, onClose, children, footer, size = "" }) {
       <div className={`modal ${size}`}>
         <div className="modal-header">
           <span className="modal-title">{title}</span>
-          <button className="close-btn" onClick={onClose}>×</button>
+          <button className="close-btn" onClick={onClose}>Ã—</button>
         </div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-footer">{footer}</div>}
@@ -840,44 +840,44 @@ function Modal({ title, onClose, children, footer, size = "" }) {
 
 function ConfirmModal({ msg, onConfirm, onClose }) {
   return (
-    <Modal title="Confirmar ação" onClose={onClose} size="confirm-modal"
+    <Modal title="Confirmar aÃ§Ã£o" onClose={onClose} size="confirm-modal"
       footer={<><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-danger" onClick={onConfirm}>Confirmar</button></>}>
       <p style={{ color: "var(--muted)", lineHeight: 1.6 }}>{msg}</p>
     </Modal>
   );
 }
 
-// ─── BADGES ─────────────────────────────────────────────────
+// â”€â”€â”€ BADGES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function StatusBadge({ status }) {
   const cls = STATUS_COLORS[status] || "draft";
   const colors = { active: "#22c55e", draft: "#6b6b80", paused: "#f59e0b", finished: "#3b82f6" };
   return <span className={`badge ${cls}`}><span className="badge-dot" style={{ background: colors[status] }} />{STATUS_LABELS[status]}</span>;
 }
 
-// ─── PAGINATION ─────────────────────────────────────────────
+// â”€â”€â”€ PAGINATION â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function Pagination({ page, pages, total, perPage, onChange }) {
   return (
     <div className="pagination">
-      <span className="page-info">{total} registros · página {page}/{pages || 1}</span>
-      <button className="btn btn-ghost btn-sm" onClick={() => onChange(page - 1)} disabled={page <= 1}>‹</button>
+      <span className="page-info">{total} registros Â· pÃ¡gina {page}/{pages || 1}</span>
+      <button className="btn btn-ghost btn-sm" onClick={() => onChange(page - 1)} disabled={page <= 1}>â€¹</button>
       {Array.from({ length: Math.min(5, pages) }, (_, i) => {
         const p = page <= 3 ? i + 1 : page - 2 + i;
         if (p < 1 || p > pages) return null;
         return <button key={p} className={`btn btn-sm ${p === page ? "btn-primary" : "btn-ghost"}`} onClick={() => onChange(p)}>{p}</button>;
       })}
-      <button className="btn btn-ghost btn-sm" onClick={() => onChange(page + 1)} disabled={page >= pages}>›</button>
+      <button className="btn btn-ghost btn-sm" onClick={() => onChange(page + 1)} disabled={page >= pages}>â€º</button>
     </div>
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // DASHBOARD
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 function Dashboard() {
   const [dash,     setDash]     = useState(null);
   const [overview, setOverview] = useState(null);
   const [loading,  setLoading]  = useState(true);
-  const [period,   setPeriod]   = useState(14); // dias no gráfico
+  const [period,   setPeriod]   = useState(14); // dias no grÃ¡fico
 
   useEffect(() => {
     Promise.all([
@@ -895,43 +895,43 @@ function Dashboard() {
 
   return (
     <div>
-      {/* ── Stats cards ── */}
+      {/* â”€â”€ Stats cards â”€â”€ */}
       <div className="stats-grid">
         {[
-          { icon: "🏢", label: "Agências",         val: dash?.summary?.agencies,         sub: "cadastradas",    color: "yellow" },
-          { icon: "👤", label: "Clientes",          val: dash?.summary?.clients,          sub: "cadastrados",    color: "orange" },
-          { icon: "📢", label: "Campanhas Ativas",  val: dash?.summary?.campaigns_active, sub: `de ${dash?.summary?.campaigns_total||0} total`, color: "purple" },
-          { icon: "🎬", label: "Arquivos de Mídia", val: dash?.summary?.media_files,      sub: `${dash?.summary?.storage_mb||0} MB`,  color: "blue" },
+          { icon: "ðŸ¢", label: "AgÃªncias",         val: dash?.summary?.agencies,         sub: "cadastradas",    color: "yellow" },
+          { icon: "ðŸ‘¤", label: "Clientes",          val: dash?.summary?.clients,          sub: "cadastrados",    color: "orange" },
+          { icon: "ðŸ“¢", label: "Campanhas Ativas",  val: dash?.summary?.campaigns_active, sub: `de ${dash?.summary?.campaigns_total||0} total`, color: "purple" },
+          { icon: "ðŸŽ¬", label: "Arquivos de MÃ­dia", val: dash?.summary?.media_files,      sub: `${dash?.summary?.storage_mb||0} MB`,  color: "blue" },
         ].map(s => (
           <div key={s.label} className={`stat-card ${s.color}`}>
             <div className="stat-icon">{s.icon}</div>
             <div className="stat-label">{s.label}</div>
-            <div className="stat-value">{loading ? "—" : (s.val ?? "—")}</div>
+            <div className="stat-value">{loading ? "â€”" : (s.val ?? "â€”")}</div>
             <div className="stat-sub">{s.sub}</div>
           </div>
         ))}
       </div>
 
-      {/* ── Inserções summary ── */}
+      {/* â”€â”€ InserÃ§Ãµes summary â”€â”€ */}
       <div className="stats-grid" style={{ gridTemplateColumns: "repeat(3,1fr)", marginBottom: 20 }}>
         {[
-          { label: "Inserções Hoje",     val: dash?.insertions?.today,    color: "var(--accent)" },
-          { label: "Inserções no Mês",   val: dash?.insertions?.month,    color: "var(--info)" },
-          { label: "Inserções Total",    val: dash?.insertions?.all_time, color: "var(--success)" },
+          { label: "InserÃ§Ãµes Hoje",     val: dash?.insertions?.today,    color: "var(--accent)" },
+          { label: "InserÃ§Ãµes no MÃªs",   val: dash?.insertions?.month,    color: "var(--info)" },
+          { label: "InserÃ§Ãµes Total",    val: dash?.insertions?.all_time, color: "var(--success)" },
         ].map(s => (
           <div key={s.label} className="card" style={{ padding: "16px 20px" }}>
             <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)", letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>{s.label}</div>
-            <div style={{ fontFamily: "'Syne', sans-serif", fontWeight: 900, fontSize: 32, color: s.color }}>{loading ? "—" : fmt.num(s.val || 0)}</div>
+            <div style={{ fontFamily: "'Syne', sans-serif", fontWeight: 900, fontSize: 32, color: s.color }}>{loading ? "â€”" : fmt.num(s.val || 0)}</div>
           </div>
         ))}
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 20 }}>
 
-        {/* ── Gráfico de inserções ── */}
+        {/* â”€â”€ GrÃ¡fico de inserÃ§Ãµes â”€â”€ */}
         <div className="card">
           <div className="card-header">
-            <span className="card-title">Inserções por Dia</span>
+            <span className="card-title">InserÃ§Ãµes por Dia</span>
             <div style={{ display: "flex", gap: 6 }}>
               {[7, 14, 30].map(d => (
                 <button key={d} className={`btn btn-ghost btn-sm${period === d ? " active" : ""}`}
@@ -943,7 +943,7 @@ function Dashboard() {
           <div style={{ padding: "0 20px 20px" }}>
             {loading ? <div className="loading-center"><div className="spinner" /></div> :
             chartData.length === 0 ? (
-              <div className="empty-state"><div className="empty-icon">📊</div><div className="empty-text">Nenhum dado de inserção</div></div>
+              <div className="empty-state"><div className="empty-icon">ðŸ“Š</div><div className="empty-text">Nenhum dado de inserÃ§Ã£o</div></div>
             ) : (
               <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={chartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
@@ -954,7 +954,7 @@ function Dashboard() {
                     contentStyle={{ background: "var(--bg2)", border: "1px solid var(--border2)", borderRadius: 8, fontSize: 12 }}
                     labelStyle={{ color: "var(--muted)", fontFamily: "'DM Mono', monospace" }}
                     itemStyle={{ color: "var(--accent)" }}
-                    formatter={v => [fmt.num(v), "Inserções"]}
+                    formatter={v => [fmt.num(v), "InserÃ§Ãµes"]}
                   />
                   <Bar dataKey="total" fill="var(--accent)" radius={[4, 4, 0, 0]} maxBarSize={40} />
                 </BarChart>
@@ -963,12 +963,12 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* ── Overview de agências ── */}
+        {/* â”€â”€ Overview de agÃªncias â”€â”€ */}
         <div className="card">
-          <div className="card-header"><span className="card-title">Agências</span></div>
+          <div className="card-header"><span className="card-title">AgÃªncias</span></div>
           {loading ? <div className="loading-center"><div className="spinner" /></div> :
           !overview?.agencies?.length ? (
-            <div className="empty-state"><div className="empty-icon">🏢</div><div className="empty-text">Nenhuma agência</div></div>
+            <div className="empty-state"><div className="empty-icon">ðŸ¢</div><div className="empty-text">Nenhuma agÃªncia</div></div>
           ) : (
             <div style={{ padding: "0 0 12px" }}>
               {overview.agencies.map(ag => {
@@ -998,9 +998,9 @@ function Dashboard() {
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // AGENCIES PAGE
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 function AgencyForm({ initial = {}, onSave, onClose }) {
   const [form, setForm] = useState({ name: "", cnpj: "", email: "", phone: "", address: "", is_active: true, ...initial });
   const [saving, setSaving] = useState(false);
@@ -1010,7 +1010,7 @@ function AgencyForm({ initial = {}, onSave, onClose }) {
     if (!form.name || form.name.trim().length < 2) { toast.error("Nome deve ter ao menos 2 caracteres"); return; }
     setSaving(true);
     try {
-      // Converte strings vazias em null — o Pydantic espera Optional[str] = None, não ""
+      // Converte strings vazias em null â€” o Pydantic espera Optional[str] = None, nÃ£o ""
       const body = {
         name:      form.name.trim(),
         cnpj:      form.cnpj?.trim()    || null,
@@ -1022,21 +1022,21 @@ function AgencyForm({ initial = {}, onSave, onClose }) {
       const result = initial.id
         ? await api.patch(`/agencies/${initial.id}`, body)
         : await api.post("/agencies/", body);
-      toast.success(initial.id ? "Agência atualizada!" : "Agência criada!");
+      toast.success(initial.id ? "AgÃªncia atualizada!" : "AgÃªncia criada!");
       onSave(result);
     } catch(e) { toast.error(`Erro: ${e.message}`); }
     setSaving(false);
   };
 
   return (
-    <Modal title={initial.id ? "Editar Agência" : "Nova Agência"} onClose={onClose}
+    <Modal title={initial.id ? "Editar AgÃªncia" : "Nova AgÃªncia"} onClose={onClose}
       footer={<><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-primary" onClick={submit} disabled={saving}>{saving ? "Salvando..." : "Salvar"}</button></>}>
       <div className="form-grid form-grid-2">
-        <div className="form-group full"><label>Nome *</label><input value={form.name} onChange={set("name")} placeholder="Nome da agência" /></div>
+        <div className="form-group full"><label>Nome *</label><input value={form.name} onChange={set("name")} placeholder="Nome da agÃªncia" /></div>
         <div className="form-group"><label>CNPJ</label><input value={form.cnpj} onChange={set("cnpj")} placeholder="00.000.000/0001-00" /></div>
         <div className="form-group"><label>E-mail</label><input value={form.email} onChange={set("email")} placeholder="contato@agencia.com" /></div>
         <div className="form-group"><label>Telefone</label><input value={form.phone} onChange={set("phone")} placeholder="71 99999-0000" /></div>
-        <div className="form-group full"><label>Endereço</label><input value={form.address} onChange={set("address")} placeholder="Endereço completo" /></div>
+        <div className="form-group full"><label>EndereÃ§o</label><input value={form.address} onChange={set("address")} placeholder="EndereÃ§o completo" /></div>
         <div className="form-group"><label>Status</label>
           <select value={form.is_active ? "1" : "0"} onChange={e => setForm(f => ({ ...f, is_active: e.target.value === "1" }))}>
             <option value="1">Ativo</option><option value="0">Inativo</option>
@@ -1076,39 +1076,39 @@ function AgenciesPage() {
     <div>
       {modal && <AgencyForm initial={modal === "new" ? {} : modal} onClose={() => setModal(null)}
         onSave={() => { setModal(null); load(1, search); }} />}
-      {confirm && <ConfirmModal msg={`Remover a agência "${confirm.name}"? Todos os clientes vinculados serão afetados.`}
+      {confirm && <ConfirmModal msg={`Remover a agÃªncia "${confirm.name}"? Todos os clientes vinculados serÃ£o afetados.`}
         onConfirm={() => del(confirm)} onClose={() => setConfirm(null)} />}
 
       <div className="card">
         <div className="card-header">
           <div className="search-box">
-            <span className="search-icon">🔍</span>
-            <input placeholder="Buscar agências..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
+            <span className="search-icon">ðŸ”</span>
+            <input placeholder="Buscar agÃªncias..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
           <div className="topbar-actions">
-            <button className="btn btn-ghost btn-sm" onClick={() => load(page, search)}>↻ Atualizar</button>
-            <button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Nova Agência</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => load(page, search)}>â†» Atualizar</button>
+            <button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Nova AgÃªncia</button>
           </div>
         </div>
         {loading ? <div className="loading-center"><div className="spinner" /></div> : data.items.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon">🏢</div><div className="empty-text">Nenhuma agência encontrada</div><button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Criar Agência</button></div>
+          <div className="empty-state"><div className="empty-icon">ðŸ¢</div><div className="empty-text">Nenhuma agÃªncia encontrada</div><button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Criar AgÃªncia</button></div>
         ) : (
           <div className="table-wrapper">
             <table>
-              <thead><tr><th>#</th><th>Nome</th><th>CNPJ</th><th>E-mail</th><th>Telefone</th><th>Status</th><th>Ações</th></tr></thead>
+              <thead><tr><th>#</th><th>Nome</th><th>CNPJ</th><th>E-mail</th><th>Telefone</th><th>Status</th><th>AÃ§Ãµes</th></tr></thead>
               <tbody>
                 {data.items.map(ag => (
                   <tr key={ag.id}>
                     <td style={{ fontFamily: "'DM Mono', monospace", color: "var(--muted)", fontSize: 11 }}>{ag.id}</td>
                     <td><strong>{ag.name}</strong></td>
-                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{ag.cnpj || "—"}</td>
-                    <td style={{ color: "var(--muted)" }}>{ag.email || "—"}</td>
-                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{ag.phone || "—"}</td>
+                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{ag.cnpj || "â€”"}</td>
+                    <td style={{ color: "var(--muted)" }}>{ag.email || "â€”"}</td>
+                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{ag.phone || "â€”"}</td>
                     <td><span className={`badge ${ag.is_active ? "active" : "draft"}`}>{ag.is_active ? "Ativo" : "Inativo"}</span></td>
                     <td onClick={e => e.stopPropagation()}>
                       <div style={{ display: "flex", gap: 6 }}>
-                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(ag)} title="Editar">✏</button>
-                        <button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(ag)} title="Remover">🗑</button>
+                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(ag)} title="Editar">âœ</button>
+                        <button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(ag)} title="Remover">ðŸ—‘</button>
                       </div>
                     </td>
                   </tr>
@@ -1123,9 +1123,9 @@ function AgenciesPage() {
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // CLIENTS PAGE
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 function ClientForm({ initial = {}, onSave, onClose }) {
   const [allAgencies, setAllAgencies] = useState([]);
   const [form, setForm] = useState({
@@ -1147,10 +1147,10 @@ function ClientForm({ initial = {}, onSave, onClose }) {
 
   const submit = async () => {
     if (!form.name?.trim() || form.name.trim().length < 2) { toast.error("Nome deve ter ao menos 2 caracteres"); return; }
-    if (!form.agency_id) { toast.error("Selecione uma agência"); return; }
+    if (!form.agency_id) { toast.error("Selecione uma agÃªncia"); return; }
     setSaving(true);
     try {
-      // Converte strings vazias em null para o Pydantic não rejeitar com 422
+      // Converte strings vazias em null para o Pydantic nÃ£o rejeitar com 422
       const body = {
         agency_id: Number(form.agency_id),
         name:      form.name.trim(),
@@ -1174,18 +1174,18 @@ function ClientForm({ initial = {}, onSave, onClose }) {
     <Modal title={initial.id ? "Editar Cliente" : "Novo Cliente"} onClose={onClose}
       footer={<><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-primary" onClick={submit} disabled={saving}>{saving ? "Salvando..." : "Salvar"}</button></>}>
       <div className="form-grid form-grid-2">
-        <div className="form-group full"><label>Agência *</label>
+        <div className="form-group full"><label>AgÃªncia *</label>
           <select value={form.agency_id} onChange={e => setForm(f => ({ ...f, agency_id: e.target.value }))}>
-            <option value="">— Selecione uma agência —</option>
+            <option value="">â€” Selecione uma agÃªncia â€”</option>
             {allAgencies.map(a => <option key={a.id} value={String(a.id)}>{a.name}</option>)}
           </select>
         </div>
         <div className="form-group full"><label>Nome *</label><input value={form.name} onChange={set("name")} placeholder="Nome do cliente" /></div>
         <div className="form-group"><label>CNPJ</label><input value={form.cnpj} onChange={set("cnpj")} placeholder="00.000.000/0001-00" /></div>
-        <div className="form-group"><label>Contato</label><input value={form.contact} onChange={set("contact")} placeholder="Nome do responsável" /></div>
+        <div className="form-group"><label>Contato</label><input value={form.contact} onChange={set("contact")} placeholder="Nome do responsÃ¡vel" /></div>
         <div className="form-group"><label>E-mail</label><input value={form.email} onChange={set("email")} placeholder="email@cliente.com" /></div>
         <div className="form-group"><label>Telefone</label><input value={form.phone} onChange={set("phone")} placeholder="71 99999-0000" /></div>
-        <div className="form-group full"><label>Endereço</label><input value={form.address} onChange={set("address")} placeholder="Endereço completo" /></div>
+        <div className="form-group full"><label>EndereÃ§o</label><input value={form.address} onChange={set("address")} placeholder="EndereÃ§o completo" /></div>
         <div className="form-group"><label>Status</label>
           <select value={form.is_active ? "1" : "0"} onChange={e => setForm(f => ({ ...f, is_active: e.target.value === "1" }))}>
             <option value="1">Ativo</option><option value="0">Inativo</option>
@@ -1239,38 +1239,38 @@ function ClientsPage() {
       <div className="card">
         <div className="card-header" style={{ gap: 10, flexWrap: "wrap" }}>
           <div className="search-box">
-            <span className="search-icon">🔍</span>
+            <span className="search-icon">ðŸ”</span>
             <input placeholder="Buscar clientes..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
           <select style={{ width: 180 }} value={filterAgency} onChange={e => { setFilterAgency(e.target.value); setPage(1); }}>
-            <option value="">Todas as agências</option>
+            <option value="">Todas as agÃªncias</option>
             {agencies.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           <div className="topbar-actions">
-            <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>↻</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>â†»</button>
             <button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Novo Cliente</button>
           </div>
         </div>
         {loading ? <div className="loading-center"><div className="spinner" /></div> : data.items.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon">👤</div><div className="empty-text">Nenhum cliente encontrado</div></div>
+          <div className="empty-state"><div className="empty-icon">ðŸ‘¤</div><div className="empty-text">Nenhum cliente encontrado</div></div>
         ) : (
           <div className="table-wrapper">
             <table>
-              <thead><tr><th>#</th><th>Nome</th><th>Agência</th><th>Contato</th><th>E-mail</th><th>CNPJ</th><th>Status</th><th>Ações</th></tr></thead>
+              <thead><tr><th>#</th><th>Nome</th><th>AgÃªncia</th><th>Contato</th><th>E-mail</th><th>CNPJ</th><th>Status</th><th>AÃ§Ãµes</th></tr></thead>
               <tbody>
                 {data.items.map(cl => (
                   <tr key={cl.id}>
                     <td style={{ fontFamily: "'DM Mono', monospace", color: "var(--muted)", fontSize: 11 }}>{cl.id}</td>
                     <td><strong>{cl.name}</strong></td>
                     <td style={{ color: "var(--muted)" }}>{agencyName(cl.agency_id)}</td>
-                    <td>{cl.contact || "—"}</td>
-                    <td style={{ color: "var(--muted)" }}>{cl.email || "—"}</td>
-                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{cl.cnpj || "—"}</td>
+                    <td>{cl.contact || "â€”"}</td>
+                    <td style={{ color: "var(--muted)" }}>{cl.email || "â€”"}</td>
+                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{cl.cnpj || "â€”"}</td>
                     <td><span className={`badge ${cl.is_active ? "active" : "draft"}`}>{cl.is_active ? "Ativo" : "Inativo"}</span></td>
                     <td onClick={e => e.stopPropagation()}>
                       <div style={{ display: "flex", gap: 6 }}>
-                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(cl)}>✏</button>
-                        <button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(cl)}>🗑</button>
+                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(cl)}>âœ</button>
+                        <button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(cl)}>ðŸ—‘</button>
                       </div>
                     </td>
                   </tr>
@@ -1285,11 +1285,11 @@ function ClientsPage() {
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // CAMPAIGNS PAGE
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 function CampaignForm({ initial = {}, onSave, onClose }) {
-  // Busca própria de dados — não depende de props que podem chegar vazios
+  // Busca prÃ³pria de dados â€” nÃ£o depende de props que podem chegar vazios
   const [allClients,  setAllClients]  = useState([]);
   const [allAgencies, setAllAgencies] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
@@ -1310,7 +1310,7 @@ function CampaignForm({ initial = {}, onSave, onClose }) {
   const [saving, setSaving] = useState(false);
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
 
-  // Carrega clientes e agências ao montar — usa o helper global que respeita o limite de 100/página
+  // Carrega clientes e agÃªncias ao montar â€” usa o helper global que respeita o limite de 100/pÃ¡gina
   useEffect(() => {
     Promise.all([
       fetchAll("/clients/"),
@@ -1322,12 +1322,12 @@ function CampaignForm({ initial = {}, onSave, onClose }) {
     }).catch(() => setLoadingData(false));
   }, []);
 
-  // Clientes visíveis: todos, ou filtrados pela agência escolhida
+  // Clientes visÃ­veis: todos, ou filtrados pela agÃªncia escolhida
   const visibleClients = form.agency_id
     ? allClients.filter(c => String(c.agency_id) === form.agency_id)
     : allClients;
 
-  // Quando troca de agência, zera o cliente se ele não pertencer à nova agência
+  // Quando troca de agÃªncia, zera o cliente se ele nÃ£o pertencer Ã  nova agÃªncia
   function handleAgencyChange(e) {
     const newAgency = e.target.value;
     const clientBelongs = allClients.find(
@@ -1341,12 +1341,12 @@ function CampaignForm({ initial = {}, onSave, onClose }) {
   }
 
   const submit = async () => {
-    if (!form.name)       { toast.error("Nome é obrigatório");    return; }
+    if (!form.name)       { toast.error("Nome Ã© obrigatÃ³rio");    return; }
     if (!form.client_id)  { toast.error("Selecione um cliente");  return; }
-    if (!form.start_date) { toast.error("Data início obrigatória"); return; }
-    if (!form.end_date)   { toast.error("Data fim obrigatória");    return; }
-    if (form.end_date < form.start_date) { toast.error("Data fim deve ser ≥ data início"); return; }
-    if (form.end_time <= form.start_time){ toast.error("Hora fim deve ser > hora início"); return; }
+    if (!form.start_date) { toast.error("Data inÃ­cio obrigatÃ³ria"); return; }
+    if (!form.end_date)   { toast.error("Data fim obrigatÃ³ria");    return; }
+    if (form.end_date < form.start_date) { toast.error("Data fim deve ser â‰¥ data inÃ­cio"); return; }
+    if (form.end_time <= form.start_time){ toast.error("Hora fim deve ser > hora inÃ­cio"); return; }
 
     setSaving(true);
     try {
@@ -1373,7 +1373,7 @@ function CampaignForm({ initial = {}, onSave, onClose }) {
         toast.error(result.detail || "Erro ao salvar");
       }
     } catch {
-      toast.error("Erro de conexão com a API");
+      toast.error("Erro de conexÃ£o com a API");
     }
     setSaving(false);
   };
@@ -1403,11 +1403,11 @@ function CampaignForm({ initial = {}, onSave, onClose }) {
             <input value={form.name} onChange={set("name")} placeholder="Nome da campanha" />
           </div>
 
-          {/* Agência — vem primeiro para filtrar clientes */}
+          {/* AgÃªncia â€” vem primeiro para filtrar clientes */}
           <div className="form-group">
-            <label>Agência</label>
+            <label>AgÃªncia</label>
             <select value={form.agency_id} onChange={handleAgencyChange}>
-              <option value="">— Todas as agências —</option>
+              <option value="">â€” Todas as agÃªncias â€”</option>
               {allAgencies.map(a => (
                 <option key={a.id} value={String(a.id)}>{a.name}</option>
               ))}
@@ -1418,26 +1418,26 @@ function CampaignForm({ initial = {}, onSave, onClose }) {
           <div className="form-group">
             <label>Cliente *</label>
             <select value={form.client_id} onChange={set("client_id")}>
-              <option value="">— Selecione um cliente —</option>
+              <option value="">â€” Selecione um cliente â€”</option>
               {visibleClients.map(c => (
                 <option key={c.id} value={String(c.id)}>{c.name}</option>
               ))}
             </select>
             {form.agency_id && visibleClients.length === 0 && (
               <span style={{ fontSize: 11, color: "var(--warning)", marginTop: 4, display: "block" }}>
-                ⚠ Nenhum cliente nesta agência
+                âš  Nenhum cliente nesta agÃªncia
               </span>
             )}
             {!form.agency_id && (
               <span style={{ fontSize: 11, color: "var(--muted)", marginTop: 4, display: "block" }}>
-                Filtre por agência para restringir a lista
+                Filtre por agÃªncia para restringir a lista
               </span>
             )}
           </div>
 
           {/* Datas */}
           <div className="form-group">
-            <label>Data Início *</label>
+            <label>Data InÃ­cio *</label>
             <input type="date" value={form.start_date} onChange={set("start_date")} />
           </div>
           <div className="form-group">
@@ -1445,9 +1445,9 @@ function CampaignForm({ initial = {}, onSave, onClose }) {
             <input type="date" value={form.end_date} min={form.start_date} onChange={set("end_date")} />
           </div>
 
-          {/* Horários */}
+          {/* HorÃ¡rios */}
           <div className="form-group">
-            <label>Hora Início</label>
+            <label>Hora InÃ­cio</label>
             <input type="time" value={form.start_time} onChange={set("start_time")} />
           </div>
           <div className="form-group">
@@ -1455,9 +1455,9 @@ function CampaignForm({ initial = {}, onSave, onClose }) {
             <input type="time" value={form.end_time} onChange={set("end_time")} />
           </div>
 
-          {/* Inserções e status */}
+          {/* InserÃ§Ãµes e status */}
           <div className="form-group">
-            <label>Inserções por dia</label>
+            <label>InserÃ§Ãµes por dia</label>
             <input type="number" min="1" max="9999" value={form.daily_insertions} onChange={set("daily_insertions")} />
           </div>
           <div className="form-group">
@@ -1470,10 +1470,10 @@ function CampaignForm({ initial = {}, onSave, onClose }) {
             </select>
           </div>
 
-          {/* Descrição */}
+          {/* DescriÃ§Ã£o */}
           <div className="form-group full">
-            <label>Descrição</label>
-            <textarea value={form.description} onChange={set("description")} placeholder="Descrição opcional..." />
+            <label>DescriÃ§Ã£o</label>
+            <textarea value={form.description} onChange={set("description")} placeholder="DescriÃ§Ã£o opcional..." />
           </div>
 
         </div>
@@ -1488,7 +1488,7 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
   const [insertForm, setInsertForm] = useState({ log_date: new Date().toISOString().split("T")[0], insertions: 1, notes: "" });
   const [uploading,  setUploading]  = useState(false);
   const [uploadFile, setUploadFile] = useState(null);
-  const [preview,    setPreview]    = useState(null); // mídia sendo previsualizanda
+  const [preview,    setPreview]    = useState(null); // mÃ­dia sendo previsualizanda
 
   const load = useCallback(async () => {
     const r = await api.get(`/campaigns/${campaign.id}`).catch(() => null);
@@ -1514,18 +1514,18 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
   const deleteMedia = async (m) => {
     try {
       await api.delete(`/media/${m.id}`);
-      toast.success("Mídia removida"); load();
+      toast.success("MÃ­dia removida"); load();
     } catch(err) { toast.error(err.message); }
   };
 
   const addInsertion = async () => {
     try {
       await api.post("/insertions/", { ...insertForm, campaign_id: campaign.id, insertions: Number(insertForm.insertions) });
-      toast.success("Inserção registrada!"); load(); onUpdated();
+      toast.success("InserÃ§Ã£o registrada!"); load(); onUpdated();
     } catch(err) { toast.error(`Erro: ${err.message}`); }
   };
 
-  // ── Exportar relatório ─────────────────────────────────────
+  // â”€â”€ Exportar relatÃ³rio â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const downloadReport = async (format) => {
     try {
       const token = window._mediaos_token || "";
@@ -1539,15 +1539,15 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
       a.href     = url;
       a.download = `relatorio_campanha_${campaign.id}.${format}`;
       a.click(); URL.revokeObjectURL(url);
-      toast.success(`Relatório ${format.toUpperCase()} baixado!`);
+      toast.success(`RelatÃ³rio ${format.toUpperCase()} baixado!`);
     } catch(err) { toast.error(`Erro: ${err.message}`); }
   };
 
-  // ── Exportar CSV de inserções ──────────────────────────────
+  // â”€â”€ Exportar CSV de inserÃ§Ãµes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const exportCSV = () => {
     const rows   = (detail?.insertions || []);
-    if (!rows.length) { toast.error("Sem inserções para exportar"); return; }
-    const header = "Data,Inserções,Notas\n";
+    if (!rows.length) { toast.error("Sem inserÃ§Ãµes para exportar"); return; }
+    const header = "Data,InserÃ§Ãµes,Notas\n";
     const csv    = rows.map(r => `${r.log_date},${r.insertions},"${r.notes || ""}"`).join("\n");
     const blob   = new Blob([header + csv], { type: "text/csv" });
     const url    = URL.createObjectURL(blob);
@@ -1570,9 +1570,9 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
     <Modal title={detail?.name || campaign.name} onClose={onClose} size="modal-lg"
       footer={
         <div style={{ display: "flex", gap: 8, width: "100%", alignItems: "center", flexWrap: "wrap" }}>
-          <button className="btn btn-ghost btn-sm" onClick={() => downloadReport("pdf")} title="Baixar PDF">📄 PDF</button>
-          <button className="btn btn-ghost btn-sm" onClick={() => downloadReport("xlsx")} title="Baixar Excel">📊 Excel</button>
-          <button className="btn btn-ghost btn-sm" onClick={exportCSV} title="Exportar CSV de inserções">⬇ CSV</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => downloadReport("pdf")} title="Baixar PDF">ðŸ“„ PDF</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => downloadReport("xlsx")} title="Baixar Excel">ðŸ“Š Excel</button>
+          <button className="btn btn-ghost btn-sm" onClick={exportCSV} title="Exportar CSV de inserÃ§Ãµes">â¬‡ CSV</button>
           <div style={{ flex: 1 }} />
           <button className="btn btn-ghost" onClick={onClose}>Fechar</button>
         </div>
@@ -1584,7 +1584,7 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
           onClick={() => setPreview(null)}>
           <div style={{ maxWidth: "90vw", maxHeight: "85vh", position: "relative" }} onClick={e => e.stopPropagation()}>
             <button onClick={() => setPreview(null)}
-              style={{ position: "absolute", top: -36, right: 0, background: "none", border: "none", color: "#fff", fontSize: 24, cursor: "pointer" }}>✕</button>
+              style={{ position: "absolute", top: -36, right: 0, background: "none", border: "none", color: "#fff", fontSize: 24, cursor: "pointer" }}>âœ•</button>
             {preview.media_type === "video"
               ? <video src={mediaUrl(preview)} controls autoPlay style={{ maxWidth: "90vw", maxHeight: "80vh", borderRadius: 8 }} />
               : <img src={mediaUrl(preview)} alt={preview.original_name} style={{ maxWidth: "90vw", maxHeight: "80vh", borderRadius: 8, objectFit: "contain" }} />
@@ -1595,41 +1595,41 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
       )}
 
       <div className="tabs">
-        {[["info","📋 Info"],["media",`🎬 Mídias (${detail?.media_files?.length||0})`],["insertions",`📊 Inserções (${detail?.insertions?.length||0})`]].map(([k,l]) => (
+        {[["info","ðŸ“‹ Info"],["media",`ðŸŽ¬ MÃ­dias (${detail?.media_files?.length||0})`],["insertions",`ðŸ“Š InserÃ§Ãµes (${detail?.insertions?.length||0})`]].map(([k,l]) => (
           <div key={k} className={`tab ${tab===k?"active":""}`} onClick={() => setTab(k)}>{l}</div>
         ))}
       </div>
 
       {!detail ? <div className="loading-center"><div className="spinner"/></div> : (
         <>
-          {/* ── INFO TAB ── */}
+          {/* â”€â”€ INFO TAB â”€â”€ */}
           {tab === "info" && (
             <div>
               <div className="detail-row"><span className="detail-key">Status</span>
                 <span style={{ color: statusColors[detail.status], fontWeight: 600 }}>{detail.status?.toUpperCase()}</span></div>
               <div className="detail-row"><span className="detail-key">Cliente</span>
                 <span className="detail-val">{clients.find(c => String(c.id)===String(detail.client_id))?.name||`#${detail.client_id}`}</span></div>
-              <div className="detail-row"><span className="detail-key">Agência</span>
-                <span className="detail-val">{detail.agency_id?(agencies.find(a=>String(a.id)===String(detail.agency_id))?.name||`#${detail.agency_id}`):"—"}</span></div>
-              <div className="detail-row"><span className="detail-key">Período</span>
-                <span className="detail-val">{fmt.date(detail.start_date)} → {fmt.date(detail.end_date)}</span></div>
+              <div className="detail-row"><span className="detail-key">AgÃªncia</span>
+                <span className="detail-val">{detail.agency_id?(agencies.find(a=>String(a.id)===String(detail.agency_id))?.name||`#${detail.agency_id}`):"â€”"}</span></div>
+              <div className="detail-row"><span className="detail-key">PerÃ­odo</span>
+                <span className="detail-val">{fmt.date(detail.start_date)} â†’ {fmt.date(detail.end_date)}</span></div>
               <div className="detail-row"><span className="detail-key">Janela</span>
-                <span className="detail-val">{detail.start_time?.substring(0,5)} → {detail.end_time?.substring(0,5)}</span></div>
-              <div className="detail-row"><span className="detail-key">Inserções/dia</span>
-                <span style={{ fontFamily: "'Syne',sans-serif", fontWeight: 900, fontSize: 24, color: "var(--accent)" }}>{detail.daily_insertions}×</span></div>
-              {detail.description && <div className="detail-row"><span className="detail-key">Descrição</span>
+                <span className="detail-val">{detail.start_time?.substring(0,5)} â†’ {detail.end_time?.substring(0,5)}</span></div>
+              <div className="detail-row"><span className="detail-key">InserÃ§Ãµes/dia</span>
+                <span style={{ fontFamily: "'Syne',sans-serif", fontWeight: 900, fontSize: 24, color: "var(--accent)" }}>{detail.daily_insertions}Ã—</span></div>
+              {detail.description && <div className="detail-row"><span className="detail-key">DescriÃ§Ã£o</span>
                 <span className="detail-val" style={{ color: "var(--muted)" }}>{detail.description}</span></div>}
 
-              {/* Gráfico de inserções da campanha */}
+              {/* GrÃ¡fico de inserÃ§Ãµes da campanha */}
               {detail.insertions?.length > 0 && (
                 <div style={{ marginTop: 20 }}>
-                  <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: "var(--muted)", letterSpacing: 1, marginBottom: 8 }}>HISTÓRICO DE INSERÇÕES</div>
+                  <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: "var(--muted)", letterSpacing: 1, marginBottom: 8 }}>HISTÃ“RICO DE INSERÃ‡Ã•ES</div>
                   <ResponsiveContainer width="100%" height={160}>
                     <BarChart data={[...detail.insertions].sort((a,b)=>a.log_date>b.log_date?1:-1).slice(-14).map(i=>({ date: i.log_date?.substring(5), ins: i.insertions }))}>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                       <XAxis dataKey="date" tick={{ fontSize: 9, fill: "var(--muted)", fontFamily: "'DM Mono',monospace" }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fontSize: 9, fill: "var(--muted)" }} axisLine={false} tickLine={false} />
-                      <Tooltip contentStyle={{ background: "var(--bg2)", border: "1px solid var(--border2)", fontSize: 11 }} formatter={v=>[v,"Inserções"]} />
+                      <Tooltip contentStyle={{ background: "var(--bg2)", border: "1px solid var(--border2)", fontSize: 11 }} formatter={v=>[v,"InserÃ§Ãµes"]} />
                       <Bar dataKey="ins" fill="var(--accent)" radius={[3,3,0,0]} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -1638,7 +1638,7 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
             </div>
           )}
 
-          {/* ── MÍDIAS TAB ── */}
+          {/* â”€â”€ MÃDIAS TAB â”€â”€ */}
           {tab === "media" && (
             <div>
               <div style={{ display: "flex", gap: 10, marginBottom: 14, alignItems: "center", flexWrap: "wrap" }}>
@@ -1646,16 +1646,16 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
                   onChange={e => setUploadFile(e.target.files[0])}
                   style={{ fontFamily: "'DM Mono',monospace", fontSize: 12, flex: 1 }} />
                 <button className="btn btn-primary btn-sm" onClick={doUpload} disabled={!uploadFile || uploading}>
-                  {uploading ? "Enviando..." : "⬆ Upload"}
+                  {uploading ? "Enviando..." : "â¬† Upload"}
                 </button>
               </div>
               {!detail.media_files?.length ? (
-                <div className="empty-state"><div className="empty-icon">🎬</div><div className="empty-text">Nenhum arquivo ainda</div></div>
+                <div className="empty-state"><div className="empty-icon">ðŸŽ¬</div><div className="empty-text">Nenhum arquivo ainda</div></div>
               ) : (
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 10 }}>
                   {detail.media_files.map(m => (
                     <div key={m.id} style={{ background: "var(--bg3)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", overflow: "hidden", position: "relative" }}>
-                      {/* Preview inline — clicável */}
+                      {/* Preview inline â€” clicÃ¡vel */}
                       <div onClick={() => setPreview(m)} style={{ cursor: "pointer", height: 100, background: "#000", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
                         {m.media_type === "video"
                           ? <video src={mediaUrl(m)} style={{ width: "100%", height: "100%", objectFit: "cover" }} muted />
@@ -1663,17 +1663,17 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
                         }
                         <div style={{ position: "absolute", inset: 0, background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
                           <span style={{ background: "#00000080", borderRadius: "50%", width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, opacity: 0, transition: "opacity .2s" }}
-                            className="preview-play-btn">▶</span>
+                            className="preview-play-btn">â–¶</span>
                         </div>
                       </div>
                       <div style={{ padding: "8px 10px" }}>
                         <div style={{ fontSize: 11, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.original_name}</div>
                         <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, color: "var(--muted)", marginTop: 3 }}>
-                          {m.media_type?.toUpperCase()}{m.resolution ? ` · ${m.resolution}` : ""}{m.file_size_bytes ? ` · ${(m.file_size_bytes/1048576).toFixed(1)}MB` : ""}
+                          {m.media_type?.toUpperCase()}{m.resolution ? ` Â· ${m.resolution}` : ""}{m.file_size_bytes ? ` Â· ${(m.file_size_bytes/1048576).toFixed(1)}MB` : ""}
                         </div>
                         <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
-                          <button className="btn btn-ghost btn-sm" style={{ flex: 1, fontSize: 10, padding: "3px 0" }} onClick={() => setPreview(m)}>👁</button>
-                          <button className="btn btn-danger btn-sm" style={{ flex: 1, fontSize: 10, padding: "3px 0" }} onClick={() => deleteMedia(m)}>🗑</button>
+                          <button className="btn btn-ghost btn-sm" style={{ flex: 1, fontSize: 10, padding: "3px 0" }} onClick={() => setPreview(m)}>ðŸ‘</button>
+                          <button className="btn btn-danger btn-sm" style={{ flex: 1, fontSize: 10, padding: "3px 0" }} onClick={() => deleteMedia(m)}>ðŸ—‘</button>
                         </div>
                       </div>
                     </div>
@@ -1683,7 +1683,7 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
             </div>
           )}
 
-          {/* ── INSERÇÕES TAB ── */}
+          {/* â”€â”€ INSERÃ‡Ã•ES TAB â”€â”€ */}
           {tab === "insertions" && (
             <div>
               <div style={{ display: "flex", gap: 10, marginBottom: 14, alignItems: "flex-end", flexWrap: "wrap" }}>
@@ -1702,11 +1702,11 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
                 <button className="btn btn-primary btn-sm" onClick={addInsertion}>+ Registrar</button>
               </div>
               {!detail.insertions?.length ? (
-                <div className="empty-state"><div className="empty-icon">📊</div><div className="empty-text">Nenhuma inserção registrada</div></div>
+                <div className="empty-state"><div className="empty-icon">ðŸ“Š</div><div className="empty-text">Nenhuma inserÃ§Ã£o registrada</div></div>
               ) : (
                 <div className="table-wrapper" style={{ maxHeight: 320, overflowY: "auto" }}>
                   <table>
-                    <thead><tr><th>Data</th><th>Inserções</th><th>Meta</th><th>%</th><th>Notas</th></tr></thead>
+                    <thead><tr><th>Data</th><th>InserÃ§Ãµes</th><th>Meta</th><th>%</th><th>Notas</th></tr></thead>
                     <tbody>
                       {[...detail.insertions].sort((a,b)=>b.log_date>a.log_date?1:-1).map(ins => {
                         const pct = detail.daily_insertions > 0 ? Math.round((ins.insertions/detail.daily_insertions)*100) : null;
@@ -1718,7 +1718,7 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
                             <td style={{ textAlign: "center" }}>
                               {pct !== null && <span style={{ color: pct >= 100 ? "var(--success)" : pct >= 60 ? "var(--warning)" : "var(--danger)", fontFamily: "'DM Mono',monospace", fontSize: 11 }}>{pct}%</span>}
                             </td>
-                            <td style={{ color: "var(--muted)", fontSize: 12 }}>{ins.notes || "—"}</td>
+                            <td style={{ color: "var(--muted)", fontSize: 12 }}>{ins.notes || "â€”"}</td>
                           </tr>
                         );
                       })}
@@ -1742,7 +1742,7 @@ function CampaignsPage() {
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [filterClient, setFilterClient] = useState("");
-  const [filterActiveOn, setFilterActiveOn] = useState(""); // ← filtro data ativa
+  const [filterActiveOn, setFilterActiveOn] = useState(""); // â† filtro data ativa
   const [modal, setModal] = useState(null);
   const [detailModal, setDetailModal] = useState(null);
   const [confirm, setConfirm] = useState(null);
@@ -1759,7 +1759,7 @@ function CampaignsPage() {
     if (search)        url += `&search=${encodeURIComponent(search)}`;
     if (filterStatus)  url += `&status=${filterStatus}`;
     if (filterClient)  url += `&client_id=${filterClient}`;
-    if (filterActiveOn)url += `&active_on=${filterActiveOn}`; // ← novo
+    if (filterActiveOn)url += `&active_on=${filterActiveOn}`; // â† novo
     const r = await api.get(url).catch(() => ({}));
     setData({ items: r.items || [], total: r.total || 0, pages: r.pages || 1 });
     setLoading(false);
@@ -1781,13 +1781,13 @@ function CampaignsPage() {
       {modal && <CampaignForm initial={modal === "new" ? {} : modal}
         onClose={() => setModal(null)} onSave={() => { setModal(null); load(1); }} />}
       {detailModal && <CampaignDetailModal campaign={detailModal} clients={clients} agencies={agencies} onClose={() => setDetailModal(null)} onUpdated={() => load(page)} />}
-      {confirm && <ConfirmModal msg={`Remover campanha "${confirm.name}"? Mídias e inserções também serão removidas.`}
+      {confirm && <ConfirmModal msg={`Remover campanha "${confirm.name}"? MÃ­dias e inserÃ§Ãµes tambÃ©m serÃ£o removidas.`}
         onConfirm={() => del(confirm)} onClose={() => setConfirm(null)} />}
 
       <div className="card">
         <div className="card-header" style={{ gap: 10, flexWrap: "wrap" }}>
           <div className="search-box">
-            <span className="search-icon">🔍</span>
+            <span className="search-icon">ðŸ”</span>
             <input placeholder="Buscar campanhas..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
           <select style={{ width: 160 }} value={filterStatus} onChange={e => { setFilterStatus(e.target.value); setPage(1); }}>
@@ -1799,26 +1799,26 @@ function CampaignsPage() {
             <option value="">Todos os clientes</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          {/* ← Filtro por data ativa */}
+          {/* â† Filtro por data ativa */}
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <label style={{ fontSize: 11, color: "var(--muted)", fontFamily: "'DM Mono', monospace", whiteSpace: "nowrap" }}>Ativa em:</label>
             <input type="date" value={filterActiveOn}
               onChange={e => { setFilterActiveOn(e.target.value); setPage(1); }}
               style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }} />
-            {filterActiveOn && <button className="btn btn-ghost btn-sm" onClick={() => setFilterActiveOn("")} title="Limpar filtro de data">✕</button>}
+            {filterActiveOn && <button className="btn btn-ghost btn-sm" onClick={() => setFilterActiveOn("")} title="Limpar filtro de data">âœ•</button>}
           </div>
           <div className="topbar-actions">
-            <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>↻</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>â†»</button>
             <button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Nova Campanha</button>
           </div>
         </div>
 
         {loading ? <div className="loading-center"><div className="spinner" /></div> : data.items.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon">📢</div><div className="empty-text">Nenhuma campanha encontrada</div><button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Criar Campanha</button></div>
+          <div className="empty-state"><div className="empty-icon">ðŸ“¢</div><div className="empty-text">Nenhuma campanha encontrada</div><button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Criar Campanha</button></div>
         ) : (
           <div className="table-wrapper">
             <table>
-              <thead><tr><th>#</th><th>Campanha</th><th>Cliente</th><th>Período</th><th>Janela</th><th>Inserções/dia</th><th>Status</th><th>Ações</th></tr></thead>
+              <thead><tr><th>#</th><th>Campanha</th><th>Cliente</th><th>PerÃ­odo</th><th>Janela</th><th>InserÃ§Ãµes/dia</th><th>Status</th><th>AÃ§Ãµes</th></tr></thead>
               <tbody>
                 {data.items.map(c => (
                   <tr key={c.id} onClick={() => setDetailModal(c)}>
@@ -1826,7 +1826,7 @@ function CampaignsPage() {
                     <td><strong>{c.name}</strong></td>
                     <td style={{ color: "var(--muted)" }}>{clientName(c.client_id)}</td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)" }}>{fmt.date(c.start_date)}<br />{fmt.date(c.end_date)}</td>
-                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11 }}>{c.start_time?.substring(0,5)} → {c.end_time?.substring(0,5)}</td>
+                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11 }}>{c.start_time?.substring(0,5)} â†’ {c.end_time?.substring(0,5)}</td>
                     <td style={{ textAlign: "center" }}>
                       <span style={{ fontFamily: "'Syne', sans-serif", fontWeight: 800, fontSize: 20, color: "var(--accent)" }}>{c.daily_insertions}</span>
                       <span style={{ fontSize: 10, color: "var(--muted)", display: "block" }}>por dia</span>
@@ -1834,9 +1834,9 @@ function CampaignsPage() {
                     <td><StatusBadge status={c.status} /></td>
                     <td onClick={e => e.stopPropagation()}>
                       <div style={{ display: "flex", gap: 6 }}>
-                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setDetailModal(c)} title="Ver detalhes">👁</button>
-                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(c)} title="Editar">✏</button>
-                        <button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(c)} title="Remover">🗑</button>
+                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setDetailModal(c)} title="Ver detalhes">ðŸ‘</button>
+                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(c)} title="Editar">âœ</button>
+                        <button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(c)} title="Remover">ðŸ—‘</button>
                       </div>
                     </td>
                   </tr>
@@ -1851,9 +1851,9 @@ function CampaignsPage() {
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // MEDIA PAGE
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 function MediaPage() {
   const [data, setData] = useState({ items: [], total: 0, pages: 1 });
   const [campaigns, setCampaigns] = useState([]);
@@ -1893,17 +1893,17 @@ function MediaPage() {
         onConfirm={() => del(confirm)} onClose={() => setConfirm(null)} />}
       {selectedMedia && (
         <Modal title={selectedMedia.original_name} onClose={() => setSelectedMedia(null)}
-          footer={<><a href={`${API_BASE}/media/${selectedMedia.id}/download`} className="btn btn-primary" target="_blank" rel="noreferrer">⬇ Baixar</a><button className="btn btn-ghost" onClick={() => setSelectedMedia(null)}>Fechar</button></>}>
+          footer={<><a href={`${API_BASE}/media/${selectedMedia.id}/download`} className="btn btn-primary" target="_blank" rel="noreferrer">â¬‡ Baixar</a><button className="btn btn-ghost" onClick={() => setSelectedMedia(null)}>Fechar</button></>}>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
-            <div style={{ fontSize: 80, lineHeight: 1 }}>{selectedMedia.media_type === "video" ? "🎬" : "🖼"}</div>
+            <div style={{ fontSize: 80, lineHeight: 1 }}>{selectedMedia.media_type === "video" ? "ðŸŽ¬" : "ðŸ–¼"}</div>
           </div>
-          <div className="detail-row"><span className="detail-key">Tipo</span><span className="detail-val"><span className={`badge ${selectedMedia.media_type}`}>{selectedMedia.media_type === "video" ? "Vídeo" : "Imagem"}</span></span></div>
+          <div className="detail-row"><span className="detail-key">Tipo</span><span className="detail-val"><span className={`badge ${selectedMedia.media_type}`}>{selectedMedia.media_type === "video" ? "VÃ­deo" : "Imagem"}</span></span></div>
           <div className="detail-row"><span className="detail-key">Campanha</span><span className="detail-val">{campaignName(selectedMedia.campaign_id)}</span></div>
-          <div className="detail-row"><span className="detail-key">MIME</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{selectedMedia.mime_type || "—"}</span></div>
+          <div className="detail-row"><span className="detail-key">MIME</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{selectedMedia.mime_type || "â€”"}</span></div>
           <div className="detail-row"><span className="detail-key">Tamanho</span><span className="detail-val">{fmt.size(selectedMedia.file_size_bytes)}</span></div>
-          <div className="detail-row"><span className="detail-key">Dimensões</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{selectedMedia.width && selectedMedia.height ? `${selectedMedia.width} × ${selectedMedia.height} px` : "—"}</span></div>
-          {selectedMedia.resolution && <div className="detail-row"><span className="detail-key">Resolução</span><span className="detail-val">{RES_LABELS[selectedMedia.resolution] || selectedMedia.resolution}</span></div>}
-          {selectedMedia.duration_seconds && <div className="detail-row"><span className="detail-key">Duração</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{Math.floor(selectedMedia.duration_seconds / 60)}m {Math.round(selectedMedia.duration_seconds % 60)}s</span></div>}
+          <div className="detail-row"><span className="detail-key">DimensÃµes</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{selectedMedia.width && selectedMedia.height ? `${selectedMedia.width} Ã— ${selectedMedia.height} px` : "â€”"}</span></div>
+          {selectedMedia.resolution && <div className="detail-row"><span className="detail-key">ResoluÃ§Ã£o</span><span className="detail-val">{RES_LABELS[selectedMedia.resolution] || selectedMedia.resolution}</span></div>}
+          {selectedMedia.duration_seconds && <div className="detail-row"><span className="detail-key">DuraÃ§Ã£o</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{Math.floor(selectedMedia.duration_seconds / 60)}m {Math.round(selectedMedia.duration_seconds % 60)}s</span></div>}
           {selectedMedia.fps && <div className="detail-row"><span className="detail-key">FPS</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace" }}>{selectedMedia.fps}</span></div>}
           {selectedMedia.codec && <div className="detail-row"><span className="detail-key">Codec</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace" }}>{selectedMedia.codec}</span></div>}
         </Modal>
@@ -1914,7 +1914,7 @@ function MediaPage() {
           <select style={{ width: 160 }} value={filterType} onChange={e => { setFilterType(e.target.value); setPage(1); }}>
             <option value="">Todos os tipos</option>
             <option value="image">Imagens</option>
-            <option value="video">Vídeos</option>
+            <option value="video">VÃ­deos</option>
           </select>
           <select style={{ width: 200 }} value={filterCampaign} onChange={e => { setFilterCampaign(e.target.value); setPage(1); }}>
             <option value="">Todas as campanhas</option>
@@ -1922,27 +1922,27 @@ function MediaPage() {
           </select>
           <div className="topbar-actions">
             <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)" }}>{data.total} arquivos</span>
-            <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>↻</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>â†»</button>
           </div>
         </div>
 
         <div style={{ padding: 24 }}>
           {loading ? <div className="loading-center"><div className="spinner" /></div> : data.items.length === 0 ? (
-            <div className="empty-state"><div className="empty-icon">🎬</div><div className="empty-text">Nenhum arquivo encontrado.<br />Faça upload nas campanhas.</div></div>
+            <div className="empty-state"><div className="empty-icon">ðŸŽ¬</div><div className="empty-text">Nenhum arquivo encontrado.<br />FaÃ§a upload nas campanhas.</div></div>
           ) : (
             <div className="media-grid">
               {data.items.map(m => (
                 <div key={m.id} className="media-thumb" onClick={() => setSelectedMedia(m)}>
-                  <div className="media-thumb-img">{m.media_type === "video" ? "🎬" : "🖼"}</div>
-                  <button className="media-thumb-del" onClick={e => { e.stopPropagation(); setConfirm(m); }}>×</button>
+                  <div className="media-thumb-img">{m.media_type === "video" ? "ðŸŽ¬" : "ðŸ–¼"}</div>
+                  <button className="media-thumb-del" onClick={e => { e.stopPropagation(); setConfirm(m); }}>Ã—</button>
                   <div className="media-thumb-info">
                     <div className="media-thumb-name" title={m.original_name}>{m.original_name}</div>
                     <div className="media-thumb-meta">
-                      {m.width && m.height ? `${m.width}×${m.height}` : ""}
-                      {m.file_size_bytes ? ` · ${fmt.size(m.file_size_bytes)}` : ""}
+                      {m.width && m.height ? `${m.width}Ã—${m.height}` : ""}
+                      {m.file_size_bytes ? ` Â· ${fmt.size(m.file_size_bytes)}` : ""}
                     </div>
                     <div className="media-thumb-meta" style={{ marginTop: 4 }}>
-                      <span className={`badge ${m.media_type}`}>{m.media_type === "video" ? "Vídeo" : "Imagem"}</span>
+                      <span className={`badge ${m.media_type}`}>{m.media_type === "video" ? "VÃ­deo" : "Imagem"}</span>
                       {m.resolution && <span style={{ marginLeft: 4, fontSize: 10 }}>{m.resolution}</span>}
                     </div>
                   </div>
@@ -1957,9 +1957,237 @@ function MediaPage() {
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // INSERTIONS PAGE
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// TRANSCODING PAGE
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+function TranscodingPage() {
+  const [data, setData] = useState({ items: [], total: 0, pages: 1 });
+  const [page, setPage] = useState(1);
+  const [filterProfile, setFilterProfile] = useState("");
+  const [filterStatus, setFilterStatus] = useState("");
+  const [filterCampaign, setFilterCampaign] = useState("");
+  const [campaigns, setCampaigns] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [retryLoading, setRetryLoading] = useState(null);
+
+  useEffect(() => { fetchAll("/campaigns/").then(items => setCampaigns(items)); }, []);
+
+  const load = useCallback(async (p = page) => {
+    setLoading(true);
+    let url = `/media/transcodes?page=${p}&per_page=20`;
+    if (filterProfile) url += `&profile=${encodeURIComponent(filterProfile)}`;
+    if (filterStatus) url += `&status=${filterStatus}`;
+    if (filterCampaign) url += `&campaign_id=${filterCampaign}`;
+    const r = await api.get(url).catch(() => ({ items: [], total: 0, pages: 1 }));
+    setData({ items: r.items || [], total: r.total || 0, pages: r.pages || 1 });
+    setLoading(false);
+  }, [page, filterProfile, filterStatus, filterCampaign]);
+
+  useEffect(() => { load(1); }, [filterProfile, filterStatus, filterCampaign]);
+  useEffect(() => { load(page); }, [page]);
+
+  const handleRetry = async (mediaId) => {
+    setRetryLoading(mediaId);
+    try {
+      const r = await api.post(`/media/${mediaId}/transcodes/retry`);
+      toast.success(r.message || "Jobs reencaminhados");
+      load(page);
+    } catch (e) {
+      toast.error(e.message || "Erro ao reencaminhar");
+    } finally {
+      setRetryLoading(null);
+    }
+  };
+
+  const handleDownload = (transcodeId, outputName, isThumbnail) => {
+    const url = `${API_BASE}/media/transcode/${transcodeId}/file`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const getStatusBadgeClass = (status) => {
+    const map = {
+      pending: "draft",
+      queued: "draft",
+      running: "active",
+      completed: "active",
+      failed: "danger",
+    };
+    return map[status] || "draft";
+  };
+
+  const getStatusLabel = (status) => {
+    const map = {
+      pending: "Pendente",
+      queued: "Na Fila",
+      running: "Processando",
+      completed: "ConcluÃ­do",
+      failed: "Falhou",
+    };
+    return map[status] || status;
+  };
+
+  const getProfileIcon = (profile) => {
+    if (profile === "thumbnail") return "ðŸ–¼ï¸";
+    if (profile.includes("4K") || profile.includes("2160")) return "ðŸ“º";
+    if (profile.includes("1440") || profile.includes("QHD")) return "ðŸ“º";
+    if (profile.includes("1080")) return "ðŸ“º";
+    if (profile.includes("720")) return "ðŸ“º";
+    if (profile.includes("480")) return "ðŸ“º";
+    return "ðŸ“¼";
+  };
+
+  return (
+    <div>
+      {selectedJob && (
+        <Modal title={`Job #${selectedJob.id} â€” ${selectedJob.profile}`} onClose={() => setSelectedJob(null)} size="modal-lg"
+          footer={<><button className="btn btn-ghost" onClick={() => setSelectedJob(null)}>Fechar</button></>}>
+          <div className="detail-row"><span className="detail-key">ID</span><span className="detail-val" style={{fontFamily:"'DM Mono',monospace"}}>#{selectedJob.id}</span></div>
+          <div className="detail-row"><span className="detail-key">Perfil</span><span className="detail-val"><span className={`badge ${getStatusBadgeClass(selectedJob.profile)}`}>{getProfileIcon(selectedJob.profile)} {selectedJob.profile}</span></span></div>
+          <div className="detail-row"><span className="detail-key">Status</span><span className="detail-val"><span className={`badge ${getStatusBadgeClass(selectedJob.status)}`}>{getStatusLabel(selectedJob.status)}</span></span></div>
+          {selectedJob.progress !== undefined && <div className="detail-row"><span className="detail-key">Progresso</span><span className="detail-val"><div style={{width:"200px",height:8,background:"var(--bg3)",borderRadius:4,overflow:"hidden"}}><div style={{width:`${Math.min(100,selectedJob.progress)}%`,height:"100%",background:selectedJob.status==="failed"?"var(--danger)":selectedJob.status==="completed"?"var(--success)":"var(--accent)",transition:"width 0.3s"}}/></div> {selectedJob.progress}%</span></div>}
+          {selectedJob.width && selectedJob.height && <div className="detail-row"><span className="detail-key">DimensÃµes</span><span className="detail-val" style={{fontFamily:"'DM Mono',monospace"}}>{selectedJob.width} Ã— {selectedJob.height} px</span></div>}
+          {selectedJob.bitrate_kbps && <div className="detail-row"><span className="detail-key">Bitrate</span><span className="detail-val" style={{fontFamily:"'DM Mono',monospace"}}>{selectedJob.bitrate_kbps} kbps</span></div>}
+          {selectedJob.file_size_bytes && <div className="detail-row"><span className="detail-key">Tamanho</span><span className="detail-val">{fmt.size(selectedJob.file_size_bytes)}</span></div>}
+          {selectedJob.duration_seconds && <div className="detail-row"><span className="detail-key">DuraÃ§Ã£o</span><span className="detail-val" style={{fontFamily:"'DM Mono',monospace"}}>{selectedJob.duration_seconds.toFixed(1)}s</span></div>}
+          {selectedJob.started_at && <div className="detail-row"><span className="detail-key">Iniciado em</span><span className="detail-val">{fmt.date(selectedJob.started_at)} {new Date(selectedJob.started_at).toLocaleTimeString("pt-BR")}</span></div>}
+          {selectedJob.completed_at && <div className="detail-row"><span className="detail-key">Finalizado em</span><span className="detail-val">{fmt.date(selectedJob.completed_at)} {new Date(selectedJob.completed_at).toLocaleTimeString("pt-BR")}</span></div>}
+          {selectedJob.error_message && <div className="detail-row"><span className="detail-key">Erro</span><span className="detail-val" style={{color:"var(--danger)",maxWidth:"100%"}}>{selectedJob.error_message}</span></div>}
+          {selectedJob.media_file_id && <div className="detail-row"><span className="detail-key">MÃ­dia ID</span><span className="detail-val">#{selectedJob.media_file_id}</span></div>}
+          {selectedJob.status === "completed" && selectedJob.id && (
+            <div style={{marginTop:16,display:"flex",gap:8}}>
+              <button className="btn btn-primary" onClick={() => handleDownload(selectedJob.id, selectedJob.output_name, selectedJob.profile==="thumbnail")}>
+                {selectedJob.profile === "thumbnail" ? "ðŸ–¼ï¸ Baixar Thumbnail" : "ðŸ“¼ Baixar VÃ­deo"}
+              </button>
+            </div>
+          )}
+        </Modal>
+      )}
+
+      <div className="card">
+        <div className="card-header" style={{ gap: 10, flexWrap: "wrap" }}>
+          <select style={{ width: 200 }} value={filterProfile} onChange={e => { setFilterProfile(e.target.value); setPage(1); }}>
+            <option value="">Todos os perfis</option>
+            <option value="thumbnail">Thumbnail</option>
+            <option value="480p">480p</option>
+            <option value="720p">720p</option>
+            <option value="1080p">1080p</option>
+            <option value="1440p">1440p</option>
+            <option value="4K">4K</option>
+          </select>
+          <select style={{ width: 160 }} value={filterStatus} onChange={e => { setFilterStatus(e.target.value); setPage(1); }}>
+            <option value="">Todos os status</option>
+            <option value="pending">Pendente</option>
+            <option value="queued">Na Fila</option>
+            <option value="running">Processando</option>
+            <option value="completed">ConcluÃ­do</option>
+            <option value="failed">Falhou</option>
+          </select>
+          <select style={{ width: 220 }} value={filterCampaign} onChange={e => { setFilterCampaign(e.target.value); setPage(1); }}>
+            <option value="">Todas as campanhas</option>
+            {campaigns.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          <div className="topbar-actions">
+            <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)" }}>{data.total} jobs</span>
+            <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>â†»</button>
+          </div>
+        </div>
+
+        <div style={{ padding: 24 }}>
+          {loading ? <div className="loading-center"><div className="spinner" /></div> : data.items.length === 0 ? (
+            <div className="empty-state"><div className="empty-icon">âš™ï¸</div><div className="empty-text">Nenhum job de transcoding encontrado.</div></div>
+          ) : (
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+                <thead>
+                  <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border)", color: "var(--muted)" }}>
+                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>ID</th>
+                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>MÃ­dia</th>
+                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>Perfil</th>
+                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>Status</th>
+                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>Progresso</th>
+                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>DimensÃµes</th>
+                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>Tamanho</th>
+                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>Iniciado</th>
+                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>ConcluÃ­do</th>
+                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>AÃ§Ãµes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.items.map(job => (
+                    <tr key={job.id} style={{ borderBottom: "1px solid var(--border)", cursor: "pointer" }} onClick={() => setSelectedJob(job)}>
+                      <td style={{ padding: "12px 16px", fontFamily: "'DM Mono',monospace", fontSize: 12 }}>#{job.id}</td>
+                      <td style={{ padding: "12px 16px", maxWidth: 200 }}>
+                        <div style={{ fontWeight: 500 }}>{job.media_file_name || `MÃ­dia #${job.media_file_id}`}</div>
+                        <div style={{ fontSize: 11, color: "var(--muted)" }}>Campanha: {job.campaign_name || "â€”"}</div>
+                      </td>
+                      <td style={{ padding: "12px 16px" }}>
+                        <span className={`badge ${getStatusBadgeClass(job.profile)}`}>
+                          {getProfileIcon(job.profile)} {job.profile}
+                        </span>
+                      </td>
+                      <td style={{ padding: "12px 16px" }}>
+                        <span className={`badge ${getStatusBadgeClass(job.status)}`}>
+                          {getStatusLabel(job.status)}
+                        </span>
+                      </td>
+                      <td style={{ padding: "12px 16px", width: 140 }}>
+                        {job.status === "running" && job.progress !== undefined ? (
+                          <div style={{ height: 8, background: "var(--bg3)", borderRadius: 4, overflow: "hidden" }}>
+                            <div style={{ width: `${Math.min(100,job.progress)}%`, height: "100%", background: "var(--accent)", transition: "width 0.3s" }} />
+                          </div>
+                        ) : job.status === "completed" ? (
+                          <div style={{ height: 8, background: "var(--success)", borderRadius: 4 }} />
+                        ) : job.status === "failed" ? (
+                          <div style={{ height: 8, background: "var(--danger)", borderRadius: 4 }} />
+                        ) : (
+                          <span style={{ color: "var(--muted)" }}>â€”</span>
+                        )}
+                        {job.progress !== undefined && job.status !== "pending" && job.status !== "queued" && (
+                          <span style={{ marginLeft: 8, fontFamily: "'DM Mono',monospace", fontSize: 11 }}>{job.progress}%</span>
+                        )}
+                      </td>
+                      <td style={{ padding: "12px 16px", fontFamily: "'DM Mono',monospace", fontSize: 12 }}>
+                        {job.width && job.height ? `${job.width}Ã—${job.height}` : "â€”"}
+                      </td>
+                      <td style={{ padding: "12px 16px" }}>
+                        {job.file_size_bytes ? fmt.size(job.file_size_bytes) : "â€”"}
+                      </td>
+                      <td style={{ padding: "12px 16px", fontSize: 12 }}>
+                        {job.started_at ? `${fmt.date(job.started_at)} ${new Date(job.started_at).toLocaleTimeString("pt-BR")}` : "â€”"}
+                      </td>
+                      <td style={{ padding: "12px 16px", fontSize: 12 }}>
+                        {job.completed_at ? `${fmt.date(job.completed_at)} ${new Date(job.completed_at).toLocaleTimeString("pt-BR")}` : "â€”"}
+                      </td>
+                      <td style={{ padding: "12px 16px", display: "flex", gap: 6 }}>
+                        {job.status === "completed" && job.id && (
+                          <button className="btn btn-primary btn-sm" onClick={e => { e.stopPropagation(); handleDownload(job.id, job.output_name, job.profile === "thumbnail"); }}>
+                            {job.profile === "thumbnail" ? "ðŸ–¼ï¸" : "ðŸ“¼"}
+                          </button>
+                        )}
+                        {job.status === "failed" && job.media_file_id && (
+                          <button className="btn btn-ghost btn-sm" onClick={e => { e.stopPropagation(); handleRetry(job.media_file_id); }} disabled={retryLoading === job.media_file_id}>
+                            {retryLoading === job.media_file_id ? "â³" : "ðŸ”"}
+                          </button>
+                        )}
+                        <button className="btn btn-ghost btn-sm" onClick={e => { e.stopPropagation(); setSelectedJob(job); }}>ðŸ‘</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+        <Pagination page={page} pages={data.pages} total={data.total} perPage={20} onChange={setPage} />
+      </div>
+    </div>
+  );
+}
+
 function InsertionsPage() {
   const [data, setData] = useState({ items: [], total: 0, pages: 1 });
   const [campaigns, setCampaigns] = useState([]);
@@ -2005,16 +2233,16 @@ function InsertionsPage() {
 
   return (
     <div>
-      {confirm && <ConfirmModal msg="Remover este log de inserção?" onConfirm={() => del(confirm)} onClose={() => setConfirm(null)} />}
+      {confirm && <ConfirmModal msg="Remover este log de inserÃ§Ã£o?" onConfirm={() => del(confirm)} onClose={() => setConfirm(null)} />}
 
       {summary && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12, marginBottom: 24 }}>
           {[
-            { l: "Total Inserções", v: fmt.num(summary.total_insertions), color: "var(--accent)" },
+            { l: "Total InserÃ§Ãµes", v: fmt.num(summary.total_insertions), color: "var(--accent)" },
             { l: "Dias Logados", v: summary.days_logged },
-            { l: "Média/Dia", v: summary.avg_daily_insertions?.toFixed(1) },
-            { l: "Máximo/Dia", v: summary.max_daily_insertions },
-            { l: "Mínimo/Dia", v: summary.min_daily_insertions },
+            { l: "MÃ©dia/Dia", v: summary.avg_daily_insertions?.toFixed(1) },
+            { l: "MÃ¡ximo/Dia", v: summary.max_daily_insertions },
+            { l: "MÃ­nimo/Dia", v: summary.min_daily_insertions },
           ].map(s => (
             <div key={s.l} style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: "16px 18px" }}>
               <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)", marginBottom: 8, textTransform: "uppercase", letterSpacing: 1 }}>{s.l}</div>
@@ -2030,20 +2258,20 @@ function InsertionsPage() {
             <option value="">Todas as campanhas</option>
             {campaigns.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <input type="date" style={{ width: 160 }} value={dateStart} onChange={e => { setDateStart(e.target.value); setPage(1); }} title="Data início" />
+          <input type="date" style={{ width: 160 }} value={dateStart} onChange={e => { setDateStart(e.target.value); setPage(1); }} title="Data inÃ­cio" />
           <input type="date" style={{ width: 160 }} value={dateEnd} onChange={e => { setDateEnd(e.target.value); setPage(1); }} title="Data fim" />
           <div className="topbar-actions">
             <button className="btn btn-ghost btn-sm" onClick={() => { setFilterCampaign(""); setDateStart(""); setDateEnd(""); setPage(1); }}>Limpar</button>
-            <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>↻</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>â†»</button>
           </div>
         </div>
 
         {loading ? <div className="loading-center"><div className="spinner" /></div> : data.items.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon">📊</div><div className="empty-text">Nenhum log de inserção encontrado</div></div>
+          <div className="empty-state"><div className="empty-icon">ðŸ“Š</div><div className="empty-text">Nenhum log de inserÃ§Ã£o encontrado</div></div>
         ) : (
           <div className="table-wrapper">
             <table>
-              <thead><tr><th>#</th><th>Campanha</th><th>Data</th><th>Inserções</th><th>Notas</th><th>Criado em</th><th>Ações</th></tr></thead>
+              <thead><tr><th>#</th><th>Campanha</th><th>Data</th><th>InserÃ§Ãµes</th><th>Notas</th><th>Criado em</th><th>AÃ§Ãµes</th></tr></thead>
               <tbody>
                 {data.items.map(ins => (
                   <tr key={ins.id}>
@@ -2051,9 +2279,9 @@ function InsertionsPage() {
                     <td style={{ color: "var(--muted)" }}>{campaignName(ins.campaign_id)}</td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{fmt.date(ins.log_date)}</td>
                     <td><span style={{ fontFamily: "'Syne', sans-serif", fontWeight: 800, fontSize: 22, color: "var(--accent)" }}>{ins.insertions}</span></td>
-                    <td style={{ color: "var(--muted)" }}>{ins.notes || "—"}</td>
+                    <td style={{ color: "var(--muted)" }}>{ins.notes || "â€”"}</td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)" }}>{fmt.date(ins.created_at)}</td>
-                    <td><button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(ins)} title="Remover">🗑</button></td>
+                    <td><button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(ins)} title="Remover">ðŸ—‘</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -2066,9 +2294,9 @@ function InsertionsPage() {
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // SETTINGS PAGE
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 function SettingsPage({ apiBase, setApiBase }) {
   const [tmp, setTmp] = useState(apiBase);
   const [status, setStatus] = useState(null);
@@ -2078,40 +2306,40 @@ function SettingsPage({ apiBase, setApiBase }) {
     try {
       const r = await fetch(tmp.replace("/api/v1", "") + "/health");
       const d = await r.json();
-      if (d.status === "ok") { setStatus("ok"); toast.success("Conexão bem-sucedida!"); }
+      if (d.status === "ok") { setStatus("ok"); toast.success("ConexÃ£o bem-sucedida!"); }
       else setStatus("err");
-    } catch { setStatus("err"); toast.error("Não foi possível conectar"); }
+    } catch { setStatus("err"); toast.error("NÃ£o foi possÃ­vel conectar"); }
   };
 
   return (
     <div style={{ maxWidth: 600 }}>
       <div className="card">
-        <div className="card-header"><span className="card-title">⚙ Configurações da API</span></div>
+        <div className="card-header"><span className="card-title">âš™ ConfiguraÃ§Ãµes da API</span></div>
         <div className="card-body">
           <div className="form-group" style={{ marginBottom: 16 }}>
             <label>URL Base da API</label>
             <input value={tmp} onChange={e => setTmp(e.target.value)} placeholder="http://localhost:8000/api/v1" />
           </div>
           <div style={{ display: "flex", gap: 10 }}>
-            <button className="btn btn-ghost" onClick={test}>🔌 Testar Conexão</button>
+            <button className="btn btn-ghost" onClick={test}>ðŸ”Œ Testar ConexÃ£o</button>
             <button className="btn btn-primary" onClick={() => { setApiBase(tmp); toast.success("URL salva!"); }}>Salvar</button>
           </div>
-          {status === "ok" && <div style={{ marginTop: 12, color: "var(--success)", fontFamily: "'DM Mono', monospace", fontSize: 12 }}>● API online e respondendo</div>}
-          {status === "err" && <div style={{ marginTop: 12, color: "var(--danger)", fontFamily: "'DM Mono', monospace", fontSize: 12 }}>● Falha na conexão — verifique a URL e o CORS</div>}
+          {status === "ok" && <div style={{ marginTop: 12, color: "var(--success)", fontFamily: "'DM Mono', monospace", fontSize: 12 }}>â— API online e respondendo</div>}
+          {status === "err" && <div style={{ marginTop: 12, color: "var(--danger)", fontFamily: "'DM Mono', monospace", fontSize: 12 }}>â— Falha na conexÃ£o â€” verifique a URL e o CORS</div>}
           {status === "testing" && <div style={{ marginTop: 12, color: "var(--muted)", fontFamily: "'DM Mono', monospace", fontSize: 12 }}>Testando...</div>}
         </div>
       </div>
 
       <div className="card" style={{ marginTop: 20 }}>
-        <div className="card-header"><span className="card-title">📡 Endpoints Disponíveis</span></div>
+        <div className="card-header"><span className="card-title">ðŸ“¡ Endpoints DisponÃ­veis</span></div>
         <div className="card-body">
           {[
-            ["GET", "/agencies/", "Listar agências"],
-            ["POST", "/agencies/", "Criar agência"],
+            ["GET", "/agencies/", "Listar agÃªncias"],
+            ["POST", "/agencies/", "Criar agÃªncia"],
             ["GET", "/clients/", "Listar clientes"],
             ["POST", "/campaigns/", "Criar campanha"],
-            ["POST", "/media/upload", "Upload de mídia"],
-            ["POST", "/insertions/", "Registrar inserção"],
+            ["POST", "/media/upload", "Upload de mÃ­dia"],
+            ["POST", "/insertions/", "Registrar inserÃ§Ã£o"],
             ["GET", "/insertions/summary/{id}", "Resumo por campanha"],
           ].map(([method, path, desc]) => (
             <div key={path + method} style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 0", borderBottom: "1px solid var(--border)", fontSize: 13 }}>
@@ -2130,9 +2358,9 @@ function SettingsPage({ apiBase, setApiBase }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // PLAYLISTS PAGE
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
 function slugify(str) {
   return str.toLowerCase().trim()
@@ -2163,7 +2391,7 @@ function PlaylistForm({ initial = {}, onSave, onClose }) {
     }).catch(() => setLoadingData(false));
   }, []);
 
-  // Auto-gera slug a partir do nome (apenas em criação)
+  // Auto-gera slug a partir do nome (apenas em criaÃ§Ã£o)
   useEffect(() => {
     if (!initial.id && form.name) {
       setForm(f => ({ ...f, slug: slugify(f.name) }));
@@ -2171,8 +2399,8 @@ function PlaylistForm({ initial = {}, onSave, onClose }) {
   }, [form.name]);
 
   const submit = async () => {
-    if (!form.name?.trim()) { toast.error("Nome é obrigatório"); return; }
-    if (!form.slug?.trim()) { toast.error("Slug é obrigatório"); return; }
+    if (!form.name?.trim()) { toast.error("Nome Ã© obrigatÃ³rio"); return; }
+    if (!form.slug?.trim()) { toast.error("Slug Ã© obrigatÃ³rio"); return; }
     setSaving(true);
     try {
       const body = {
@@ -2202,10 +2430,10 @@ function PlaylistForm({ initial = {}, onSave, onClose }) {
         <div className="form-grid form-grid-2">
           <div className="form-group full">
             <label>Nome *</label>
-            <input value={form.name} onChange={set("name")} placeholder="Ex: Playlist Promoções Verão"/>
+            <input value={form.name} onChange={set("name")} placeholder="Ex: Playlist PromoÃ§Ãµes VerÃ£o"/>
           </div>
           <div className="form-group">
-            <label>Slug * (URL única)</label>
+            <label>Slug * (URL Ãºnica)</label>
             <input value={form.slug} onChange={e => setForm(f => ({ ...f, slug: slugify(e.target.value) }))}
               placeholder="playlist-promocoes-verao"
               style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}/>
@@ -2221,21 +2449,21 @@ function PlaylistForm({ initial = {}, onSave, onClose }) {
               <option value="archived">Arquivada</option>
             </select>
           </div>
-          <div className="form-group full"><label>Descrição</label>
-            <textarea value={form.description} onChange={set("description")} placeholder="Descrição opcional..."/>
+          <div className="form-group full"><label>DescriÃ§Ã£o</label>
+            <textarea value={form.description} onChange={set("description")} placeholder="DescriÃ§Ã£o opcional..."/>
           </div>
           <div className="form-group">
             <label>Loop</label>
             <select value={form.loop ? "1" : "0"} onChange={e => setForm(f => ({ ...f, loop: e.target.value === "1" }))}>
-              <option value="1">Sim — repete a playlist</option>
-              <option value="0">Não — para ao fim</option>
+              <option value="1">Sim â€” repete a playlist</option>
+              <option value="0">NÃ£o â€” para ao fim</option>
             </select>
           </div>
           <div className="form-group">
-            <label>Ordem aleatória</label>
+            <label>Ordem aleatÃ³ria</label>
             <select value={form.shuffle ? "1" : "0"} onChange={e => setForm(f => ({ ...f, shuffle: e.target.value === "1" }))}>
-              <option value="0">Não — ordem definida</option>
-              <option value="1">Sim — embaralha</option>
+              <option value="0">NÃ£o â€” ordem definida</option>
+              <option value="1">Sim â€” embaralha</option>
             </select>
           </div>
         </div>
@@ -2266,7 +2494,7 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
   }, []);
 
   const addItem = async () => {
-    if (!selectedMid) { toast.error("Selecione uma mídia"); return; }
+    if (!selectedMid) { toast.error("Selecione uma mÃ­dia"); return; }
     setAdding(true);
     try {
       await api.post(`/playlists/${playlist.id}/items`, {
@@ -2274,7 +2502,7 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
         position: (detail?.items?.length || 0),
         display_seconds: dispSecs || null,
       });
-      toast.success("Mídia adicionada!");
+      toast.success("MÃ­dia adicionada!");
       setSelectedMid("");
       await load();
       onUpdated();
@@ -2284,13 +2512,13 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
 
   const bulkAdd = async () => {
     const ids = bulkIds.filter(Boolean).map(Number);
-    if (!ids.length) { toast.error("Selecione ao menos uma mídia"); return; }
+    if (!ids.length) { toast.error("Selecione ao menos uma mÃ­dia"); return; }
     try {
       await api.post(`/playlists/${playlist.id}/items/bulk`, {
         media_file_ids: ids,
         display_seconds: dispSecs || null,
       });
-      toast.success(`${ids.length} mídia(s) adicionada(s)!`);
+      toast.success(`${ids.length} mÃ­dia(s) adicionada(s)!`);
       setBulkIds([]);
       await load(); onUpdated();
     } catch(e) { toast.error(`Erro: ${e.message}`); }
@@ -2307,7 +2535,7 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
   const testEndpoint = async () => {
     try {
       const r = await api.get(`/playlists/${playlist.slug}/play`);
-      toast.success(`Endpoint OK — ${r.items?.length || 0} item(s) retornado(s)`);
+      toast.success(`Endpoint OK â€” ${r.items?.length || 0} item(s) retornado(s)`);
     } catch(e) { toast.error(`Endpoint retornou erro: ${e.message}`); }
   };
 
@@ -2348,7 +2576,7 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
   const copyEndpoint = () => {
     const url = `${API_BASE}/playlists/${playlist.slug}/play`;
     navigator.clipboard?.writeText(url).then(() => toast.success("Endpoint copiado!"))
-      .catch(() => toast.error("Não foi possível copiar"));
+      .catch(() => toast.error("NÃ£o foi possÃ­vel copiar"));
   };
 
   const statusColors = { active: "var(--success)", inactive: "var(--warning)", archived: "var(--muted)" };
@@ -2357,8 +2585,8 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
     <Modal title={detail?.name || playlist.name} onClose={onClose} size="modal-lg"
       footer={
         <div style={{ display: "flex", gap: 8, width: "100%", alignItems: "center" }}>
-          <button className="btn btn-ghost btn-sm" onClick={clonePlaylist} title="Clonar esta playlist">⎘ Clonar</button>
-          <button className="btn btn-ghost btn-sm" onClick={testEndpoint} title="Testar endpoint /play">⚡ Testar /play</button>
+          <button className="btn btn-ghost btn-sm" onClick={clonePlaylist} title="Clonar esta playlist">âŽ˜ Clonar</button>
+          <button className="btn btn-ghost btn-sm" onClick={testEndpoint} title="Testar endpoint /play">âš¡ Testar /play</button>
           <div style={{ flex: 1 }} />
           <button className="btn btn-ghost" onClick={onClose}>Fechar</button>
         </div>
@@ -2373,20 +2601,20 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
         </div>
       )}
 
-      {/* Endpoint dinâmico */}
+      {/* Endpoint dinÃ¢mico */}
       <div style={{ background: "var(--bg3)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: "10px 14px", marginBottom: 20, display: "flex", alignItems: "center", gap: 10 }}>
         <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, padding: "2px 7px", borderRadius: 4, background: "#22c55e20", color: "var(--success)" }}>GET</span>
         <code style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, color: "var(--info)", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {API_BASE}/playlists/{playlist.slug}/play
         </code>
-        <button className="btn btn-ghost btn-sm" onClick={copyEndpoint}>📋 Copiar</button>
+        <button className="btn btn-ghost btn-sm" onClick={copyEndpoint}>ðŸ“‹ Copiar</button>
       </div>
 
       <div className="tabs">
         {[
-          ["items", `🎬 Itens (${detail?.items?.length || 0})`],
-          ["bulk",  "➕ Bulk Add"],
-          ["info",  "📋 Informações"],
+          ["items", `ðŸŽ¬ Itens (${detail?.items?.length || 0})`],
+          ["bulk",  "âž• Bulk Add"],
+          ["info",  "ðŸ“‹ InformaÃ§Ãµes"],
         ].map(([k, l]) => (
           <div key={k} className={`tab ${tab === k ? "active" : ""}`} onClick={() => setTab(k)}>{l}</div>
         ))}
@@ -2397,10 +2625,10 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
           {tab === "bulk" && (
             <div>
               <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)", marginBottom: 12, letterSpacing: 1 }}>
-                Selecione várias mídias para adicionar de uma vez
+                Selecione vÃ¡rias mÃ­dias para adicionar de uma vez
               </div>
               <div style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 10 }}>
-                <label style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)" }}>DURAÇÃO IMAGENS (s)</label>
+                <label style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)" }}>DURAÃ‡ÃƒO IMAGENS (s)</label>
                 <input type="number" min="1" max="3600" value={dispSecs}
                   onChange={e => setDispSecs(+e.target.value)}
                   style={{ width: 70, fontFamily: "'DM Mono', monospace", fontSize: 12 }}/>
@@ -2417,24 +2645,24 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
                         borderBottom: "1px solid var(--border)", cursor: "pointer",
                         background: checked ? "#e8ff4710" : "transparent" }}>
                       <input type="checkbox" checked={checked} readOnly style={{ width: 14, height: 14, flexShrink: 0 }}/>
-                      <span style={{ fontSize: 15 }}>{m.media_type === "video" ? "🎬" : "🖼"}</span>
+                      <span style={{ fontSize: 15 }}>{m.media_type === "video" ? "ðŸŽ¬" : "ðŸ–¼"}</span>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.original_name}</div>
                         <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)" }}>
-                          {m.media_type?.toUpperCase()}{m.resolution ? ` · ${m.resolution}` : ""}
-                          {m.file_size_bytes ? ` · ${(m.file_size_bytes/1048576).toFixed(1)}MB` : ""}
+                          {m.media_type?.toUpperCase()}{m.resolution ? ` Â· ${m.resolution}` : ""}
+                          {m.file_size_bytes ? ` Â· ${(m.file_size_bytes/1048576).toFixed(1)}MB` : ""}
                         </div>
                       </div>
-                      {checked && <span style={{ color: "var(--accent)", fontSize: 16 }}>✓</span>}
+                      {checked && <span style={{ color: "var(--accent)", fontSize: 16 }}>âœ“</span>}
                     </div>
                   );
                 })}
                 {allMedia.length === 0 && (
-                  <div className="empty-state"><div className="empty-icon">🎬</div><div className="empty-text">Nenhuma mídia cadastrada</div></div>
+                  <div className="empty-state"><div className="empty-icon">ðŸŽ¬</div><div className="empty-text">Nenhuma mÃ­dia cadastrada</div></div>
                 )}
               </div>
               <button className="btn btn-primary" onClick={bulkAdd} disabled={!bulkIds.length}>
-                ➕ Adicionar {bulkIds.length > 0 ? `${bulkIds.length} mídia(s)` : "selecionadas"}
+                âž• Adicionar {bulkIds.length > 0 ? `${bulkIds.length} mÃ­dia(s)` : "selecionadas"}
               </button>
             </div>
           )}
@@ -2449,9 +2677,9 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
                   {detail.status.toUpperCase()}
                 </span>
               </div>
-              <div className="detail-row"><span className="detail-key">Loop</span><span className="detail-val">{detail.loop ? "✓ Sim" : "Não"}</span></div>
-              <div className="detail-row"><span className="detail-key">Aleatório</span><span className="detail-val">{detail.shuffle ? "✓ Sim" : "Não"}</span></div>
-              {detail.description && <div className="detail-row"><span className="detail-key">Descrição</span><span className="detail-val" style={{ color: "var(--muted)" }}>{detail.description}</span></div>}
+              <div className="detail-row"><span className="detail-key">Loop</span><span className="detail-val">{detail.loop ? "âœ“ Sim" : "NÃ£o"}</span></div>
+              <div className="detail-row"><span className="detail-key">AleatÃ³rio</span><span className="detail-val">{detail.shuffle ? "âœ“ Sim" : "NÃ£o"}</span></div>
+              {detail.description && <div className="detail-row"><span className="detail-key">DescriÃ§Ã£o</span><span className="detail-val" style={{ color: "var(--muted)" }}>{detail.description}</span></div>}
               <div className="detail-row"><span className="detail-key">Total de itens</span>
                 <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 20, color: "var(--accent)", fontWeight: 800 }}>{detail.items?.length || 0}</span>
               </div>
@@ -2460,16 +2688,16 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
 
           {tab === "items" && (
             <div>
-              {/* Adicionar mídia */}
+              {/* Adicionar mÃ­dia */}
               <div style={{ background: "var(--bg3)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: 16, marginBottom: 16 }}>
-                <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)", marginBottom: 12, letterSpacing: 1, textTransform: "uppercase" }}>Adicionar mídia</div>
+                <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)", marginBottom: 12, letterSpacing: 1, textTransform: "uppercase" }}>Adicionar mÃ­dia</div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: 8 }}>
                   <select value={selectedMid} onChange={e => setSelectedMid(e.target.value)}>
-                    <option value="">— Selecione uma mídia —</option>
+                    <option value="">â€” Selecione uma mÃ­dia â€”</option>
                     {allMedia.map(m => (
                       <option key={m.id} value={m.id}>
-                        {m.media_type === "video" ? "🎬" : "🖼"} [{m.id}] {m.original_name}
-                        {m.resolution ? ` · ${m.resolution}` : ""}
+                        {m.media_type === "video" ? "ðŸŽ¬" : "ðŸ–¼"} [{m.id}] {m.original_name}
+                        {m.resolution ? ` Â· ${m.resolution}` : ""}
                       </option>
                     ))}
                   </select>
@@ -2489,8 +2717,8 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
               {/* Lista de itens */}
               {!detail.items?.length ? (
                 <div className="empty-state">
-                  <div className="empty-icon">🎬</div>
-                  <div className="empty-text">Nenhuma mídia nesta playlist.<br/>Adicione mídias acima.</div>
+                  <div className="empty-icon">ðŸŽ¬</div>
+                  <div className="empty-text">Nenhuma mÃ­dia nesta playlist.<br/>Adicione mÃ­dias acima.</div>
                 </div>
               ) : (
                 <>
@@ -2499,12 +2727,12 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
                       ARRASTE PARA REORDENAR
                     </span>
                     <button className="btn btn-danger btn-sm" onClick={() => setConfirmDel("all")}>
-                      🗑 Limpar tudo
+                      ðŸ—‘ Limpar tudo
                     </button>
                   </div>
                   <div className="table-wrapper">
                     <table>
-                      <thead><tr><th>⠿</th><th>#</th><th>Mídia</th><th>Tipo</th><th>Resolução</th><th>Dur.</th><th>Nota</th><th>Ações</th></tr></thead>
+                      <thead><tr><th>â ¿</th><th>#</th><th>MÃ­dia</th><th>Tipo</th><th>ResoluÃ§Ã£o</th><th>Dur.</th><th>Nota</th><th>AÃ§Ãµes</th></tr></thead>
                       <tbody>
                         {detail.items.map((item, idx) => (
                           <tr key={item.id}
@@ -2513,11 +2741,11 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
                             onDragOver={e => { e.preventDefault(); }}
                             onDrop={() => { if (dragging !== null && dragging !== idx) moveItem(dragging, idx); setDragging(null); }}
                             style={{ cursor: "grab", opacity: dragging === idx ? 0.4 : 1 }}>
-                            <td style={{ color: "var(--muted)", fontSize: 16 }}>⠿</td>
+                            <td style={{ color: "var(--muted)", fontSize: 16 }}>â ¿</td>
                             <td style={{ fontFamily: "'DM Mono', monospace", color: "var(--muted)", fontSize: 11 }}>{item.position + 1}</td>
                             <td>
                               <div style={{ fontSize: 13, fontWeight: 600 }}>
-                                {item.media_file?.original_name || `Mídia #${item.media_file_id}`}
+                                {item.media_file?.original_name || `MÃ­dia #${item.media_file_id}`}
                               </div>
                               <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)" }}>
                                 ID: {item.media_file_id}
@@ -2525,24 +2753,24 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
                             </td>
                             <td>
                               <span className={`badge ${item.media_file?.media_type || "image"}`}>
-                                {item.media_file?.media_type === "video" ? "Vídeo" : "Imagem"}
+                                {item.media_file?.media_type === "video" ? "VÃ­deo" : "Imagem"}
                               </span>
                             </td>
                             <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11 }}>
-                              {item.media_file?.resolution || "—"}
+                              {item.media_file?.resolution || "â€”"}
                             </td>
                             <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>
-                              {item.display_seconds ? `${item.display_seconds}s` : item.media_file?.duration_seconds ? `${Number(item.media_file.duration_seconds).toFixed(0)}s` : "—"}
+                              {item.display_seconds ? `${item.display_seconds}s` : item.media_file?.duration_seconds ? `${Number(item.media_file.duration_seconds).toFixed(0)}s` : "â€”"}
                             </td>
-                            <td style={{ color: "var(--muted)", fontSize: 12 }}>{item.note || "—"}</td>
+                            <td style={{ color: "var(--muted)", fontSize: 12 }}>{item.note || "â€”"}</td>
                             <td onClick={e => e.stopPropagation()}>
                               <div style={{ display: "flex", gap: 4 }}>
                                 <button className="btn btn-ghost btn-sm btn-icon"
-                                  onClick={() => idx > 0 && moveItem(idx, idx - 1)} disabled={idx === 0} title="Mover para cima">↑</button>
+                                  onClick={() => idx > 0 && moveItem(idx, idx - 1)} disabled={idx === 0} title="Mover para cima">â†‘</button>
                                 <button className="btn btn-ghost btn-sm btn-icon"
-                                  onClick={() => idx < detail.items.length - 1 && moveItem(idx, idx + 1)} disabled={idx === detail.items.length - 1} title="Mover para baixo">↓</button>
+                                  onClick={() => idx < detail.items.length - 1 && moveItem(idx, idx + 1)} disabled={idx === detail.items.length - 1} title="Mover para baixo">â†“</button>
                                 <button className="btn btn-danger btn-sm btn-icon"
-                                  onClick={() => setConfirmDel(item.id)} title="Remover">🗑</button>
+                                  onClick={() => setConfirmDel(item.id)} title="Remover">ðŸ—‘</button>
                               </div>
                             </td>
                           </tr>
@@ -2586,7 +2814,7 @@ function PlaylistsPage() {
   const clone = async (pl) => {
     try {
       const r = await api.post(`/playlists/${pl.id}/clone`, null);
-      toast.success(`"${r.name}" criada como cópia!`);
+      toast.success(`"${r.name}" criada como cÃ³pia!`);
       load(1);
     } catch(e) { toast.error(`Erro: ${e.message}`); }
   };
@@ -2625,14 +2853,14 @@ function PlaylistsPage() {
           onUpdated={() => load(page)} />
       )}
       {confirm && (
-        <ConfirmModal msg={`Remover a playlist "${confirm.name}"? Todos os itens serão excluídos.`}
+        <ConfirmModal msg={`Remover a playlist "${confirm.name}"? Todos os itens serÃ£o excluÃ­dos.`}
           onConfirm={() => del(confirm)} onClose={() => setConfirm(null)} />
       )}
 
       <div className="card">
         <div className="card-header" style={{ gap: 10, flexWrap: "wrap" }}>
           <div className="search-box">
-            <span className="search-icon">🔍</span>
+            <span className="search-icon">ðŸ”</span>
             <input placeholder="Buscar playlists..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
           <select style={{ width: 160 }} value={filterStatus} onChange={e => { setFilterStatus(e.target.value); setPage(1); }}>
@@ -2642,7 +2870,7 @@ function PlaylistsPage() {
             <option value="archived">Arquivadas</option>
           </select>
           <div className="topbar-actions">
-            <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>↻</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>â†»</button>
             <button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Nova Playlist</button>
           </div>
         </div>
@@ -2650,7 +2878,7 @@ function PlaylistsPage() {
         {loading ? <div className="loading-center"><div className="spinner"/></div>
           : data.items.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-icon">🎵</div>
+              <div className="empty-icon">ðŸŽµ</div>
               <div className="empty-text">Nenhuma playlist encontrada</div>
               <button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Criar Playlist</button>
             </div>
@@ -2660,7 +2888,7 @@ function PlaylistsPage() {
                 <thead>
                   <tr>
                     <th>#</th><th>Nome</th><th>Slug / Endpoint</th><th>Status</th>
-                    <th>Itens</th><th>Loop</th><th>Aleat.</th><th>Ações</th>
+                    <th>Itens</th><th>Loop</th><th>Aleat.</th><th>AÃ§Ãµes</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2674,21 +2902,21 @@ function PlaylistsPage() {
                             /playlists/{pl.slug}/play
                           </code>
                           <button className="btn btn-ghost btn-sm btn-icon"
-                            onClick={e => { e.stopPropagation(); copyEndpoint(pl.slug); }} title="Copiar endpoint">📋</button>
+                            onClick={e => { e.stopPropagation(); copyEndpoint(pl.slug); }} title="Copiar endpoint">ðŸ“‹</button>
                         </div>
                       </td>
                       <td>{statusBadge(pl.status)}</td>
                       <td style={{ fontFamily: "'DM Mono', monospace", textAlign: "center" }}>
                         <span style={{ fontSize: 18, fontWeight: 800, color: "var(--accent)" }}>{pl.item_count}</span>
                       </td>
-                      <td style={{ textAlign: "center" }}>{pl.loop ? "✓" : "—"}</td>
-                      <td style={{ textAlign: "center" }}>{pl.shuffle ? "✓" : "—"}</td>
+                      <td style={{ textAlign: "center" }}>{pl.loop ? "âœ“" : "â€”"}</td>
+                      <td style={{ textAlign: "center" }}>{pl.shuffle ? "âœ“" : "â€”"}</td>
                       <td onClick={e => e.stopPropagation()}>
                         <div style={{ display: "flex", gap: 4 }}>
-                          <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setDetailModal(pl)} title="Editar itens">🎬</button>
-                          <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(pl)} title="Editar metadados">✏</button>
-                          <button className="btn btn-ghost btn-sm btn-icon" onClick={() => clone(pl)} title="Clonar">⧉</button>
-                          <button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(pl)} title="Remover">🗑</button>
+                          <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setDetailModal(pl)} title="Editar itens">ðŸŽ¬</button>
+                          <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(pl)} title="Editar metadados">âœ</button>
+                          <button className="btn btn-ghost btn-sm btn-icon" onClick={() => clone(pl)} title="Clonar">â§‰</button>
+                          <button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(pl)} title="Remover">ðŸ—‘</button>
                         </div>
                       </td>
                     </tr>
@@ -2703,9 +2931,9 @@ function PlaylistsPage() {
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // LOGIN SCREEN
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 function LoginScreen({ onLogin }) {
   const [email, setEmail]       = useState("admin@mediaos.com");
   const [password, setPassword] = useState("");
@@ -2720,7 +2948,7 @@ function LoginScreen({ onLogin }) {
       const data = await api.login(email, password);
       onLogin(data);
     } catch(err) {
-      setError(err.message || "Credenciais inválidas.");
+      setError(err.message || "Credenciais invÃ¡lidas.");
     }
     setLoading(false);
   };
@@ -2744,7 +2972,7 @@ function LoginScreen({ onLogin }) {
           <div className="login-field">
             <label>Senha</label>
             <input type="password" value={password} onChange={e => setPassword(e.target.value)}
-              placeholder="••••••••" onKeyDown={e => e.key === "Enter" && submit()} />
+              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" onKeyDown={e => e.key === "Enter" && submit()} />
           </div>
           <button className="login-btn" type="submit" disabled={loading}>
             {loading ? "Entrando..." : "Entrar"}
@@ -2755,9 +2983,9 @@ function LoginScreen({ onLogin }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // PROFILE MODAL
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 function ProfileModal({ user, onClose, onUpdated }) {
   const [form, setForm] = useState({ name: user.name || "", current_password: "", new_password: "" });
   const [saving, setSaving] = useState(false);
@@ -2799,18 +3027,18 @@ function ProfileModal({ user, onClose, onUpdated }) {
           <input value={form.name} onChange={set("name")} /></div>
         <div className="form-group"><label>Senha Atual</label>
           <input type="password" value={form.current_password} onChange={set("current_password")}
-            placeholder="Deixe em branco para não alterar" /></div>
+            placeholder="Deixe em branco para nÃ£o alterar" /></div>
         <div className="form-group"><label>Nova Senha</label>
           <input type="password" value={form.new_password} onChange={set("new_password")}
-            placeholder="Mínimo 8 caracteres" /></div>
+            placeholder="MÃ­nimo 8 caracteres" /></div>
       </div>
     </Modal>
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // USERS PAGE
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 const ROLE_LABELS = { superadmin: "Super Admin", admin: "Admin", operator: "Operador", viewer: "Visualizador" };
 const ROLE_OPTS   = Object.entries(ROLE_LABELS);
 
@@ -2827,8 +3055,8 @@ function UserForm({ initial = {}, currentUser, onSave, onClose }) {
   useEffect(() => { fetchAll("/agencies/").then(setAgencies); }, []);
 
   const submit = async () => {
-    if (!form.name || !form.email) { toast.error("Nome e e-mail são obrigatórios"); return; }
-    if (!initial.id && !form.password) { toast.error("Senha é obrigatória para novo usuário"); return; }
+    if (!form.name || !form.email) { toast.error("Nome e e-mail sÃ£o obrigatÃ³rios"); return; }
+    if (!initial.id && !form.password) { toast.error("Senha Ã© obrigatÃ³ria para novo usuÃ¡rio"); return; }
     setSaving(true);
     try {
       const body = { name: form.name, email: form.email, role: form.role,
@@ -2838,14 +3066,14 @@ function UserForm({ initial = {}, currentUser, onSave, onClose }) {
       const result = initial.id
         ? await api.patch(`/users/${initial.id}`, body)
         : await api.post("/users/", body);
-      toast.success(initial.id ? "Usuário atualizado!" : "Usuário criado!");
+      toast.success(initial.id ? "UsuÃ¡rio atualizado!" : "UsuÃ¡rio criado!");
       onSave(result);
     } catch(err) { toast.error(err.message); }
     setSaving(false);
   };
 
   return (
-    <Modal title={initial.id ? "Editar Usuário" : "Novo Usuário"} onClose={onClose}
+    <Modal title={initial.id ? "Editar UsuÃ¡rio" : "Novo UsuÃ¡rio"} onClose={onClose}
       footer={<><button className="btn btn-ghost" onClick={onClose}>Cancelar</button>
                <button className="btn btn-primary" onClick={submit} disabled={saving}>
                  {saving ? "Salvando..." : "Salvar"}
@@ -2857,18 +3085,18 @@ function UserForm({ initial = {}, currentUser, onSave, onClose }) {
           <input type="email" value={form.email} onChange={set("email")} placeholder="email@exemplo.com" /></div>
         <div className="form-group"><label>{initial.id ? "Nova Senha" : "Senha *"}</label>
           <input type="password" value={form.password} onChange={set("password")}
-            placeholder={initial.id ? "Deixe em branco para não alterar" : "Mínimo 8 caracteres"} /></div>
+            placeholder={initial.id ? "Deixe em branco para nÃ£o alterar" : "MÃ­nimo 8 caracteres"} /></div>
         <div className="form-group"><label>Papel</label>
           <select value={form.role} onChange={set("role")}>
             {ROLE_OPTS.map(([v, l]) => (
-              // viewer não pode criar superadmin; admin não pode criar superadmin
+              // viewer nÃ£o pode criar superadmin; admin nÃ£o pode criar superadmin
               (v === "superadmin" && currentUser?.role !== "superadmin") ? null :
               <option key={v} value={v}>{l}</option>
             ))}
           </select></div>
-        <div className="form-group"><label>Agência (opcional)</label>
+        <div className="form-group"><label>AgÃªncia (opcional)</label>
           <select value={form.agency_id} onChange={set("agency_id")}>
-            <option value="">— Nenhuma —</option>
+            <option value="">â€” Nenhuma â€”</option>
             {agencies.map(a => <option key={a.id} value={String(a.id)}>{a.name}</option>)}
           </select></div>
         <div className="form-group"><label>Status</label>
@@ -2906,7 +3134,7 @@ function UsersPage({ currentUser }) {
   const toggleActive = async (u) => {
     try {
       await api.patch(`/users/${u.id}/activate?is_active=${!u.is_active}`, null);
-      toast.success(u.is_active ? "Usuário desativado" : "Usuário ativado");
+      toast.success(u.is_active ? "UsuÃ¡rio desativado" : "UsuÃ¡rio ativado");
       load(page);
     } catch(err) { toast.error(err.message); }
   };
@@ -2919,7 +3147,7 @@ function UsersPage({ currentUser }) {
   const del = async (u) => {
     try {
       await api.delete(`/users/${u.id}`);
-      toast.success("Usuário removido");
+      toast.success("UsuÃ¡rio removido");
       setConfirm(null); load(1);
     } catch(err) { toast.error(err.message); setConfirm(null); }
   };
@@ -2931,39 +3159,39 @@ function UsersPage({ currentUser }) {
     <div>
       {modal && <UserForm initial={modal === "new" ? {} : modal} currentUser={currentUser}
         onClose={() => setModal(null)} onSave={() => { setModal(null); load(1); }} />}
-      {confirm && <ConfirmModal msg={`Remover permanentemente "${confirm.name}"? Esta ação não pode ser desfeita.`}
+      {confirm && <ConfirmModal msg={`Remover permanentemente "${confirm.name}"? Esta aÃ§Ã£o nÃ£o pode ser desfeita.`}
         onConfirm={() => del(confirm)} onClose={() => setConfirm(null)} />}
 
       <div className="card">
         <div className="card-header" style={{ gap: 10, flexWrap: "wrap" }}>
           <div className="search-box">
-            <span className="search-icon">🔍</span>
-            <input placeholder="Buscar usuários..." value={search}
+            <span className="search-icon">ðŸ”</span>
+            <input placeholder="Buscar usuÃ¡rios..." value={search}
               onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
           <select style={{ width: 160 }} value={role}
             onChange={e => { setRole(e.target.value); setPage(1); }}>
-            <option value="">Todos os papéis</option>
+            <option value="">Todos os papÃ©is</option>
             {ROLE_OPTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
           <div className="topbar-actions">
-            <button className="btn btn-ghost btn-sm" onClick={() => load(page)}>↻</button>
-            {canManage && <button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Novo Usuário</button>}
+            <button className="btn btn-ghost btn-sm" onClick={() => load(page)}>â†»</button>
+            {canManage && <button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Novo UsuÃ¡rio</button>}
           </div>
         </div>
 
         {loading ? <div className="loading-center"><div className="spinner" /></div> :
         data.items.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon">👤</div><div className="empty-text">Nenhum usuário encontrado</div></div>
+          <div className="empty-state"><div className="empty-icon">ðŸ‘¤</div><div className="empty-text">Nenhum usuÃ¡rio encontrado</div></div>
         ) : (
           <div className="table-wrapper">
             <table>
-              <thead><tr><th>#</th><th>Nome</th><th>E-mail</th><th>Papel</th><th>Status</th><th>Último Login</th><th>Ações</th></tr></thead>
+              <thead><tr><th>#</th><th>Nome</th><th>E-mail</th><th>Papel</th><th>Status</th><th>Ãšltimo Login</th><th>AÃ§Ãµes</th></tr></thead>
               <tbody>
                 {data.items.map(u => (
                   <tr key={u.id}>
                     <td style={{ fontFamily: "'DM Mono', monospace", color: "var(--muted)", fontSize: 11 }}>{u.id}</td>
-                    <td><strong>{u.name}</strong>{u.id === currentUser?.id && <span style={{ marginLeft: 6, fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--accent)" }}>• você</span>}</td>
+                    <td><strong>{u.name}</strong>{u.id === currentUser?.id && <span style={{ marginLeft: 6, fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--accent)" }}>â€¢ vocÃª</span>}</td>
                     <td style={{ color: "var(--muted)", fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{u.email}</td>
                     <td><span className={`role-badge ${u.role}`}>{ROLE_LABELS[u.role] || u.role}</span></td>
                     <td>
@@ -2973,21 +3201,21 @@ function UsersPage({ currentUser }) {
                       </span>
                     </td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)" }}>
-                      {u.last_login_at ? new Date(u.last_login_at).toLocaleString("pt-BR") : "—"}
+                      {u.last_login_at ? new Date(u.last_login_at).toLocaleString("pt-BR") : "â€”"}
                     </td>
                     <td onClick={e => e.stopPropagation()}>
                       {canManage && u.id !== currentUser?.id && (
                         <div style={{ display: "flex", gap: 4 }}>
-                          <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(u)} title="Editar">✏</button>
+                          <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(u)} title="Editar">âœ</button>
                           <button className="btn btn-ghost btn-sm btn-icon"
                             onClick={() => toggleActive(u)}
                             title={u.is_active ? "Desativar" : "Ativar"}>
-                            {u.is_active ? "🔒" : "🔓"}
+                            {u.is_active ? "ðŸ”’" : "ðŸ”“"}
                           </button>
                           <button className="btn btn-ghost btn-sm btn-icon"
-                            onClick={() => revokeTokens(u)} title="Revogar sessões">⌫</button>
+                            onClick={() => revokeTokens(u)} title="Revogar sessÃµes">âŒ«</button>
                           {canDelete && <button className="btn btn-danger btn-sm btn-icon"
-                            onClick={() => setConfirm(u)} title="Remover">🗑</button>}
+                            onClick={() => setConfirm(u)} title="Remover">ðŸ—‘</button>}
                         </div>
                       )}
                     </td>
@@ -3003,9 +3231,9 @@ function UsersPage({ currentUser }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // AUDIT LOG PAGE
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 function AuditLogPage() {
   const [data,    setData]    = useState({ items: [], total: 0, pages: 1 });
   const [page,    setPage]    = useState(1);
@@ -3040,27 +3268,27 @@ function AuditLogPage() {
       <div className="card">
         <div className="card-header" style={{ gap: 10 }}>
           <div className="search-box">
-            <span className="search-icon">🔍</span>
-            <input placeholder="Filtrar por ação..." value={action}
+            <span className="search-icon">ðŸ”</span>
+            <input placeholder="Filtrar por aÃ§Ã£o..." value={action}
               onChange={e => { setAction(e.target.value); setPage(1); }} />
           </div>
           <div className="topbar-actions">
-            <button className="btn btn-ghost btn-sm" onClick={() => load(page)}>↻</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => load(page)}>â†»</button>
           </div>
         </div>
 
         {loading ? <div className="loading-center"><div className="spinner" /></div> :
         data.items.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon">📋</div><div className="empty-text">Nenhum log encontrado</div></div>
+          <div className="empty-state"><div className="empty-icon">ðŸ“‹</div><div className="empty-text">Nenhum log encontrado</div></div>
         ) : (
           <div className="table-wrapper">
             <table>
-              <thead><tr><th>Quando</th><th>Usuário</th><th>Ação</th><th>Recurso</th><th>IP</th></tr></thead>
+              <thead><tr><th>Quando</th><th>UsuÃ¡rio</th><th>AÃ§Ã£o</th><th>Recurso</th><th>IP</th></tr></thead>
               <tbody>
                 {data.items.map((l, i) => (
                   <tr key={i}>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)", whiteSpace: "nowrap" }}>
-                      {l.created_at ? new Date(l.created_at).toLocaleString("pt-BR") : "—"}
+                      {l.created_at ? new Date(l.created_at).toLocaleString("pt-BR") : "â€”"}
                     </td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11 }}>
                       {l.user_id ? `#${l.user_id}` : <span style={{ color: "var(--muted)" }}>sistema</span>}
@@ -3072,10 +3300,10 @@ function AuditLogPage() {
                       </span>
                     </td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)" }}>
-                      {l.resource ? `${l.resource}${l.resource_id ? ` #${l.resource_id}` : ""}` : "—"}
+                      {l.resource ? `${l.resource}${l.resource_id ? ` #${l.resource_id}` : ""}` : "â€”"}
                     </td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)" }}>
-                      {l.ip_address || "—"}
+                      {l.ip_address || "â€”"}
                     </td>
                   </tr>
                 ))}
@@ -3089,9 +3317,9 @@ function AuditLogPage() {
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // WEBHOOKS PAGE
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 function WebhooksPage() {
   const [data,    setData]    = useState({ items: [], total: 0, pages: 1 });
   const [page,    setPage]    = useState(1);
@@ -3112,7 +3340,7 @@ function WebhooksPage() {
   const testHook = async (wh) => {
     try {
       const r = await api.post(`/webhooks/${wh.id}/test`, null);
-      toast.success(`Teste enviado — ${r.success ? `✓ ${r.status_code}` : `✗ ${r.status_code||"sem resposta"}`} (${r.duration_ms}ms)`);
+      toast.success(`Teste enviado â€” ${r.success ? `âœ“ ${r.status_code}` : `âœ— ${r.status_code||"sem resposta"}`} (${r.duration_ms}ms)`);
     } catch(err) { toast.error(err.message); }
   };
 
@@ -3142,10 +3370,10 @@ function WebhooksPage() {
 
       {/* Logs modal */}
       {logs && (
-        <Modal title={`Logs — ${logs.webhook.name}`} onClose={() => setLogs(null)} size="modal-lg"
+        <Modal title={`Logs â€” ${logs.webhook.name}`} onClose={() => setLogs(null)} size="modal-lg"
           footer={<button className="btn btn-ghost" onClick={() => setLogs(null)}>Fechar</button>}>
           {logs.items.length === 0 ? (
-            <div className="empty-state"><div className="empty-icon">📋</div><div className="empty-text">Nenhum log</div></div>
+            <div className="empty-state"><div className="empty-icon">ðŸ“‹</div><div className="empty-text">Nenhum log</div></div>
           ) : (
             <div className="table-wrapper" style={{ maxHeight: 400 }}>
               <table>
@@ -3153,15 +3381,15 @@ function WebhooksPage() {
                 <tbody>
                   {logs.items.map(l => (
                     <tr key={l.id}>
-                      <td style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, whiteSpace: "nowrap" }}>{l.created_at ? new Date(l.created_at).toLocaleString("pt-BR") : "—"}</td>
+                      <td style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, whiteSpace: "nowrap" }}>{l.created_at ? new Date(l.created_at).toLocaleString("pt-BR") : "â€”"}</td>
                       <td><span style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: EVENT_COLORS[l.event] || "var(--muted)" }}>{l.event}</span></td>
                       <td style={{ textAlign: "center" }}>
                         <span style={{ color: l.success ? "var(--success)" : "var(--danger)", fontFamily: "'DM Mono',monospace", fontSize: 11 }}>
-                          {l.success ? "✓" : "✗"} {l.status_code || "—"}
+                          {l.success ? "âœ“" : "âœ—"} {l.status_code || "â€”"}
                         </span>
                       </td>
-                      <td style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: "var(--muted)", textAlign: "center" }}>{l.duration_ms ? `${l.duration_ms}ms` : "—"}</td>
-                      <td style={{ fontSize: 11, color: "var(--muted)", maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.response || "—"}</td>
+                      <td style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: "var(--muted)", textAlign: "center" }}>{l.duration_ms ? `${l.duration_ms}ms` : "â€”"}</td>
+                      <td style={{ fontSize: 11, color: "var(--muted)", maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.response || "â€”"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -3181,18 +3409,18 @@ function WebhooksPage() {
         <div className="card-header">
           <span className="card-title">Webhooks ({data.total})</span>
           <div className="topbar-actions">
-            <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>↻</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>â†»</button>
             <button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Novo Webhook</button>
           </div>
         </div>
         {loading ? <div className="loading-center"><div className="spinner" /></div> :
         data.items.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon">🔔</div><div className="empty-text">Nenhum webhook configurado</div>
+          <div className="empty-state"><div className="empty-icon">ðŸ””</div><div className="empty-text">Nenhum webhook configurado</div>
             <button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Criar Webhook</button></div>
         ) : (
           <div className="table-wrapper">
             <table>
-              <thead><tr><th>Nome</th><th>URL</th><th>Eventos</th><th>Status</th><th>Ações</th></tr></thead>
+              <thead><tr><th>Nome</th><th>URL</th><th>Eventos</th><th>Status</th><th>AÃ§Ãµes</th></tr></thead>
               <tbody>
                 {data.items.map(wh => (
                   <tr key={wh.id}>
@@ -3207,15 +3435,15 @@ function WebhooksPage() {
                     </td>
                     <td>
                       <span style={{ color: wh.is_active ? "var(--success)" : "var(--muted)", fontFamily: "'DM Mono',monospace", fontSize: 11 }}>
-                        {wh.is_active ? "● Ativo" : "○ Inativo"}
+                        {wh.is_active ? "â— Ativo" : "â—‹ Inativo"}
                       </span>
                     </td>
                     <td>
                       <div style={{ display: "flex", gap: 4 }}>
-                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => testHook(wh)} title="Testar">⚡</button>
-                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => loadLogs(wh)} title="Ver logs">📋</button>
-                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(wh)} title="Editar">✏</button>
-                        <button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(wh)} title="Remover">🗑</button>
+                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => testHook(wh)} title="Testar">âš¡</button>
+                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => loadLogs(wh)} title="Ver logs">ðŸ“‹</button>
+                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(wh)} title="Editar">âœ</button>
+                        <button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(wh)} title="Remover">ðŸ—‘</button>
                       </div>
                     </td>
                   </tr>
@@ -3250,8 +3478,8 @@ function WebhookForm({ initial = {}, onClose, onSave }) {
   }));
 
   const submit = async () => {
-    if (!form.name) { toast.error("Nome obrigatório"); return; }
-    if (!form.url)  { toast.error("URL obrigatória"); return; }
+    if (!form.name) { toast.error("Nome obrigatÃ³rio"); return; }
+    if (!form.url)  { toast.error("URL obrigatÃ³ria"); return; }
     if (!form.events.length) { toast.error("Selecione ao menos um evento"); return; }
     setSaving(true);
     try {
@@ -3269,12 +3497,12 @@ function WebhookForm({ initial = {}, onClose, onSave }) {
       footer={<><button className="btn btn-ghost" onClick={onClose}>Cancelar</button>
                <button className="btn btn-primary" onClick={submit} disabled={saving}>{saving?"Salvando...":"Salvar"}</button></>}>
       <div className="form-grid">
-        <div className="form-group"><label>Nome *</label><input value={form.name} onChange={e => setForm(f=>({...f,name:e.target.value}))} placeholder="Ex: ERP Notificações" /></div>
+        <div className="form-group"><label>Nome *</label><input value={form.name} onChange={e => setForm(f=>({...f,name:e.target.value}))} placeholder="Ex: ERP NotificaÃ§Ãµes" /></div>
         <div className="form-group"><label>URL *</label><input value={form.url} onChange={e => setForm(f=>({...f,url:e.target.value}))} placeholder="https://meuapp.com/webhook" /></div>
-        <div className="form-group"><label>Secret (opcional)</label><input type="password" value={form.secret} onChange={e => setForm(f=>({...f,secret:e.target.value}))} placeholder="Deixe em branco para não alterar" /></div>
-        <div className="form-group"><label>Agência (opcional)</label>
+        <div className="form-group"><label>Secret (opcional)</label><input type="password" value={form.secret} onChange={e => setForm(f=>({...f,secret:e.target.value}))} placeholder="Deixe em branco para nÃ£o alterar" /></div>
+        <div className="form-group"><label>AgÃªncia (opcional)</label>
           <select value={form.agency_id} onChange={e => setForm(f=>({...f,agency_id:e.target.value}))}>
-            <option value="">— Todas —</option>
+            <option value="">â€” Todas â€”</option>
             {allAgencies.map(a => <option key={a.id} value={String(a.id)}>{a.name}</option>)}
           </select></div>
         <div className="form-group"><label>Status</label>
@@ -3296,9 +3524,9 @@ function WebhookForm({ initial = {}, onClose, onSave }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // STATS PAGE
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 function StatsPage() {
   const [agencies,   setAgencies]   = useState([]);
   const [selAgency,  setSelAgency]  = useState("");
@@ -3331,52 +3559,52 @@ function StatsPage() {
       <div className="card" style={{ marginBottom: 20 }}>
         <div className="card-header" style={{ gap: 10, flexWrap: "wrap" }}>
           <select style={{ width: 220 }} value={selAgency} onChange={e => setSelAgency(e.target.value)}>
-            <option value="">— Selecionar agência —</option>
+            <option value="">â€” Selecionar agÃªncia â€”</option>
             {agencies.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={{ fontFamily: "'DM Mono',monospace", fontSize: 12 }} />
           <input type="date" value={endDate}   onChange={e => setEndDate(e.target.value)}   style={{ fontFamily: "'DM Mono',monospace", fontSize: 12 }} />
           <button className="btn btn-primary btn-sm" onClick={load}>Atualizar</button>
-          {(startDate||endDate) && <button className="btn btn-ghost btn-sm" onClick={()=>{setStartDate("");setEndDate("");}}>✕ Limpar período</button>}
+          {(startDate||endDate) && <button className="btn btn-ghost btn-sm" onClick={()=>{setStartDate("");setEndDate("");}}>âœ• Limpar perÃ­odo</button>}
         </div>
       </div>
 
       {!selAgency ? (
-        <div className="empty-state"><div className="empty-icon">📈</div><div className="empty-text">Selecione uma agência para ver as estatísticas</div></div>
+        <div className="empty-state"><div className="empty-icon">ðŸ“ˆ</div><div className="empty-text">Selecione uma agÃªncia para ver as estatÃ­sticas</div></div>
       ) : loading ? (
         <div className="loading-center"><div className="spinner" /></div>
       ) : !stats ? null : (
         <>
-          {/* Cards de métricas */}
+          {/* Cards de mÃ©tricas */}
           <div className="stats-grid" style={{ gridTemplateColumns: "repeat(4,1fr)", marginBottom: 20 }}>
             {[
-              { label: "Clientes",          val: stats.clients?.total,             icon: "👤", color: "var(--info)" },
-              { label: "Campanhas Ativas",  val: stats.campaigns?.active,          icon: "📢", color: "var(--success)" },
-              { label: "Total Inserções",   val: fmt.num(stats.insertions?.total), icon: "📊", color: "var(--accent)" },
-              { label: "Armazenamento",     val: `${stats.media?.total_mb} MB`,    icon: "💾", color: "var(--warning)" },
+              { label: "Clientes",          val: stats.clients?.total,             icon: "ðŸ‘¤", color: "var(--info)" },
+              { label: "Campanhas Ativas",  val: stats.campaigns?.active,          icon: "ðŸ“¢", color: "var(--success)" },
+              { label: "Total InserÃ§Ãµes",   val: fmt.num(stats.insertions?.total), icon: "ðŸ“Š", color: "var(--accent)" },
+              { label: "Armazenamento",     val: `${stats.media?.total_mb} MB`,    icon: "ðŸ’¾", color: "var(--warning)" },
             ].map(s => (
               <div key={s.label} className="card" style={{ padding: "16px 20px", textAlign: "center" }}>
                 <div style={{ fontSize: 24, marginBottom: 6 }}>{s.icon}</div>
-                <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 900, fontSize: 28, color: s.color }}>{s.val ?? "—"}</div>
+                <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 900, fontSize: 28, color: s.color }}>{s.val ?? "â€”"}</div>
                 <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: "var(--muted)", letterSpacing: 1 }}>{s.label}</div>
               </div>
             ))}
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 20 }}>
-            {/* Gráfico de inserções diárias */}
+            {/* GrÃ¡fico de inserÃ§Ãµes diÃ¡rias */}
             <div className="card">
-              <div className="card-header"><span className="card-title">Inserções Diárias — últimos 30 dias</span></div>
+              <div className="card-header"><span className="card-title">InserÃ§Ãµes DiÃ¡rias â€” Ãºltimos 30 dias</span></div>
               <div style={{ padding: "0 20px 20px" }}>
                 {chartData.length === 0 ? (
-                  <div className="empty-state"><div className="empty-icon">📊</div><div className="empty-text">Sem dados de inserção no período</div></div>
+                  <div className="empty-state"><div className="empty-icon">ðŸ“Š</div><div className="empty-text">Sem dados de inserÃ§Ã£o no perÃ­odo</div></div>
                 ) : (
                   <ResponsiveContainer width="100%" height={220}>
                     <BarChart data={chartData}>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                       <XAxis dataKey="date" tick={{ fontSize: 9, fill: "var(--muted)", fontFamily: "'DM Mono',monospace" }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fontSize: 9, fill: "var(--muted)" }} axisLine={false} tickLine={false} />
-                      <Tooltip contentStyle={{ background: "var(--bg2)", border: "1px solid var(--border2)", fontSize: 11 }} formatter={v=>[fmt.num(v),"Inserções"]} />
+                      <Tooltip contentStyle={{ background: "var(--bg2)", border: "1px solid var(--border2)", fontSize: 11 }} formatter={v=>[fmt.num(v),"InserÃ§Ãµes"]} />
                       <Bar dataKey="ins" fill="var(--accent)" radius={[3,3,0,0]} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -3388,7 +3616,7 @@ function StatsPage() {
             <div className="card">
               <div className="card-header"><span className="card-title">Top Campanhas</span></div>
               {!stats.top_campaigns?.length ? (
-                <div className="empty-state"><div className="empty-icon">📢</div><div className="empty-text">Sem campanhas</div></div>
+                <div className="empty-state"><div className="empty-icon">ðŸ“¢</div><div className="empty-text">Sem campanhas</div></div>
               ) : (
                 <div style={{ padding: "0 0 12px" }}>
                   {stats.top_campaigns.map((c, i) => (
@@ -3431,42 +3659,42 @@ function StatsPage() {
   );
 }
 
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // APP ROOT
-// ═══════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
 const ALL_PAGES = [
-  { key: "dashboard",  label: "Dashboard",     icon: "⬡",  roles: null },
-  { key: "agencies",   label: "Agências",      icon: "🏢", roles: null },
-  { key: "clients",    label: "Clientes",      icon: "👤", roles: null },
-  { key: "campaigns",  label: "Campanhas",     icon: "📢", roles: null },
-  { key: "playlists",  label: "Playlists",     icon: "🎵", roles: null },
-  { key: "players",    label: "Players",       icon: "🖥", roles: ["superadmin","admin","operator"] },
-  { key: "media",      label: "Mídias",        icon: "🎬", roles: null },
-  { key: "insertions", label: "Inserções",     icon: "📊", roles: null },
-  { key: "stats",      label: "Estatísticas",  icon: "📈", roles: null },
-  { key: "webhooks",    label: "Webhooks",      icon: "🔔", roles: ["superadmin","admin","operator"] },
-  { key: "playlistlogs", label: "Logs Playlist", icon: "📊", roles: ["superadmin","admin","operator"] },
-  { key: "users",      label: "Usuários",      icon: "👥", roles: ["superadmin","admin"] },
-  { key: "auditlog",   label: "Auditoria",     icon: "📋", roles: ["superadmin","admin"] },
-  { key: "settings",   label: "Configurações", icon: "⚙", roles: null },
+  { key: "dashboard",  label: "Dashboard",     icon: "â¬¡",  roles: null },
+  { key: "agencies",   label: "AgÃªncias",      icon: "ðŸ¢", roles: null },
+  { key: "clients",    label: "Clientes",      icon: "ðŸ‘¤", roles: null },
+  { key: "campaigns",  label: "Campanhas",     icon: "ðŸ“¢", roles: null },
+  { key: "playlists",  label: "Playlists",     icon: "ðŸŽµ", roles: null },
+  { key: "players",    label: "Players",       icon: "ðŸ–¥", roles: ["superadmin","admin","operator"] },
+  { key: "media",      label: "MÃ­dias",        icon: "ðŸŽ¬", roles: null },
+  { key: "insertions", label: "InserÃ§Ãµes",     icon: "ðŸ“Š", roles: null },
+  { key: "stats",      label: "EstatÃ­sticas",  icon: "ðŸ“ˆ", roles: null },
+  { key: "webhooks",    label: "Webhooks",      icon: "ðŸ””", roles: ["superadmin","admin","operator"] },
+  { key: "playlistlogs", label: "Logs Playlist", icon: "ðŸ“Š", roles: ["superadmin","admin","operator"] },
+  { key: "users",      label: "UsuÃ¡rios",      icon: "ðŸ‘¥", roles: ["superadmin","admin"] },
+  { key: "auditlog",   label: "Auditoria",     icon: "ðŸ“‹", roles: ["superadmin","admin"] },
+  { key: "settings",   label: "ConfiguraÃ§Ãµes", icon: "âš™", roles: null },
 ];
 
 const PAGE_TITLES = {
   dashboard:    "Dashboard",
-  agencies:     "Agências",
+  agencies:     "AgÃªncias",
   clients:      "Clientes",
   campaigns:    "Campanhas",
   playlists:    "Playlists",
   players:      "Players",
-  media:        "Arquivos de Mídia",
-  insertions:   "Acumulador de Inserções",
-  stats:        "Estatísticas por Agência",
+  media:        "Arquivos de MÃ­dia",
+  insertions:   "Acumulador de InserÃ§Ãµes",
+  stats:        "EstatÃ­sticas por AgÃªncia",
   webhooks:     "Webhooks",
-  playlistlogs: "Logs de Exibição (Playlist)",
-  users:        "Usuários",
+  playlistlogs: "Logs de ExibiÃ§Ã£o (Playlist)",
+  users:        "UsuÃ¡rios",
   auditlog:     "Log de Auditoria",
-  settings:     "Configurações",
+  settings:     "ConfiguraÃ§Ãµes",
 };
 
 const SESSION_KEY = "mediaos_session";
@@ -3490,23 +3718,23 @@ export default function App() {
   const [showProfile,setShowProfile]= useState(false);
   const toasts = useToasts();
 
-  // Injeta o token em todas as requisições assim que a sessão muda
+  // Injeta o token em todas as requisiÃ§Ãµes assim que a sessÃ£o muda
   useEffect(() => {
     tokenStore.token = session?.access_token || null;
-    window._mediaos_token = session?.access_token || null; // exposto para download de relatórios
+    window._mediaos_token = session?.access_token || null; // exposto para download de relatÃ³rios
   }, [session]);
 
-  // Escuta evento de expiração de token (401 capturado pelo api object)
+  // Escuta evento de expiraÃ§Ã£o de token (401 capturado pelo api object)
   useEffect(() => {
     const handler = () => {
-      toast.error("Sessão expirada. Faça login novamente.");
+      toast.error("SessÃ£o expirada. FaÃ§a login novamente.");
       handleLogout(false);
     };
     window.addEventListener("auth:expired", handler);
     return () => window.removeEventListener("auth:expired", handler);
   }, []);
 
-  // Health check periódico
+  // Health check periÃ³dico
   useEffect(() => {
     const check = async () => {
       try {
@@ -3527,7 +3755,7 @@ export default function App() {
     return () => window.removeEventListener("click", h);
   }, [showDrop]);
 
-  // ── Auth handlers ─────────────────────────────────────────
+  // â”€â”€ Auth handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   function handleLogin(data) {
     const s = { user: data.user, access_token: data.access_token, refresh_token: data.refresh_token };
     tokenStore.token = data.access_token;
@@ -3553,7 +3781,7 @@ export default function App() {
     saveSession(s);
   }
 
-  // ── Se não tem sessão → tela de login ────────────────────
+  // â”€â”€ Se nÃ£o tem sessÃ£o â†’ tela de login â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (!session) {
     return (
       <>
@@ -3561,7 +3789,7 @@ export default function App() {
         <div className="toast-container">
           {toasts.map(t => (
             <div key={t.id} className={`toast ${t.type}`}>
-              <span>{t.type === "success" ? "✓" : t.type === "error" ? "✕" : "ℹ"}</span>
+              <span>{t.type === "success" ? "âœ“" : t.type === "error" ? "âœ•" : "â„¹"}</span>
               {t.msg}
             </div>
           ))}
@@ -3576,12 +3804,12 @@ export default function App() {
   const userInitial = currentUser?.name?.[0]?.toUpperCase() || "U";
   const canAdmin    = ["superadmin","admin"].includes(userRole);
 
-  // Filtra páginas visíveis de acordo com o papel
+  // Filtra pÃ¡ginas visÃ­veis de acordo com o papel
   const visiblePages = ALL_PAGES.filter(p =>
     !p.roles || p.roles.includes(userRole)
   );
 
-  // Garante que a página atual é visível para o papel do usuário
+  // Garante que a pÃ¡gina atual Ã© visÃ­vel para o papel do usuÃ¡rio
   const navPages  = visiblePages.filter(p => p.key !== "settings");
   const curPageDef = visiblePages.find(p => p.key === page);
   const activePage = curPageDef ? page : "dashboard";
@@ -3594,7 +3822,7 @@ export default function App() {
       <div className="toast-container">
         {toasts.map(t => (
           <div key={t.id} className={`toast ${t.type}`}>
-            <span>{t.type === "success" ? "✓" : t.type === "error" ? "✕" : "ℹ"}</span>
+            <span>{t.type === "success" ? "âœ“" : t.type === "error" ? "âœ•" : "â„¹"}</span>
             {t.msg}
           </div>
         ))}
@@ -3610,7 +3838,7 @@ export default function App() {
       )}
 
       <div className="layout">
-        {/* ── SIDEBAR ── */}
+        {/* â”€â”€ SIDEBAR â”€â”€ */}
         <aside className="sidebar">
           <div className="sidebar-logo">
             <div className="logo-mark">MEDIA<span>OS</span></div>
@@ -3618,7 +3846,7 @@ export default function App() {
           </div>
 
           <div className="nav-section">
-            <div className="nav-label">Navegação</div>
+            <div className="nav-label">NavegaÃ§Ã£o</div>
             {navPages.filter(p => p.key !== "settings").map(p => (
               <div key={p.key}
                 className={`nav-item ${activePage === p.key ? "active" : ""}`}
@@ -3632,8 +3860,8 @@ export default function App() {
           <div className="nav-section" style={{ marginTop: "auto" }}>
             <div className={`nav-item ${activePage === "settings" ? "active" : ""}`}
               onClick={() => setPage("settings")}>
-              <span className="nav-icon">⚙</span>
-              Configurações
+              <span className="nav-icon">âš™</span>
+              ConfiguraÃ§Ãµes
             </div>
           </div>
 
@@ -3644,7 +3872,7 @@ export default function App() {
               {apiOnline === null ? "Verificando..." : apiOnline ? "API conectada" : "API offline"}
             </div>
             <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)", marginTop: 6 }}>
-              v2.0 · FastAPI + PostgreSQL
+              v2.0 Â· FastAPI + PostgreSQL
             </div>
           </div>
 
@@ -3653,21 +3881,21 @@ export default function App() {
             {showDrop && (
               <div className="user-dropdown" onClick={e => e.stopPropagation()}>
                 <div className="user-dropdown-item" onClick={() => { setShowProfile(true); setShowDrop(false); }}>
-                  <span>👤</span> Meu Perfil
+                  <span>ðŸ‘¤</span> Meu Perfil
                 </div>
                 {canAdmin && (
                   <div className="user-dropdown-item" onClick={() => { setPage("users"); setShowDrop(false); }}>
-                    <span>👥</span> Gerenciar Usuários
+                    <span>ðŸ‘¥</span> Gerenciar UsuÃ¡rios
                   </div>
                 )}
                 {canAdmin && (
                   <div className="user-dropdown-item" onClick={() => { setPage("auditlog"); setShowDrop(false); }}>
-                    <span>📋</span> Log de Auditoria
+                    <span>ðŸ“‹</span> Log de Auditoria
                   </div>
                 )}
                 <div className="user-dropdown-sep" />
                 <div className="user-dropdown-item danger" onClick={() => handleLogout(true)}>
-                  <span>🚪</span> Sair
+                  <span>ðŸšª</span> Sair
                 </div>
               </div>
             )}
@@ -3679,22 +3907,22 @@ export default function App() {
                   <span className={`role-badge ${userRole}`}>{userRole.toUpperCase()}</span>
                 </div>
               </div>
-              <span style={{ color: "var(--muted)", fontSize: 12 }}>⋯</span>
+              <span style={{ color: "var(--muted)", fontSize: 12 }}>â‹¯</span>
             </div>
           </div>
         </aside>
 
-        {/* ── MAIN ── */}
+        {/* â”€â”€ MAIN â”€â”€ */}
         <main className="main">
           <div className="topbar">
             <h1 className="page-title">{PAGE_TITLES[activePage]}</h1>
             <div className="topbar-actions">
               {apiOnline === false && (
                 <div style={{ background: "#ef444420", border: "1px solid #ef444430", borderRadius: "var(--radius-sm)", padding: "6px 14px", fontSize: 12, color: "var(--danger)" }}>
-                  ⚠ API offline
+                  âš  API offline
                 </div>
               )}
-              {/* Badge do usuário na topbar */}
+              {/* Badge do usuÃ¡rio na topbar */}
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: 8 }}>
                 <div style={{ width: 28, height: 28, borderRadius: "50%", background: "var(--accent3)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, color: "#fff" }}>{userInitial}</div>
                 <span style={{ fontSize: 13, color: "var(--muted)" }}>{currentUser?.name}</span>
@@ -3724,3 +3952,4 @@ export default function App() {
     </>
   );
 }
+
