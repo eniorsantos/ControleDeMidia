@@ -1,14 +1,26 @@
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.pool import NullPool
 from app.config import settings
 
-engine = create_async_engine(
-    settings.DATABASE_URL,
-    echo=settings.DEBUG,
-    pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20,
-)
+# Configure engine based on database type
+db_url = settings.DATABASE_URL
+if "sqlite" in db_url:
+    # SQLite doesn't support pool_size/max_overflow
+    engine = create_async_engine(
+        db_url,
+        echo=settings.DEBUG,
+        poolclass=NullPool,
+    )
+else:
+    # PostgreSQL and others
+    engine = create_async_engine(
+        db_url,
+        echo=settings.DEBUG,
+        pool_pre_ping=True,
+        pool_size=10,
+        max_overflow=20,
+    )
 
 AsyncSessionLocal = async_sessionmaker(
     engine,

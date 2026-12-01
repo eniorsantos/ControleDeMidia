@@ -2,6 +2,20 @@ from sqlalchemy import (
     Column, Integer, String, Text, DateTime, Date, Time,
     Boolean, ForeignKey, Numeric, Enum as SAEnum, UniqueConstraint, JSON
 )
+from sqlalchemy.dialects import sqlite
+
+# Helper for SQLite-compatible enums
+def enum_column(enum_class, default=None, nullable=False):
+    """Create an SAEnum column compatible with SQLite."""
+    return Column(
+        SAEnum(
+            enum_class,
+            native_enum=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
+        default=default,
+        nullable=nullable,
+    )
 from sqlalchemy.orm import relationship, declared_attr
 from sqlalchemy.sql import func
 from app.database import Base
@@ -226,7 +240,7 @@ class User(Base):
     name             = Column(String(200), nullable=False)
     email            = Column(String(200), nullable=False, unique=True, index=True)
     hashed_password  = Column(String(500), nullable=False)
-    role             = Column(SAEnum(UserRole), default=UserRole.VIEWER, nullable=False)
+    role             = enum_column(UserRole, default=UserRole.VIEWER, nullable=False)
     is_active        = Column(Boolean, default=True, nullable=False)
     avatar_url       = Column(String(500), nullable=True)
     agency_id        = Column(Integer, ForeignKey("agencies.id", ondelete="SET NULL"), nullable=True)
@@ -256,7 +270,7 @@ class UserPermission(Base):
 
     id            = Column(Integer, primary_key=True, index=True)
     user_id       = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    permission    = Column(SAEnum(Permission), nullable=False)
+    permission    = enum_column(Permission, nullable=False)
     allow         = Column(Boolean, default=True, nullable=False)  # True=concede, False=revoga
     granted_by    = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at    = Column(DateTime(timezone=True), server_default=func.now())
@@ -355,7 +369,7 @@ class Campaign(Base):
     client_id        = Column(Integer, ForeignKey("clients.id",   ondelete="CASCADE"),  nullable=False)
     name             = Column(String(300), nullable=False)
     description      = Column(Text,        nullable=True)
-    status           = Column(SAEnum(CampaignStatus), default=CampaignStatus.DRAFT, nullable=False)
+    status           = enum_column(CampaignStatus, default=CampaignStatus.DRAFT, nullable=False)
     start_date       = Column(Date, nullable=False)
     end_date         = Column(Date, nullable=False)
     start_time       = Column(Time, nullable=False)
@@ -382,12 +396,12 @@ class MediaFile(Base):
     original_name     = Column(String(500),  nullable=False)
     stored_name       = Column(String(500),  nullable=False, unique=True)
     file_path         = Column(String(1000), nullable=False)
-    media_type        = Column(SAEnum(MediaType), nullable=False)
+    media_type        = enum_column(MediaType, nullable=False)
     mime_type         = Column(String(100),  nullable=True)
     file_size_bytes   = Column(Integer,      nullable=True)
     width             = Column(Integer,      nullable=True)
     height            = Column(Integer,      nullable=True)
-    resolution        = Column(SAEnum(VideoResolution), nullable=True)
+    resolution        = enum_column(VideoResolution, nullable=True)
     resolution_custom = Column(String(50),   nullable=True)
     duration_seconds  = Column(Numeric(10,2),nullable=True)
     fps               = Column(Numeric(6,2), nullable=True)
@@ -428,7 +442,7 @@ class MediaTranscode(Base):
     height          = Column(Integer, nullable=True)
     bitrate_kbps    = Column(Integer, nullable=True)
     file_size_bytes = Column(Integer, nullable=True)
-    status          = Column(SAEnum(TranscodeStatus), default=TranscodeStatus.PENDING, nullable=False, index=True)
+    status          = enum_column(TranscodeStatus, default=TranscodeStatus.PENDING, nullable=False)
     error_message   = Column(Text, nullable=True)
     progress        = Column(Integer, default=0)  # 0-100
     started_at      = Column(DateTime(timezone=True), nullable=True)
@@ -476,7 +490,7 @@ class Playlist(Base):
     name        = Column(String(300), nullable=False)
     slug        = Column(String(300), nullable=False, unique=True, index=True)
     description = Column(Text,        nullable=True)
-    status      = Column(SAEnum(PlaylistStatus), default=PlaylistStatus.ACTIVE, nullable=False)
+    status      = enum_column(PlaylistStatus, default=PlaylistStatus.ACTIVE, nullable=False)
     loop        = Column(Boolean, default=True,  nullable=False)
     shuffle     = Column(Boolean, default=False, nullable=False)
     cover_url   = Column(String(1000), nullable=True)
@@ -530,7 +544,7 @@ class Player(Base):
     playlist_id   = Column(Integer, ForeignKey("playlists.id", ondelete="SET NULL"), nullable=True)
     width         = Column(Integer, nullable=False, default=1920)
     height        = Column(Integer, nullable=False, default=1080)
-    os_type       = Column(SAEnum(PlayerOS), default=PlayerOS.WEB, nullable=False)
+    os_type       = enum_column(PlayerOS, default=PlayerOS.WEB, nullable=False)
     os_version    = Column(String(100), nullable=True)
     device_id     = Column(String(200), nullable=True, unique=True, index=True)  # ID único do device
     is_active     = Column(Boolean, default=True, nullable=False)
