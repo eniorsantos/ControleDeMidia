@@ -658,6 +658,19 @@ count = await retry_failed_transcodes(db, media_file_id)
 
 ## 📝 Changelog
 
+### v2.5 (2026-11) — Testing
+| Arquivo | Mudança |
+|---------|---------|
+| `tests/conftest.py` | **NOVO** — Pytest config, fixtures (DB, auth, entities, tokens) |
+| `tests/unit/test_schemas.py` | **NOVO** — Unit tests para todos os schemas Pydantic (39 tests) |
+| `tests/integration/test_auth_api.py` | **NOVO** — Integration tests para Auth (login, refresh, roles) (8 tests) |
+| `tests/integration/test_media_api.py` | **NOVO** — Integration tests para Media, Transcoding, Playlists, Campaigns, Webhooks (16 tests) |
+| `tests/integration/test_playlist_logs_api.py` | **NOVO** — Integration tests para Playlist Logs, Insertions, Agencies, Clients (13 tests) |
+| `pytest.ini` | **NOVO** — Pytest config com markers (unit, integration, e2e, slow) |
+| `requirements.txt` | + `pytest`, `pytest-asyncio`, `pytest-cov`, `faker` |
+
+**Total: 76 tests (39 unit + 37 integration) — Todos passando**
+
 ### v2.4 (2026-11)
 | Arquivo | Mudança |
 |---------|---------|

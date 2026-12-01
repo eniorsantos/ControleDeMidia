@@ -1,7 +1,8 @@
-# MediaOS - Painel Administrativo v2.4
+# MediaOS - Painel Administrativo v2.5
 
 Dashboard React 18 + Vite para gestão do Media Campaign API.
 
+**Novidades v2.5:** **E2E Tests (Playwright)** — 33 testes cobrindo Auth, Dashboard, Campaigns, Media, Playlists, Webhooks, Users (3 browsers = 99 total).
 **Novidades v2.4:** **Transcoding Job Monitoring** — Tabela paginada com filtros, progress bars, download/retry, detail modal.
 **Novidades v2.1:** Compatível com Signed URLs, Rate Limiting, Playlist Logs com idempotência.
 
@@ -141,9 +142,60 @@ media-admin-panel/
   "dev": "vite",
   "build": "vite build",
   "preview": "vite preview",
-  "lint": "eslint src --ext js,jsx"
+  "lint": "eslint src --ext js,jsx",
+  "test:e2e": "playwright test",
+  "test:e2e:headed": "playwright test --headed",
+  "test:e2e:ui": "playwright test --ui",
+  "test:e2e:install": "playwright install"
 }
 ```
+
+---
+
+## 🧪 Testes E2E (Playwright) — v2.5
+
+### Status
+- **33 testes** × **3 browsers** (Chromium, Firefox, WebKit) = **99 testes totais** ✅
+- Execução sequencial (`workers: 1`) para estabilidade
+- Todos os testes passando
+
+### Estrutura
+```
+media-admin-panel/
+├── tests/
+│   └── e2e/
+│       ├── auth.spec.ts          # Login, logout, credenciais inválidas (4 testes)
+│       ├── dashboard.spec.ts     # Stats cards, charts, period selector (4 testes)
+│       ├── campaigns.spec.ts     # Table, status badges, create button (4 testes)
+│       ├── media.spec.ts         # Grid, filters, detail modal, download (8 testes)
+│       ├── playlists.spec.ts     # Table, signed URL modal (4 testes)
+│       ├── webhooks.spec.ts      # Table, events column, create (4 testes)
+│       └── users.spec.ts         # Table, role badges, active status (5 testes)
+├── playwright.config.ts          # Config: chromium/firefox/webkit, webServer
+└── package.json                  # @playwright/test dependency
+```
+
+### Executar
+```powershell
+# Instalar browsers (primeira vez)
+npm run test:e2e:install
+
+# Headless (CI)
+npm run test:e2e
+
+# Com interface gráfica
+npm run test:e2e:headed
+
+# Modo interativo (UI)
+npm run test:e2e:ui
+```
+
+### Configuração
+- **Base URL**: `http://localhost:5173` (configurável em `playwright.config.ts`)
+- **Auto-start dev server**: `webServer` config reutiliza servidor existente
+- **Browsers**: Chromium, Firefox, WebKit
+- **Execução**: Sequencial (`workers: 1`, `fullyParallel: false`) para evitar flakiness
+- **Artifacts**: Screenshots, traces, videos em falhas
 
 ---
 

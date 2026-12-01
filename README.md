@@ -524,8 +524,19 @@ python -m alembic revision --autogenerate -m "descrição"
 python -m alembic upgrade head
 python -m alembic downgrade -1
 
-# Rodar testes (se existirem)
-pytest -v
+# Testes Backend (pytest)
+pytest -v                    # Todos os testes
+pytest -m unit              # Apenas unitários
+pytest -m integration       # Apenas integração
+pytest --cov=app            # Com cobertura
+pytest -x                   # Para no primeiro erro
+
+# Testes Frontend (Playwright)
+cd media-admin-panel
+npm run test:e2e            # Headless
+npm run test:e2e:headed     # Com UI
+npm run test:e2e:ui         # Modo interativo
+npm run test:e2e:install    # Instalar browsers
 
 # Lint
 ruff check app/
@@ -540,11 +551,12 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 
 | Data | Versão | Componente | Mudança |
 |------|--------|------------|---------|
-| 2026-11 | **v2.3** | **Backend** | **Prometheus Metrics** `/metrics` — HTTP, Auth, Campaigns, Webhooks, Transcoding, Media, Playlist Logs, Rate Limit |
-| 2026-11 | **v2.3** | **Backend** | **Webhooks de Campanha** — `campaign.started/finished/paused`, `insertion.synced` disparados automaticamente |
-| 2026-11 | v2.2 | Backend | **Transcoding Assíncrono** Celery + ffmpeg (profiles 1080p/720p/480p) |
+| 2026-11 | **v2.5** | **Testing** | **E2E Tests (Playwright + pytest)** — Auth, Campaigns, Media, Playlists, Webhooks, Users, Dashboard (33 tests × 3 browsers = 99 total) |
+| 2026-11 | **v2.5** | **Backend** | **Unit Tests** — Schemas validation (39 tests), **Integration Tests** — Auth, Media, Transcoding, Campaigns, Playlist Logs, Agencies, Clients, Webhooks (37 tests) = 76 total |
 | 2026-11 | **v2.4** | **Admin Panel** | **Transcoding Job Monitoring UI** — Tabela paginada com filtros (profile, status, campaign), progress bars, download/retry actions, detail modal |
 | 2026-11 | **v2.4** | **Backend** | **GET /media/transcodes** — Endpoint global de listagem com filtros e joins para nomes de mídia/campanha |
+| 2026-11 | **v2.3** | **Backend** | **Prometheus Metrics** `/metrics` — HTTP, Auth, Campaigns, Webhooks, Transcoding, Media, Playlist Logs, Rate Limit |
+| 2026-11 | **v2.3** | **Backend** | **Webhooks de Campanha** — `campaign.started/finished/paused`, `insertion.synced` disparados automaticamente |
 | 2026-11 | v2.3 | Backend | **Prometheus Metrics** `/metrics` — HTTP, Auth, Campaigns, Webhooks, Transcoding, Media, Playlist Logs, Rate Limit |
 | 2026-11 | v2.3 | Backend | **Webhooks de Campanha** — `campaign.started/finished/paused`, `insertion.synced` disparados automaticamente |
 | 2026-11 | v2.2 | Backend | **Transcoding Assíncrono** Celery + ffmpeg (profiles 1080p/720p/480p) |
@@ -572,7 +584,7 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 - [x] **Métricas Prometheus** — `/metrics` para Grafana ✅ **v2.3**
 - [x] **Notificações Webhook** — Transcoding completed/failed ✅ **v2.3**
 - [x] **Admin Panel** — UI para monitorar transcoding jobs ✅ **v2.4**
-- [ ] **Testes E2E** — Playwright (player) + pytest (API)
+- [x] **Testes E2E** — Playwright (admin/player) + pytest (API) ✅ **v2.5**
 
 ---
 
