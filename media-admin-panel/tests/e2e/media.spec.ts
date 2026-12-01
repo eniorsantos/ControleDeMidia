@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 
-// Browser returns Latin-1 encoded strings, use the actual received values
-const PAGE_TITLE_MEDIA = "Arquivos de Mídia".replace('í', 'Ã­');
+// Proper UTF-8 strings now that source encoding is fixed
+const PAGE_TITLE_MEDIA = "Arquivos de Mídia";
 const OPTION_TODOS = "Todos os tipos";
 const OPTION_IMAGENS = "Imagens";
-const OPTION_VIDEOS = "Vídeos".replace('í', 'Ã­');
+const OPTION_VIDEOS = "Vídeos";
 
 test.describe('Media Page', () => {
   test.beforeEach(async ({ page }) => {

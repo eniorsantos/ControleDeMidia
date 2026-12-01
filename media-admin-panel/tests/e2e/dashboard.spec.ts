@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-// Browser returns Latin-1 encoded strings, use the actual received values
-const CHART_INSERCOES_DIA = "Inserções por Dia".replace('ç', 'Ã§').replace('õ', 'Ãµ');
-const CHART_AGENCIAS = "Agências".replace('ê', 'Ãª');
+// Proper UTF-8 strings now that source encoding is fixed
+const CHART_INSERCOES_DIA = "Inserções por Dia";
+const CHART_AGENCIAS = "Agências";
 
 test.describe('Dashboard', () => {
   test.beforeEach(async ({ page }) => {

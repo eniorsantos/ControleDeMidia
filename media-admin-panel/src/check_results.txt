@@ -1,0 +1,94 @@
+No double-encoded mojibake patterns found!
+
+Actual Unicode characters in file:
+  U+00A0 '\xa0' ( )
+  U+00A1 '¡' (¡)
+  U+00A2 '¢' (¢)
+  U+00A5 '¥' (¥)
+  U+00A9 '©' (©)
+  U+00AB '«' («)
+  U+00AF '¯' (¯)
+  U+00B6 '¶' (¶)
+  U+00B7 '·' (·)
+  U+00B8 '¸' (¸)
+  U+00B9 '¹' (¹)
+  U+00BA 'º' (º)
+  U+00BB '»' (»)
+  U+00BC '¼' (¼)
+  U+00BE '¾' (¾)
+  U+00BF '¿' (¿)
+  U+00C2 'Â' (Â)
+  U+00C3 'Ã' (Ã)
+  U+00C7 'Ç' (Ç)
+  U+00CD 'Í' (Í)
+  U+00D5 'Õ' (Õ)
+  U+00DA 'Ú' (Ú)
+  U+00E1 'á' (á)
+  U+00E2 'â' (â)
+  U+00E3 'ã' (ã)
+  U+00E7 'ç' (ç)
+  U+00E9 'é' (é)
+  U+00EA 'ê' (ê)
+  U+00ED 'í' (í)
+  U+00EF 'ï' (ï)
+  U+00F0 'ð' (ð)
+  U+00F3 'ó' (ó)
+  U+00F5 'õ' (õ)
+  U+00FA 'ú' (ú)
+  U+0152 'Œ' (Œ)
+  U+0153 'œ' (œ)
+  U+0160 'Š' (Š)
+  U+0161 'š' (š)
+  U+0178 'Ÿ' (Ÿ)
+  U+0192 'ƒ' (ƒ)
+  U+02C6 'ˆ' (ˆ)
+  U+02DC '˜' (˜)
+  U+2013 '–' (–)
+  U+2014 '—' (—)
+  U+2018 '‘' (‘)
+  U+2019 '’' (’)
+  U+201C '“' (“)
+  U+201D '”' (”)
+  U+201E '„' („)
+  U+2022 '•' (•)
+  U+2030 '‰' (‰)
+  U+2039 '‹' (‹)
+  U+21BB '↻' (↻)
+  U+23EF '⏯' (⏯)
+  U+23F3 '⏳' (⏳)
+  U+2500 '─' (─)
+  U+2699 '⚙' (⚙)
+  U+26A1 '⚡' (⚡)
+  U+270F '✏' (✏)
+  U+2717 '✗' (✗)
+  U+274C '❌' (❌)
+  U+2795 '➕' (➕)
+  U+FEFF '\ufeff' (﻿)
+  U+1F3AC '🎬' (🎬)
+  U+1F3B5 '🎵' (🎵)
+  U+1F3E2 '🏢' (🏢)
+  U+1F441 '👁' (👁)
+  U+1F464 '👤' (👤)
+  U+1F465 '👥' (👥)
+  U+1F4A1 '💡' (💡)
+  U+1F4E5 '📥' (📥)
+  U+1F5BC '🖼' (🖼)
+  U+1F5D1 '🗑' (🗑)
+  U+1F6AA '🚪' (🚪)
+
+First 15 lines:
+Line 0: '\ufeffimport { useState, useEffect, useCallback, useRef } from "react";'
+Line 1: 'import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";'
+Line 2: 'import { PlaylistLogsPage } from "./PlaylistLogsPage.jsx";'
+Line 3: 'import { PlayersPage } from "./PlayersPage.jsx";'
+Line 4: ''
+Line 5: '// ─── API CONFIG ────────────────────────────────────────────'
+Line 6: 'export const API_BASE = "http://localhost:8000/api/v1";'
+Line 7: ''
+Line 8: '// Token store —” atualizado após login, lido por todas as requisições'
+Line 9: 'export const tokenStore = { token: null };'
+Line 10: ''
+Line 11: 'export function authHeaders(extra = {}) {'
+Line 12: '  const h = { ...extra };'
+Line 13: '  if (tokenStore.token) h["Authorization"] = `Bearer ${tokenStore.token}`;'
+Line 14: '  return h;'

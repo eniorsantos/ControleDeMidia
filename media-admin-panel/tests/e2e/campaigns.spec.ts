@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+// Proper UTF-8 strings now that source encoding is fixed
+const PAGE_TITLE_CAMPANHAS = "Campanhas";
+const BTN_NOVA_CAMPANHA = "Nova Campanha";
+
 test.describe('Campaigns Page', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -22,7 +26,7 @@ test.describe('Campaigns Page', () => {
   test('should navigate to Campaigns page', async ({ page }) => {
     await gotoCampaignsPage(page);
     console.log('URL after click:', page.url());
-    await expect(page.locator('.page-title')).toContainText('Campanhas');
+    await expect(page.locator('.page-title')).toContainText(PAGE_TITLE_CAMPANHAS);
   });
 
   test('should show campaigns table', async ({ page }) => {
@@ -49,6 +53,6 @@ test.describe('Campaigns Page', () => {
   test('should have create button', async ({ page }) => {
     await gotoCampaignsPage(page);
     await page.waitForTimeout(1000);
-    await expect(page.locator('button >> text=Nova Campanha')).toBeVisible();
+    await expect(page.locator('button >> text=' + BTN_NOVA_CAMPANHA)).toBeVisible();
   });
 });

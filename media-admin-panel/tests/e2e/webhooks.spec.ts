@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-// Browser returns Latin-1 encoded strings, use the actual received values
+// Proper UTF-8 strings now that source encoding is fixed
 const PAGE_TITLE_WEBHOOKS = "Webhooks";
 const HEADER_EVENTOS = "Eventos";
+const BTN_NOVO_WEBHOOK = "Novo Webhook";
 
 test.describe('Webhooks Page', () => {
   test.beforeEach(async ({ page }) => {
@@ -35,7 +36,7 @@ test.describe('Webhooks Page', () => {
 
   test('should have create button', async ({ page }) => {
     await gotoWebhooksPage(page);
-    await expect(page.locator('button >> text=Novo Webhook')).toBeVisible();
+    await expect(page.locator('button >> text=' + BTN_NOVO_WEBHOOK)).toBeVisible();
   });
 
   test('should show events column', async ({ page }) => {

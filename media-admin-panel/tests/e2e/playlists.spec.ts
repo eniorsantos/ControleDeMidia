@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-// Browser returns Latin-1 encoded strings, use the actual received values
+// Proper UTF-8 strings now that source encoding is fixed
 const PAGE_TITLE_PLAYLISTS = "Playlists";
+const BTN_NOVA_PLAYLIST = "Nova Playlist";
 
 test.describe('Playlists Page', () => {
   test.beforeEach(async ({ page }) => {
@@ -34,7 +35,7 @@ test.describe('Playlists Page', () => {
 
   test('should have create button', async ({ page }) => {
     await gotoPlaylistsPage(page);
-    await expect(page.locator('button >> text=Nova Playlist')).toBeVisible();
+    await expect(page.locator('button >> text=' + BTN_NOVA_PLAYLIST)).toBeVisible();
   });
 
   test('should open signed URL modal', async ({ page }) => {

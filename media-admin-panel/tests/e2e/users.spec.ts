@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-// Browser returns Latin-1 encoded strings, use the actual received values
-const PAGE_TITLE_USERS = "Usuários".replace('á', 'Ã¡');
-const BTN_NOVO_USUARIO = "+ Novo Usuário".replace('á', 'Ã¡');
+// Proper UTF-8 strings now that source encoding is fixed
+const PAGE_TITLE_USERS = "Usuários";
+const BTN_NOVO_USUARIO = "+ Novo Usuário";
 
 test.describe('Users Page (Admin)', () => {
   test.beforeEach(async ({ page }) => {

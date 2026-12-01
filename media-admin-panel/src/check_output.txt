@@ -1,0 +1,10 @@
+No double-encoded mojibake patterns found!
+
+Actual Unicode characters in file:
+Traceback (most recent call last):
+  File "E:\CONTROLE_de_MIDIA\media-admin-panel\src\check_mojibake.py", line 45, in <module>
+    print(f'  U+{ord(c):04X} {c!r} ({c})')
+  File "C:\Program Files\Python311\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\x81' in position 17: character maps to <undefined>
