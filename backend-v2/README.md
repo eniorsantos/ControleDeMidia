@@ -1,7 +1,8 @@
-# 🎬 Media Campaign API v2.6
+# 🎬 Media Campaign API v2.7
 
 Backend completo em **Python + FastAPI + PostgreSQL** para gestão de campanhas de mídia e playlists.
 
+**Novidades v2.7:** **Cascade Delete & Nullable campaign_id** — `passive_deletes=True` em relationships, `campaign_id` nullable com `ON DELETE SET NULL`, delete de mídia em playlists funciona (CASCADE), remoção de campanha preserva mídias.
 **Novidades v2.6:** **Player Resolution Config** — `resolution` (VideoResolution enum) + `resolution_custom` (String) no model Player + migration.
 **Novidades v2.5:** **E2E Tests (Playwright + pytest)** — 76 testes totais (39 unit + 37 integration) — Todos passando.
 **Novidades v2.4:** **GET /media/transcodes** — Endpoint global com filtros + joins.
@@ -54,7 +55,9 @@ backend-v2/
 │       ├── 003_add_playlist_view_logs.py
 │       ├── 3708d1d61fa7_add_media_transcodes_table_for_async_.py  # Transcoding
 │       ├── 37438dbd2ec5_add_idempotency_key_and_synced_to_.py  # Idempotency + synced
-│       └── 609de00b6973_add_resolution_and_resolution_custom_to_.py  # Player resolution v2.6
+│       ├── 609de00b6973_add_resolution_and_resolution_custom_to_.py  # Player resolution v2.6
+│       ├── b74e26eecfbe_make_campaign_id_nullable_in_media_.py  # campaign_id nullable v2.7
+│       └── 14e12cab1008_update_playlist_items_fk_for_cascade_.py  # playlist_items FK v2.7
 ├── uploads/
 │   ├── images/                # JPG, PNG
 │   ├── videos/                # MP4, MOV, AVI, WEBM, MKV
@@ -454,7 +457,7 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 ```powershell
 # Status atual
 python -m alembic current
-# 37438dbd2ec5 (head)
+# 14e12cab1008 (head)
 
 # Histórico
 python -m alembic history
@@ -462,7 +465,10 @@ python -m alembic history
 # 002_add_webhooks_stats        → Webhooks + WebhookLogs
 # 003_add_playlist_view_logs    → PlaylistViewLog
 # 3708d1d61fa7                  → MediaTranscode (transcoding/thumbnail)
-# 37438dbd2ec5 (HEAD)           → + idempotency_key (UNIQUE) + synced (INDEX)
+# 37438dbd2ec5                  → + idempotency_key (UNIQUE) + synced (INDEX)
+# 609de00b6973                  → Player resolution + resolution_custom (v2.6)
+# b74e26eecfbe                  → campaign_id nullable + ON DELETE SET NULL (v2.7)
+# 14e12cab1008 (HEAD)           → playlist_items FK ON DELETE CASCADE (v2.7)
 
 # Gerar nova migration
 python -m alembic revision --autogenerate -m "descrição"
@@ -663,6 +669,20 @@ count = await retry_failed_transcodes(db, media_file_id)
 ---
 
 ## 📝 Changelog
+
+### v2.7 (2026-12) — Cascade Delete & Nullable campaign_id
+| Arquivo | Mudança |
+|---------|---------|
+| `database.py` | + `PRAGMA foreign_keys=ON` event listener para SQLite (FK enforcement) |
+| `models/__init__.py` | + `passive_deletes=True` em `Playlist.items` relationship; + `playlist_items` backref em `MediaFile` com `passive_deletes=True`; removido `cascade="all, delete-orphan"` de `Campaign.media_files` |
+| `schemas/__init__.py` | `MediaFileBase.campaign_id`: `int` → `Optional[int] = None` |
+| `migrations/versions/b74e26eecfbe_*.py` | **NOVO** — Recria `media_files` com `campaign_id` nullable + `FK ON DELETE SET NULL` |
+| `migrations/versions/14e12cab1008_*.py` | **NOVO** — Recria `playlist_items` com `FK media_file_id ON DELETE CASCADE` + indexes |
+
+**Fixes:**
+- Delete mídia (🗑) funciona mesmo quando mídia está em playlist (CASCADE remove `playlist_items`)
+- Remover da campanha (➖) faz `PATCH campaign_id=null` preservando arquivo
+- Delete campanha preserva mídias (`campaign_id → NULL` via FK)
 
 ### v2.6 (2026-12) — Player Resolution Config
 | Arquivo | Mudança |
