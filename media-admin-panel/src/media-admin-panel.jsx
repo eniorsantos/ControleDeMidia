@@ -829,7 +829,7 @@ function Modal({ title, onClose, children, footer, size = "" }) {
       <div className={`modal ${size}`}>
         <div className="modal-header">
           <span className="modal-title">{title}</span>
-          <button className="close-btn" onClick={onClose}>Ã—</button>
+          <button className="close-btn" onClick={onClose}>×</button>
         </div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-footer">{footer}</div>}
@@ -1518,6 +1518,14 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
     } catch(err) { toast.error(err.message); }
   };
 
+  const removeFromCampaign = async (m) => {
+    try {
+      await api.patch(`/media/${m.id}`, { campaign_id: null });
+      toast.success("Mídia removida da campanha (arquivo preservado)");
+      load();
+    } catch(err) { toast.error(err.message); }
+  };
+
   const addInsertion = async () => {
     try {
       await api.post("/insertions/", { ...insertForm, campaign_id: campaign.id, insertions: Number(insertForm.insertions) });
@@ -1673,6 +1681,7 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
                         </div>
                         <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
                           <button className="btn btn-ghost btn-sm" style={{ flex: 1, fontSize: 10, padding: "3px 0" }} onClick={() => setPreview(m)}>👁</button>
+                          <button className="btn btn-warning btn-sm" style={{ flex: 1, fontSize: 10, padding: "3px 0" }} onClick={() => removeFromCampaign(m)} title="Remover da campanha (preserva arquivo)">➖</button>
                           <button className="btn btn-danger btn-sm" style={{ flex: 1, fontSize: 10, padding: "3px 0" }} onClick={() => deleteMedia(m)}>🗑</button>
                         </div>
                       </div>
