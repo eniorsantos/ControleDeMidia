@@ -69,6 +69,15 @@ const OS_OPTIONS = [
   { value: "other", label: "Outro" },
 ];
 
+const RESOLUTION_OPTIONS = [
+  { value: "480p", label: "480p (SD)", sub: "854×480" },
+  { value: "720p", label: "720p (HD)", sub: "1280×720" },
+  { value: "1080p", label: "1080p (FHD)", sub: "1920×1080" },
+  { value: "1440p", label: "1440p (QHD)", sub: "2560×1440" },
+  { value: "4K", label: "4K (UHD)", sub: "3840×2160" },
+  { value: "custom", label: "Personalizado", sub: "Manual" },
+];
+
 const STATUS_BADGES = {
   true:  { class: "status-badge active", text: "Ativo" },
   false: { class: "status-badge inactive", text: "Inativo" },
@@ -116,6 +125,7 @@ export function PlayersPage() {
   const openNew = () => {
     setModal({
       name: "", description: "", playlist_id: "", width: 1920, height: 1080,
+      resolution: "1080p", resolution_custom: "",
       os_type: "web", os_version: "", device_id: "", is_active: true
     });
   };
@@ -126,6 +136,7 @@ export function PlayersPage() {
       name: player.name, description: player.description || "",
       playlist_id: player.playlist_id || "",
       width: player.width, height: player.height,
+      resolution: player.resolution || "1080p", resolution_custom: player.resolution_custom || "",
       os_type: player.os_type || "web", os_version: player.os_version || "",
       device_id: player.device_id || "", is_active: player.is_active
     });
@@ -143,6 +154,8 @@ export function PlayersPage() {
         playlist_id: modal.playlist_id ? Number(modal.playlist_id) : null,
         width: Number(modal.width),
         height: Number(modal.height),
+        resolution: modal.resolution || null,
+        resolution_custom: modal.resolution === "custom" ? modal.resolution_custom : null,
         os_type: modal.os_type,
         os_version: modal.os_version?.trim() || null,
         device_id: modal.device_id?.trim() || null,
@@ -202,6 +215,26 @@ export function PlayersPage() {
                     {OS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </select>
                 </div>
+                <div className="form-group">
+                  <label>Resolução</label>
+                  <select value={modal.resolution} onChange={e => setModal({...modal, resolution: e.target.value, resolution_custom: e.target.value === "custom" ? "" : modal.resolution_custom})}>
+                    {RESOLUTION_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </select>
+                </div>
+                {modal.resolution === "custom" && (
+                  <>
+                    <div className="form-group">
+                      <label>Largura Personalizada (px)</label>
+                      <input type="number" min="1" max="7680" value={modal.resolution_custom?.split("x")[0] || 1920}
+                        onChange={e => setModal({...modal, resolution_custom: `${Number(e.target.value)}x${modal.resolution_custom?.split("x")[1] || 1080}`})} />
+                    </div>
+                    <div className="form-group">
+                      <label>Altura Personalizada (px)</label>
+                      <input type="number" min="1" max="4320" value={modal.resolution_custom?.split("x")[1] || 1080}
+                        onChange={e => setModal({...modal, resolution_custom: `${modal.resolution_custom?.split("x")[0] || 1920}x${Number(e.target.value)}`})} />
+                    </div>
+                  </>
+                )}
                 <div className="form-group">
                   <label>Largura (px)</label>
                   <input type="number" min="1" max="7680" value={modal.width} onChange={e => setModal({...modal, width: Number(e.target.value)})} />
@@ -269,6 +302,7 @@ export function PlayersPage() {
                 <th>Nome</th>
                 <th>Playlist</th>
                 <th>Dimensões</th>
+                <th>Resolução</th>
                 <th>Sistema</th>
                 <th>Device ID</th>
                 <th>Status</th>
@@ -278,7 +312,7 @@ export function PlayersPage() {
             </thead>
             <tbody>
               {data.items.length === 0 ? (
-                <tr><td colSpan={8} style={{textAlign: "center", padding: 32, color: "var(--muted)"}}>Nenhum player encontrado</td></tr>
+                <tr><td colSpan={9} style={{textAlign: "center", padding: 32, color: "var(--muted)"}}>Nenhum player encontrado</td></tr>
               ) : (
                 data.items.map((player) => (
                   <tr key={player.id}>
@@ -294,6 +328,11 @@ export function PlayersPage() {
                       )}
                     </td>
                     <td style={{fontFamily:"'DM Mono',monospace"}}>{player.width} × {player.height}</td>
+                    <td style={{fontFamily:"'DM Mono',monospace",fontSize:11}}>
+                      {player.resolution === "custom" && player.resolution_custom
+                        ? player.resolution_custom
+                        : player.resolution || "—"}
+                    </td>
                     <td>{osLabel(player.os_type)}</td>
                     <td style={{fontFamily:"'DM Mono',monospace",fontSize:11,color:player.device_id?"var(--info)":"var(--muted)"}}>{player.device_id || "—"}</td>
                     <td><span className={STATUS_BADGES[player.is_active].class} style={{fontSize:10,padding:"2px 8px"}}><span className="dot"></span> {STATUS_BADGES[player.is_active].text}</span></td>

@@ -538,19 +538,21 @@ class Player(Base):
     """
     __tablename__ = "players"
 
-    id            = Column(Integer, primary_key=True, index=True)
-    name          = Column(String(200), nullable=False, index=True)
-    description   = Column(Text, nullable=True)
-    playlist_id   = Column(Integer, ForeignKey("playlists.id", ondelete="SET NULL"), nullable=True)
-    width         = Column(Integer, nullable=False, default=1920)
-    height        = Column(Integer, nullable=False, default=1080)
-    os_type       = enum_column(PlayerOS, default=PlayerOS.WEB, nullable=False)
-    os_version    = Column(String(100), nullable=True)
-    device_id     = Column(String(200), nullable=True, unique=True, index=True)  # ID único do device
-    is_active     = Column(Boolean, default=True, nullable=False)
-    last_seen_at  = Column(DateTime(timezone=True), nullable=True)
-    created_at    = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at    = Column(DateTime(timezone=True), onupdate=func.now())
+    id                = Column(Integer, primary_key=True, index=True)
+    name              = Column(String(200), nullable=False, index=True)
+    description       = Column(Text, nullable=True)
+    playlist_id       = Column(Integer, ForeignKey("playlists.id", ondelete="SET NULL"), nullable=True)
+    width             = Column(Integer, nullable=False, default=1920)
+    height            = Column(Integer, nullable=False, default=1080)
+    resolution        = enum_column(VideoResolution, nullable=True)
+    resolution_custom = Column(String(50), nullable=True)
+    os_type           = enum_column(PlayerOS, default=PlayerOS.WEB, nullable=False)
+    os_version        = Column(String(100), nullable=True)
+    device_id         = Column(String(200), nullable=True, unique=True, index=True)  # ID único do device
+    is_active         = Column(Boolean, default=True, nullable=False)
+    last_seen_at      = Column(DateTime(timezone=True), nullable=True)
+    created_at        = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at        = Column(DateTime(timezone=True), onupdate=func.now())
 
     playlist = relationship("Playlist", backref="players")
 

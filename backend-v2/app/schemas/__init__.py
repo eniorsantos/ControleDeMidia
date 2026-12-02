@@ -351,15 +351,17 @@ class PlaylistBulkAddRequest(BaseModel):
 # ══════════════════════════════════════════════════════
 
 class PlayerBase(BaseModel):
-    name:          str         = Field(..., min_length=2, max_length=200)
-    description:   Optional[str] = None
-    playlist_id:   Optional[int] = None
-    width:         int          = Field(1920, ge=1, le=7680)
-    height:        int          = Field(1080, ge=1, le=4320)
-    os_type:       PlayerOS     = PlayerOS.WEB
-    os_version:    Optional[str] = Field(None, max_length=100)
-    device_id:     Optional[str] = Field(None, max_length=200)
-    is_active:     bool         = True
+    name:              str                  = Field(..., min_length=2, max_length=200)
+    description:       Optional[str]         = None
+    playlist_id:       Optional[int]         = None
+    width:             int                  = Field(1920, ge=1, le=7680)
+    height:            int                  = Field(1080, ge=1, le=4320)
+    resolution:        Optional[VideoResolution] = None
+    resolution_custom: Optional[str]         = Field(None, max_length=50)
+    os_type:           PlayerOS             = PlayerOS.WEB
+    os_version:        Optional[str]         = Field(None, max_length=100)
+    device_id:         Optional[str]         = Field(None, max_length=200)
+    is_active:         bool                 = True
 
 
 class PlayerCreate(PlayerBase):
@@ -367,20 +369,22 @@ class PlayerCreate(PlayerBase):
 
 
 class PlayerUpdate(BaseModel):
-    name:          Optional[str]   = Field(None, min_length=2, max_length=200)
-    description:   Optional[str]   = None
-    playlist_id:   Optional[int]   = None
-    width:         Optional[int]   = Field(None, ge=1, le=7680)
-    height:        Optional[int]   = Field(None, ge=1, le=4320)
-    os_type:       Optional[PlayerOS] = None
-    os_version:    Optional[str]   = Field(None, max_length=100)
-    device_id:     Optional[str]   = Field(None, max_length=200)
-    is_active:     Optional[bool]  = None
+    name:              Optional[str]                  = Field(None, min_length=2, max_length=200)
+    description:       Optional[str]                  = None
+    playlist_id:       Optional[int]                  = None
+    width:             Optional[int]                  = Field(None, ge=1, le=7680)
+    height:            Optional[int]                  = Field(None, ge=1, le=4320)
+    resolution:        Optional[VideoResolution]      = None
+    resolution_custom: Optional[str]                  = Field(None, max_length=50)
+    os_type:           Optional[PlayerOS]             = None
+    os_version:        Optional[str]                  = Field(None, max_length=100)
+    device_id:         Optional[str]                  = Field(None, max_length=200)
+    is_active:         Optional[bool]                 = None
 
 
 class PlayerResponse(PlayerBase, TimestampMixin):
-    id:            int
-    last_seen_at:  Optional[datetime] = None
+    id:                int
+    last_seen_at:      Optional[datetime] = None
 
 
 class PlayerDetail(PlayerResponse):
