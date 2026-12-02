@@ -1,7 +1,8 @@
-# 📺 MediaCast — Digital Signage Player v3.3
+# 📺 MediaCast — Digital Signage Player v3.4
 
-Player profissional para Digital Signage com **multi-mode**, **split-screen**, **outbox persistente**, **NTP multi-source**, **queue com drag-drop**, **cache offline de mídia** e **Device ID persistente**.
+Player profissional para Digital Signage com **multi-mode**, **split-screen**, **outbox persistente**, **NTP multi-source**, **queue com drag-drop**, **cache offline de mídia**, **Device ID persistente** e **configuração de resolução customizada**.
 
+**Novidades v3.4:** **Configuração de Resolução Personalizada** — Menu Settings (⚙️) com selector (480p/720p/1080p/1440p/4K/Preencher/Personalizado) + inputs largura/altura custom + persistência no localStorage + envio via `/config` endpoint.
 **Novidades v3.3:** **Device ID persistente** (localStorage, sobrevive a reloads) — essencial para rate limiting, idempotência e queue.
 **Novidades v3.2:** Cache offline IndexedDB (500MB, TTL 30d, LRU), Network Detection ONLINE/OFFLINE, `useMediaUrl` hook, PanelCache sidebar tab, Auto-preload playlist, Cache badge UI.
 
@@ -381,6 +382,17 @@ npm run preview
 ---
 
 ## 📝 Changelog
+
+### v3.4 (2026-12) — Configuração de Resolução Customizada
+| Área | Mudança |
+|------|---------|
+| **Settings Modal** | Nova modal Settings (⚙️ tecla `,`) com selector de resolução |
+| **Resoluções** | 480p, 720p, 1080p, 1440p, 4K, Preencher, **Personalizado** |
+| **Custom Resolution** | Inputs largura (1-7680) / altura (1-4320) quando "Personalizado" selecionado |
+| **Persistência** | `cfg.resolution`, `cfg.customWidth`, `cfg.customHeight` no localStorage |
+| **Backend Config** | Endpoint `/players/{id}/config` retorna `resolution` + `resolution_custom` |
+| **Stage Render** | `stageStyle` usa `cfg.customWidth/Height` para resolução custom |
+| **Atalhos** | Documentação tecla `,` no hotkeys array |
 
 ### v3.3 (2026-11)
 | Área | Mudança |

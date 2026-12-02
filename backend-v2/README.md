@@ -1,7 +1,10 @@
-# 🎬 Media Campaign API v2.3
+# 🎬 Media Campaign API v2.6
 
 Backend completo em **Python + FastAPI + PostgreSQL** para gestão de campanhas de mídia e playlists.
 
+**Novidades v2.6:** **Player Resolution Config** — `resolution` (VideoResolution enum) + `resolution_custom` (String) no model Player + migration.
+**Novidades v2.5:** **E2E Tests (Playwright + pytest)** — 76 testes totais (39 unit + 37 integration) — Todos passando.
+**Novidades v2.4:** **GET /media/transcodes** — Endpoint global com filtros + joins.
 **Novidades v2.3:** **Prometheus Metrics** (`/metrics`), **Webhooks de Campanha** (start/pause/finish/insertion).
 **Novidades v2.2:** **Transcoding Assíncrono** (Celery + ffmpeg), **Thumbnails Automáticos**, **RBAC Policy-based** permissions.
 
@@ -19,9 +22,10 @@ backend-v2/
 │   ├── models/
 │   │   └── __init__.py        # Agency, Client, Campaign, MediaFile,
 │   │                          # MediaTranscode, InsertionLog, Playlist, PlaylistItem,
-│   │                          # PlaylistViewLog, User, UserPermission, Webhook, AuditLog
+│   │                          # PlaylistViewLog, User, UserPermission, Webhook, AuditLog,
+│   │                          # **Player** (+ resolution, resolution_custom v2.6)
 │   ├── schemas/
-│   │   └── __init__.py        # Pydantic schemas (request/response)
+│   │   └── __init__.py        # Pydantic schemas (request/response) — Player + resolution
 │   ├── routers/
 │   │   ├── agencies.py        # CRUD /api/v1/agencies
 │   │   ├── clients.py         # CRUD /api/v1/clients
@@ -31,7 +35,8 @@ backend-v2/
 │   │   ├── playlists.py       # CRUD + itens + /play + signed-url
 │   │   ├── playlist_logs.py   # Logs públicos + idempotência + ACK/retry
 │   │   ├── auth.py            # Login, refresh, users, audit, **RBAC Policy-based**
-│   │   └── webhooks.py        # Webhooks + logs
+│   │   ├── webhooks.py        # Webhooks + logs
+│   │   └── players.py         # CRUD Players (+ resolution config v2.6)
 │   ├── services/
 │   │   ├── deps.py            # **Policy-based RBAC** (require_permission, shortcuts)
 │   │   ├── rate_limit.py      # SlowAPI limiters (play_limiter, limiter)
@@ -48,7 +53,8 @@ backend-v2/
 │       ├── 002_add_webhooks_stats.py
 │       ├── 003_add_playlist_view_logs.py
 │       ├── 3708d1d61fa7_add_media_transcodes_table_for_async_.py  # Transcoding
-│       └── 37438dbd2ec5_add_idempotency_key_and_synced_to_.py  # HEAD
+│       ├── 37438dbd2ec5_add_idempotency_key_and_synced_to_.py  # Idempotency + synced
+│       └── 609de00b6973_add_resolution_and_resolution_custom_to_.py  # Player resolution v2.6
 ├── uploads/
 │   ├── images/                # JPG, PNG
 │   ├── videos/                # MP4, MOV, AVI, WEBM, MKV
@@ -657,6 +663,14 @@ count = await retry_failed_transcodes(db, media_file_id)
 ---
 
 ## 📝 Changelog
+
+### v2.6 (2026-12) — Player Resolution Config
+| Arquivo | Mudança |
+|---------|---------|
+| `models/__init__.py` | + `resolution` (VideoResolution enum), `resolution_custom` (String) no model `Player` |
+| `schemas/__init__.py` | + `resolution`, `resolution_custom` em `PlayerBase`, `PlayerCreate`, `PlayerUpdate`, `PlayerResponse` |
+| `routers/players.py` | + `resolution`, `resolution_custom` no create/update + no endpoint `/config` para player |
+| `migrations/versions/609de00b6973_*.py` | **NOVO** — Migration adicionando colunas `resolution`, `resolution_custom` na tabela `players` |
 
 ### v2.5 (2026-11) — Testing
 | Arquivo | Mudança |

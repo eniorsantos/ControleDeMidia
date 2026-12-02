@@ -1,7 +1,8 @@
-# MediaOS - Painel Administrativo v2.5
+# MediaOS - Painel Administrativo v2.6
 
 Dashboard React 18 + Vite para gestão do Media Campaign API.
 
+**Novidades v2.6:** **Configuração de Resolução Personalizada para Players** — Selector (480p/720p/1080p/1440p/4K/Personalizado) + inputs largura/altura custom + coluna "Resolução" na tabela.
 **Novidades v2.5:** **E2E Tests (Playwright)** — 33 testes cobrindo Auth, Dashboard, Campaigns, Media, Playlists, Webhooks, Users (3 browsers = 99 total).
 **Novidades v2.4:** **Transcoding Job Monitoring** — Tabela paginada com filtros, progress bars, download/retry, detail modal.
 **Novidades v2.1:** Compatível com Signed URLs, Rate Limiting, Playlist Logs com idempotência.
@@ -43,6 +44,7 @@ npm run build      # Produção → dist/
 | **Usuários** | Gestão RBAC (superadmin/admin/operator/viewer) + audit log |
 | **Webhooks** | Configuração + logs de disparo |
 | **Configurações** | API URL, tema, backup/restore |
+| **Players** | **NOVO v2.6** — CRUD + **Resolução personalizada** (selector 480p/720p/1080p/1440p/4K/Personalizado + inputs largura/altura custom) + coluna Resolução na tabela |
 
 ---
 
@@ -196,6 +198,37 @@ npm run test:e2e:ui
 - **Browsers**: Chromium, Firefox, WebKit
 - **Execução**: Sequencial (`workers: 1`, `fullyParallel: false`) para evitar flakiness
 - **Artifacts**: Screenshots, traces, videos em falhas
+
+---
+
+## 📝 Changelog
+
+### v2.6 (2026-12) — Player Resolution Config
+| Arquivo | Mudança |
+|---------|---------|
+| `src/PlayersPage.jsx` | + `RESOLUTION_OPTIONS` constant (480p/720p/1080p/1440p/4K/Personalizado) |
+| `src/PlayersPage.jsx` | + Resolution selector no modal criar/editar + inputs custom width/height condicionais |
+| `src/PlayersPage.jsx` | + Coluna "Resolução" na tabela de players |
+| `src/PlayersPage.jsx` | + `resolution`, `resolution_custom` no state do modal + envio ao backend |
+
+### v2.5 (2026-11) — Testing
+| Arquivo | Mudança |
+|---------|---------|
+| `tests/e2e/*.spec.ts` | **NOVO** — 33 testes E2E (Auth, Dashboard, Campaigns, Media, Playlists, Webhooks, Users) |
+| `playwright.config.ts` | Config: 3 browsers (Chromium, Firefox, WebKit), workers: 1, webServer auto-start |
+| `package.json` | + `@playwright/test` dependency |
+
+### v2.4 (2026-11) — Transcoding UI
+| Arquivo | Mudança |
+|---------|---------|
+| `src/pages/Media.jsx` | + Aba "Transcoding" no sidebar + tabela paginada + filtros + progress bars + download/retry + modal detalhes |
+| `src/services/api.js` | + Endpoints transcoding globais |
+
+### v2.1 (2026-11) — Backend Integration
+| Arquivo | Mudança |
+|---------|---------|
+| `src/pages/Playlists.jsx` | + Signed URL Generator modal |
+| `src/services/auth.js` | + Token refresh automático + 401 handling |
 
 ---
 

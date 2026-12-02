@@ -551,6 +551,9 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 
 | Data | Versão | Componente | Mudança |
 |------|--------|------------|---------|
+| 2026-12 | **v2.6** | **Admin Panel** | **Resolução Personalizada para Players** — Selector de resolução (480p/720p/1080p/1440p/4K/Personalizado) + inputs largura/altura custom + coluna na tabela |
+| 2026-12 | **v2.6** | **Backend** | **Player Model** — + `resolution` (VideoResolution enum) + `resolution_custom` (String) + migration Alembic |
+| 2026-12 | **v2.6** | **Player App** | **Configuração Resolução** — Suporte a `custom` width/height no `/config` endpoint |
 | 2026-11 | **v2.5** | **Testing** | **E2E Tests (Playwright + pytest)** — Auth, Campaigns, Media, Playlists, Webhooks, Users, Dashboard (33 tests × 3 browsers = 99 total) |
 | 2026-11 | **v2.5** | **Backend** | **Unit Tests** — Schemas validation (39 tests), **Integration Tests** — Auth, Media, Transcoding, Campaigns, Playlist Logs, Agencies, Clients, Webhooks (37 tests) = 76 total |
 | 2026-11 | **v2.4** | **Admin Panel** | **Transcoding Job Monitoring UI** — Tabela paginada com filtros (profile, status, campaign), progress bars, download/retry actions, detail modal |
