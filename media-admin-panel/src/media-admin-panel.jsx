@@ -815,7 +815,7 @@ const toast = { success: m => toastStore.add(m, "success"), error: m => toastSto
 const STATUS_LABELS = { draft: "Rascunho", active: "Ativo", paused: "Pausado", finished: "Encerrado" };
 const STATUS_COLORS = { draft: "draft", active: "active", paused: "paused", finished: "finished" };
 const RES_LABELS = { "480p": "SD 480p", "720p": "HD 720p", "1080p": "Full HD 1080p", "1440p": "QHD 1440p", "4K": "4K UHD", "custom": "Personalizada" };
-const fmt = { date: d => d ? new Date(d).toLocaleDateString("pt-BR") : "—”", num: n => n?.toLocaleString("pt-BR") ?? "—”", size: b => b ? (b / 1048576).toFixed(1) + " MB" : "—”" };
+const fmt = { date: d => d ? new Date(d).toLocaleDateString("pt-BR") : "—", num: n => n?.toLocaleString("pt-BR") ?? "—", size: b => b ? (b / 1048576).toFixed(1) + " MB" : "—" };
 
 // ─── MODALS ─────────────────────────────────────────────────
 function Modal({ title, onClose, children, footer, size = "" }) {
@@ -900,13 +900,13 @@ function Dashboard() {
         {[
           { icon: "🏢", label: "Agências",         val: dash?.summary?.agencies,         sub: "cadastradas",    color: "yellow" },
           { icon: "👤", label: "Clientes",          val: dash?.summary?.clients,          sub: "cadastrados",    color: "orange" },
-          { icon: "ðŸ“¢", label: "Campanhas Ativas",  val: dash?.summary?.campaigns_active, sub: `de ${dash?.summary?.campaigns_total||0} total`, color: "purple" },
+          { icon: "📢", label: "Campanhas Ativas",  val: dash?.summary?.campaigns_active, sub: `de ${dash?.summary?.campaigns_total||0} total`, color: "purple" },
           { icon: "🎬", label: "Arquivos de Mídia", val: dash?.summary?.media_files,      sub: `${dash?.summary?.storage_mb||0} MB`,  color: "blue" },
         ].map(s => (
           <div key={s.label} className={`stat-card ${s.color}`}>
             <div className="stat-icon">{s.icon}</div>
             <div className="stat-label">{s.label}</div>
-            <div className="stat-value">{loading ? "—”" : (s.val ?? "—”")}</div>
+            <div className="stat-value">{loading ? "—" : (s.val ?? "—")}</div>
             <div className="stat-sub">{s.sub}</div>
           </div>
         ))}
@@ -921,7 +921,7 @@ function Dashboard() {
         ].map(s => (
           <div key={s.label} className="card" style={{ padding: "16px 20px" }}>
             <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)", letterSpacing: 1, textTransform: "uppercase", marginBottom: 6 }}>{s.label}</div>
-            <div style={{ fontFamily: "'Syne', sans-serif", fontWeight: 900, fontSize: 32, color: s.color }}>{loading ? "—”" : fmt.num(s.val || 0)}</div>
+            <div style={{ fontFamily: "'Syne', sans-serif", fontWeight: 900, fontSize: 32, color: s.color }}>{loading ? "—" : fmt.num(s.val || 0)}</div>
           </div>
         ))}
       </div>
@@ -943,7 +943,7 @@ function Dashboard() {
           <div style={{ padding: "0 20px 20px" }}>
             {loading ? <div className="loading-center"><div className="spinner" /></div> :
             chartData.length === 0 ? (
-              <div className="empty-state"><div className="empty-icon">ðŸ“Š</div><div className="empty-text">Nenhum dado de inserção</div></div>
+              <div className="empty-state"><div className="empty-icon">📄</div><div className="empty-text">Nenhum dado de inserção</div></div>
             ) : (
               <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={chartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
@@ -1010,7 +1010,7 @@ function AgencyForm({ initial = {}, onSave, onClose }) {
     if (!form.name || form.name.trim().length < 2) { toast.error("Nome deve ter ao menos 2 caracteres"); return; }
     setSaving(true);
     try {
-      // Converte strings vazias em null —” o Pydantic espera Optional[str] = None, não ""
+      // Converte strings vazias em null — o Pydantic espera Optional[str] = None, não ""
       const body = {
         name:      form.name.trim(),
         cnpj:      form.cnpj?.trim()    || null,
@@ -1082,7 +1082,7 @@ function AgenciesPage() {
       <div className="card">
         <div className="card-header">
           <div className="search-box">
-            <span className="search-icon">ðŸ”</span>
+            <span className="search-icon">🔍</span>
             <input placeholder="Buscar agências..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
           <div className="topbar-actions">
@@ -1101,9 +1101,9 @@ function AgenciesPage() {
                   <tr key={ag.id}>
                     <td style={{ fontFamily: "'DM Mono', monospace", color: "var(--muted)", fontSize: 11 }}>{ag.id}</td>
                     <td><strong>{ag.name}</strong></td>
-                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{ag.cnpj || "—”"}</td>
-                    <td style={{ color: "var(--muted)" }}>{ag.email || "—”"}</td>
-                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{ag.phone || "—”"}</td>
+                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{ag.cnpj || "—"}</td>
+                    <td style={{ color: "var(--muted)" }}>{ag.email || "—"}</td>
+                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{ag.phone || "—"}</td>
                     <td><span className={`badge ${ag.is_active ? "active" : "draft"}`}>{ag.is_active ? "Ativo" : "Inativo"}</span></td>
                     <td onClick={e => e.stopPropagation()}>
                       <div style={{ display: "flex", gap: 6 }}>
@@ -1176,7 +1176,7 @@ function ClientForm({ initial = {}, onSave, onClose }) {
       <div className="form-grid form-grid-2">
         <div className="form-group full"><label>Agência *</label>
           <select value={form.agency_id} onChange={e => setForm(f => ({ ...f, agency_id: e.target.value }))}>
-            <option value="">—” Selecione uma agência —”</option>
+            <option value="">— Selecione uma agência —</option>
             {allAgencies.map(a => <option key={a.id} value={String(a.id)}>{a.name}</option>)}
           </select>
         </div>
@@ -1239,7 +1239,7 @@ function ClientsPage() {
       <div className="card">
         <div className="card-header" style={{ gap: 10, flexWrap: "wrap" }}>
           <div className="search-box">
-            <span className="search-icon">ðŸ”</span>
+            <span className="search-icon">🔍</span>
             <input placeholder="Buscar clientes..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
           <select style={{ width: 180 }} value={filterAgency} onChange={e => { setFilterAgency(e.target.value); setPage(1); }}>
@@ -1263,9 +1263,9 @@ function ClientsPage() {
                     <td style={{ fontFamily: "'DM Mono', monospace", color: "var(--muted)", fontSize: 11 }}>{cl.id}</td>
                     <td><strong>{cl.name}</strong></td>
                     <td style={{ color: "var(--muted)" }}>{agencyName(cl.agency_id)}</td>
-                    <td>{cl.contact || "—”"}</td>
-                    <td style={{ color: "var(--muted)" }}>{cl.email || "—”"}</td>
-                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{cl.cnpj || "—”"}</td>
+                    <td>{cl.contact || "—"}</td>
+                    <td style={{ color: "var(--muted)" }}>{cl.email || "—"}</td>
+                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{cl.cnpj || "—"}</td>
                     <td><span className={`badge ${cl.is_active ? "active" : "draft"}`}>{cl.is_active ? "Ativo" : "Inativo"}</span></td>
                     <td onClick={e => e.stopPropagation()}>
                       <div style={{ display: "flex", gap: 6 }}>
@@ -1289,7 +1289,7 @@ function ClientsPage() {
 // CAMPAIGNS PAGE
 // ───────────────────────────────────────────────────────────
 function CampaignForm({ initial = {}, onSave, onClose }) {
-  // Busca própria de dados —” não depende de props que podem chegar vazios
+  // Busca própria de dados — não depende de props que podem chegar vazios
   const [allClients,  setAllClients]  = useState([]);
   const [allAgencies, setAllAgencies] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
@@ -1310,7 +1310,7 @@ function CampaignForm({ initial = {}, onSave, onClose }) {
   const [saving, setSaving] = useState(false);
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
 
-  // Carrega clientes e agências ao montar —” usa o helper global que respeita o limite de 100/página
+  // Carrega clientes e agências ao montar — usa o helper global que respeita o limite de 100/página
   useEffect(() => {
     Promise.all([
       fetchAll("/clients/"),
@@ -1403,11 +1403,11 @@ function CampaignForm({ initial = {}, onSave, onClose }) {
             <input value={form.name} onChange={set("name")} placeholder="Nome da campanha" />
           </div>
 
-          {/* Agência —” vem primeiro para filtrar clientes */}
+          {/* Agência — vem primeiro para filtrar clientes */}
           <div className="form-group">
             <label>Agência</label>
             <select value={form.agency_id} onChange={handleAgencyChange}>
-              <option value="">—” Todas as agências —”</option>
+              <option value="">— Todas as agências —</option>
               {allAgencies.map(a => (
                 <option key={a.id} value={String(a.id)}>{a.name}</option>
               ))}
@@ -1418,7 +1418,7 @@ function CampaignForm({ initial = {}, onSave, onClose }) {
           <div className="form-group">
             <label>Cliente *</label>
             <select value={form.client_id} onChange={set("client_id")}>
-              <option value="">—” Selecione um cliente —”</option>
+              <option value="">— Selecione um cliente —</option>
               {visibleClients.map(c => (
                 <option key={c.id} value={String(c.id)}>{c.name}</option>
               ))}
@@ -1570,8 +1570,8 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
     <Modal title={detail?.name || campaign.name} onClose={onClose} size="modal-lg"
       footer={
         <div style={{ display: "flex", gap: 8, width: "100%", alignItems: "center", flexWrap: "wrap" }}>
-          <button className="btn btn-ghost btn-sm" onClick={() => downloadReport("pdf")} title="Baixar PDF">ðŸ“„ PDF</button>
-          <button className="btn btn-ghost btn-sm" onClick={() => downloadReport("xlsx")} title="Baixar Excel">ðŸ“Š Excel</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => downloadReport("pdf")} title="Baixar PDF">📄" PDF</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => downloadReport("xlsx")} title="Baixar Excel">📄 Excel</button>
           <button className="btn btn-ghost btn-sm" onClick={exportCSV} title="Exportar CSV de inserções">📥 CSV</button>
           <div style={{ flex: 1 }} />
           <button className="btn btn-ghost" onClick={onClose}>Fechar</button>
@@ -1595,7 +1595,7 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
       )}
 
       <div className="tabs">
-        {[["info","ðŸ“‹ Info"],["media",`🎬 Mídias (${detail?.media_files?.length||0})`],["insertions",`ðŸ“Š Inserções (${detail?.insertions?.length||0})`]].map(([k,l]) => (
+        {[["info","📄‹ Info"],["media",`🎬 Mídias (${detail?.media_files?.length||0})`],["insertions",`📄 Inserções (${detail?.insertions?.length||0})`]].map(([k,l]) => (
           <div key={k} className={`tab ${tab===k?"active":""}`} onClick={() => setTab(k)}>{l}</div>
         ))}
       </div>
@@ -1610,11 +1610,11 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
               <div className="detail-row"><span className="detail-key">Cliente</span>
                 <span className="detail-val">{clients.find(c => String(c.id)===String(detail.client_id))?.name||`#${detail.client_id}`}</span></div>
               <div className="detail-row"><span className="detail-key">Agência</span>
-                <span className="detail-val">{detail.agency_id?(agencies.find(a=>String(a.id)===String(detail.agency_id))?.name||`#${detail.agency_id}`):"—”"}</span></div>
+                <span className="detail-val">{detail.agency_id?(agencies.find(a=>String(a.id)===String(detail.agency_id))?.name||`#${detail.agency_id}`):"—"}</span></div>
               <div className="detail-row"><span className="detail-key">Período</span>
-                <span className="detail-val">{fmt.date(detail.start_date)} ↻’ {fmt.date(detail.end_date)}</span></div>
+                <span className="detail-val">{fmt.date(detail.start_date)} ↻' {fmt.date(detail.end_date)}</span></div>
               <div className="detail-row"><span className="detail-key">Janela</span>
-                <span className="detail-val">{detail.start_time?.substring(0,5)} ↻’ {detail.end_time?.substring(0,5)}</span></div>
+                <span className="detail-val">{detail.start_time?.substring(0,5)} ↻' {detail.end_time?.substring(0,5)}</span></div>
               <div className="detail-row"><span className="detail-key">Inserções/dia</span>
                 <span style={{ fontFamily: "'Syne',sans-serif", fontWeight: 900, fontSize: 24, color: "var(--accent)" }}>{detail.daily_insertions}Ã—</span></div>
               {detail.description && <div className="detail-row"><span className="detail-key">Descrição</span>
@@ -1623,7 +1623,7 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
               {/* Gráfico de inserções da campanha */}
               {detail.insertions?.length > 0 && (
                 <div style={{ marginTop: 20 }}>
-                  <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: "var(--muted)", letterSpacing: 1, marginBottom: 8 }}>HISTÃ“RICO DE INSERÇÕES</div>
+                  <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: "var(--muted)", letterSpacing: 1, marginBottom: 8 }}>HISTÃ"RICO DE INSERÇÕES</div>
                   <ResponsiveContainer width="100%" height={160}>
                     <BarChart data={[...detail.insertions].sort((a,b)=>a.log_date>b.log_date?1:-1).slice(-14).map(i=>({ date: i.log_date?.substring(5), ins: i.insertions }))}>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
@@ -1655,7 +1655,7 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 10 }}>
                   {detail.media_files.map(m => (
                     <div key={m.id} style={{ background: "var(--bg3)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", overflow: "hidden", position: "relative" }}>
-                      {/* Preview inline —” clicável */}
+                      {/* Preview inline — clicável */}
                       <div onClick={() => setPreview(m)} style={{ cursor: "pointer", height: 100, background: "#000", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
                         {m.media_type === "video"
                           ? <video src={mediaUrl(m)} style={{ width: "100%", height: "100%", objectFit: "cover" }} muted />
@@ -1663,7 +1663,7 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
                         }
                         <div style={{ position: "absolute", inset: 0, background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
                           <span style={{ background: "#00000080", borderRadius: "50%", width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, opacity: 0, transition: "opacity .2s" }}
-                            className="preview-play-btn">â–¶</span>
+                            className="preview-play-btn">â-¶</span>
                         </div>
                       </div>
                       <div style={{ padding: "8px 10px" }}>
@@ -1702,7 +1702,7 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
                 <button className="btn btn-primary btn-sm" onClick={addInsertion}>+ Registrar</button>
               </div>
               {!detail.insertions?.length ? (
-                <div className="empty-state"><div className="empty-icon">ðŸ“Š</div><div className="empty-text">Nenhuma inserção registrada</div></div>
+                <div className="empty-state"><div className="empty-icon">📄</div><div className="empty-text">Nenhuma inserção registrada</div></div>
               ) : (
                 <div className="table-wrapper" style={{ maxHeight: 320, overflowY: "auto" }}>
                   <table>
@@ -1718,7 +1718,7 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
                             <td style={{ textAlign: "center" }}>
                               {pct !== null && <span style={{ color: pct >= 100 ? "var(--success)" : pct >= 60 ? "var(--warning)" : "var(--danger)", fontFamily: "'DM Mono',monospace", fontSize: 11 }}>{pct}%</span>}
                             </td>
-                            <td style={{ color: "var(--muted)", fontSize: 12 }}>{ins.notes || "—”"}</td>
+                            <td style={{ color: "var(--muted)", fontSize: 12 }}>{ins.notes || "—"}</td>
                           </tr>
                         );
                       })}
@@ -1787,7 +1787,7 @@ function CampaignsPage() {
       <div className="card">
         <div className="card-header" style={{ gap: 10, flexWrap: "wrap" }}>
           <div className="search-box">
-            <span className="search-icon">ðŸ”</span>
+            <span className="search-icon">🔍</span>
             <input placeholder="Buscar campanhas..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
           <select style={{ width: 160 }} value={filterStatus} onChange={e => { setFilterStatus(e.target.value); setPage(1); }}>
@@ -1814,7 +1814,7 @@ function CampaignsPage() {
         </div>
 
         {loading ? <div className="loading-center"><div className="spinner" /></div> : data.items.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon">ðŸ“¢</div><div className="empty-text">Nenhuma campanha encontrada</div><button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Criar Campanha</button></div>
+          <div className="empty-state"><div className="empty-icon">📢</div><div className="empty-text">Nenhuma campanha encontrada</div><button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Criar Campanha</button></div>
         ) : (
           <div className="table-wrapper">
             <table>
@@ -1826,7 +1826,7 @@ function CampaignsPage() {
                     <td><strong>{c.name}</strong></td>
                     <td style={{ color: "var(--muted)" }}>{clientName(c.client_id)}</td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)" }}>{fmt.date(c.start_date)}<br />{fmt.date(c.end_date)}</td>
-                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11 }}>{c.start_time?.substring(0,5)} ↻’ {c.end_time?.substring(0,5)}</td>
+                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11 }}>{c.start_time?.substring(0,5)} ↻' {c.end_time?.substring(0,5)}</td>
                     <td style={{ textAlign: "center" }}>
                       <span style={{ fontFamily: "'Syne', sans-serif", fontWeight: 800, fontSize: 20, color: "var(--accent)" }}>{c.daily_insertions}</span>
                       <span style={{ fontSize: 10, color: "var(--muted)", display: "block" }}>por dia</span>
@@ -1899,9 +1899,9 @@ function MediaPage() {
           </div>
           <div className="detail-row"><span className="detail-key">Tipo</span><span className="detail-val"><span className={`badge ${selectedMedia.media_type}`}>{selectedMedia.media_type === "video" ? "Vídeo" : "Imagem"}</span></span></div>
           <div className="detail-row"><span className="detail-key">Campanha</span><span className="detail-val">{campaignName(selectedMedia.campaign_id)}</span></div>
-          <div className="detail-row"><span className="detail-key">MIME</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{selectedMedia.mime_type || "—”"}</span></div>
+          <div className="detail-row"><span className="detail-key">MIME</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{selectedMedia.mime_type || "—"}</span></div>
           <div className="detail-row"><span className="detail-key">Tamanho</span><span className="detail-val">{fmt.size(selectedMedia.file_size_bytes)}</span></div>
-          <div className="detail-row"><span className="detail-key">Dimensões</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{selectedMedia.width && selectedMedia.height ? `${selectedMedia.width} Ã— ${selectedMedia.height} px` : "—”"}</span></div>
+          <div className="detail-row"><span className="detail-key">Dimensões</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{selectedMedia.width && selectedMedia.height ? `${selectedMedia.width} Ã— ${selectedMedia.height} px` : "—"}</span></div>
           {selectedMedia.resolution && <div className="detail-row"><span className="detail-key">Resolução</span><span className="detail-val">{RES_LABELS[selectedMedia.resolution] || selectedMedia.resolution}</span></div>}
           {selectedMedia.duration_seconds && <div className="detail-row"><span className="detail-key">Duração</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{Math.floor(selectedMedia.duration_seconds / 60)}m {Math.round(selectedMedia.duration_seconds % 60)}s</span></div>}
           {selectedMedia.fps && <div className="detail-row"><span className="detail-key">FPS</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace" }}>{selectedMedia.fps}</span></div>}
@@ -2032,18 +2032,18 @@ function TranscodingPage() {
 
   const getProfileIcon = (profile) => {
     if (profile === "thumbnail") return "🖼ï¸";
-    if (profile.includes("4K") || profile.includes("2160")) return "ðŸ“º";
-    if (profile.includes("1440") || profile.includes("QHD")) return "ðŸ“º";
-    if (profile.includes("1080")) return "ðŸ“º";
-    if (profile.includes("720")) return "ðŸ“º";
-    if (profile.includes("480")) return "ðŸ“º";
-    return "ðŸ“¼";
+    if (profile.includes("4K") || profile.includes("2160")) return "📄º";
+    if (profile.includes("1440") || profile.includes("QHD")) return "📄º";
+    if (profile.includes("1080")) return "📄º";
+    if (profile.includes("720")) return "📄º";
+    if (profile.includes("480")) return "📄º";
+    return "📄¼";
   };
 
   return (
     <div>
       {selectedJob && (
-        <Modal title={`Job #${selectedJob.id} —” ${selectedJob.profile}`} onClose={() => setSelectedJob(null)} size="modal-lg"
+        <Modal title={`Job #${selectedJob.id} — ${selectedJob.profile}`} onClose={() => setSelectedJob(null)} size="modal-lg"
           footer={<><button className="btn btn-ghost" onClick={() => setSelectedJob(null)}>Fechar</button></>}>
           <div className="detail-row"><span className="detail-key">ID</span><span className="detail-val" style={{fontFamily:"'DM Mono',monospace"}}>#{selectedJob.id}</span></div>
           <div className="detail-row"><span className="detail-key">Perfil</span><span className="detail-val"><span className={`badge ${getStatusBadgeClass(selectedJob.profile)}`}>{getProfileIcon(selectedJob.profile)} {selectedJob.profile}</span></span></div>
@@ -2060,7 +2060,7 @@ function TranscodingPage() {
           {selectedJob.status === "completed" && selectedJob.id && (
             <div style={{marginTop:16,display:"flex",gap:8}}>
               <button className="btn btn-primary" onClick={() => handleDownload(selectedJob.id, selectedJob.output_name, selectedJob.profile==="thumbnail")}>
-                {selectedJob.profile === "thumbnail" ? "🖼ï¸ Baixar Thumbnail" : "ðŸ“¼ Baixar Vídeo"}
+                {selectedJob.profile === "thumbnail" ? "🖼ï¸ Baixar Thumbnail" : "📄¼ Baixar Vídeo"}
               </button>
             </div>
           )}
@@ -2122,7 +2122,7 @@ function TranscodingPage() {
                       <td style={{ padding: "12px 16px", fontFamily: "'DM Mono',monospace", fontSize: 12 }}>#{job.id}</td>
                       <td style={{ padding: "12px 16px", maxWidth: 200 }}>
                         <div style={{ fontWeight: 500 }}>{job.media_file_name || `Mídia #${job.media_file_id}`}</div>
-                        <div style={{ fontSize: 11, color: "var(--muted)" }}>Campanha: {job.campaign_name || "—”"}</div>
+                        <div style={{ fontSize: 11, color: "var(--muted)" }}>Campanha: {job.campaign_name || "—"}</div>
                       </td>
                       <td style={{ padding: "12px 16px" }}>
                         <span className={`badge ${getStatusBadgeClass(job.profile)}`}>
@@ -2144,33 +2144,33 @@ function TranscodingPage() {
                         ) : job.status === "failed" ? (
                           <div style={{ height: 8, background: "var(--danger)", borderRadius: 4 }} />
                         ) : (
-                          <span style={{ color: "var(--muted)" }}>—”</span>
+                          <span style={{ color: "var(--muted)" }}>—</span>
                         )}
                         {job.progress !== undefined && job.status !== "pending" && job.status !== "queued" && (
                           <span style={{ marginLeft: 8, fontFamily: "'DM Mono',monospace", fontSize: 11 }}>{job.progress}%</span>
                         )}
                       </td>
                       <td style={{ padding: "12px 16px", fontFamily: "'DM Mono',monospace", fontSize: 12 }}>
-                        {job.width && job.height ? `${job.width}Ã—${job.height}` : "—”"}
+                        {job.width && job.height ? `${job.width}Ã—${job.height}` : "—"}
                       </td>
                       <td style={{ padding: "12px 16px" }}>
-                        {job.file_size_bytes ? fmt.size(job.file_size_bytes) : "—”"}
+                        {job.file_size_bytes ? fmt.size(job.file_size_bytes) : "—"}
                       </td>
                       <td style={{ padding: "12px 16px", fontSize: 12 }}>
-                        {job.started_at ? `${fmt.date(job.started_at)} ${new Date(job.started_at).toLocaleTimeString("pt-BR")}` : "—”"}
+                        {job.started_at ? `${fmt.date(job.started_at)} ${new Date(job.started_at).toLocaleTimeString("pt-BR")}` : "—"}
                       </td>
                       <td style={{ padding: "12px 16px", fontSize: 12 }}>
-                        {job.completed_at ? `${fmt.date(job.completed_at)} ${new Date(job.completed_at).toLocaleTimeString("pt-BR")}` : "—”"}
+                        {job.completed_at ? `${fmt.date(job.completed_at)} ${new Date(job.completed_at).toLocaleTimeString("pt-BR")}` : "—"}
                       </td>
                       <td style={{ padding: "12px 16px", display: "flex", gap: 6 }}>
                         {job.status === "completed" && job.id && (
                           <button className="btn btn-primary btn-sm" onClick={e => { e.stopPropagation(); handleDownload(job.id, job.output_name, job.profile === "thumbnail"); }}>
-                            {job.profile === "thumbnail" ? "🖼ï¸" : "ðŸ“¼"}
+                            {job.profile === "thumbnail" ? "🖼ï¸" : "📄¼"}
                           </button>
                         )}
                         {job.status === "failed" && job.media_file_id && (
                           <button className="btn btn-ghost btn-sm" onClick={e => { e.stopPropagation(); handleRetry(job.media_file_id); }} disabled={retryLoading === job.media_file_id}>
-                            {retryLoading === job.media_file_id ? "⏳" : "ðŸ”"}
+                            {retryLoading === job.media_file_id ? "⏳" : "🔄"}
                           </button>
                         )}
                         <button className="btn btn-ghost btn-sm" onClick={e => { e.stopPropagation(); setSelectedJob(job); }}>👁</button>
@@ -2267,7 +2267,7 @@ function InsertionsPage() {
         </div>
 
         {loading ? <div className="loading-center"><div className="spinner" /></div> : data.items.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon">ðŸ“Š</div><div className="empty-text">Nenhum log de inserção encontrado</div></div>
+          <div className="empty-state"><div className="empty-icon">📄</div><div className="empty-text">Nenhum log de inserção encontrado</div></div>
         ) : (
           <div className="table-wrapper">
             <table>
@@ -2279,7 +2279,7 @@ function InsertionsPage() {
                     <td style={{ color: "var(--muted)" }}>{campaignName(ins.campaign_id)}</td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{fmt.date(ins.log_date)}</td>
                     <td><span style={{ fontFamily: "'Syne', sans-serif", fontWeight: 800, fontSize: 22, color: "var(--accent)" }}>{ins.insertions}</span></td>
-                    <td style={{ color: "var(--muted)" }}>{ins.notes || "—”"}</td>
+                    <td style={{ color: "var(--muted)" }}>{ins.notes || "—"}</td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)" }}>{fmt.date(ins.created_at)}</td>
                     <td><button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(ins)} title="Remover">🗑</button></td>
                   </tr>
@@ -2321,17 +2321,17 @@ function SettingsPage({ apiBase, setApiBase }) {
             <input value={tmp} onChange={e => setTmp(e.target.value)} placeholder="http://localhost:8000/api/v1" />
           </div>
           <div style={{ display: "flex", gap: 10 }}>
-            <button className="btn btn-ghost" onClick={test}>ðŸ”Œ Testar Conexão</button>
+            <button className="btn btn-ghost" onClick={test}>🔍Œ Testar Conexão</button>
             <button className="btn btn-primary" onClick={() => { setApiBase(tmp); toast.success("URL salva!"); }}>Salvar</button>
           </div>
           {status === "ok" && <div style={{ marginTop: 12, color: "var(--success)", fontFamily: "'DM Mono', monospace", fontSize: 12 }}>â— API online e respondendo</div>}
-          {status === "err" && <div style={{ marginTop: 12, color: "var(--danger)", fontFamily: "'DM Mono', monospace", fontSize: 12 }}>â— Falha na conexão —” verifique a URL e o CORS</div>}
+          {status === "err" && <div style={{ marginTop: 12, color: "var(--danger)", fontFamily: "'DM Mono', monospace", fontSize: 12 }}>â— Falha na conexão — verifique a URL e o CORS</div>}
           {status === "testing" && <div style={{ marginTop: 12, color: "var(--muted)", fontFamily: "'DM Mono', monospace", fontSize: 12 }}>Testando...</div>}
         </div>
       </div>
 
       <div className="card" style={{ marginTop: 20 }}>
-        <div className="card-header"><span className="card-title">ðŸ“¡ Endpoints Disponíveis</span></div>
+        <div className="card-header"><span className="card-title">📄¡ Endpoints Disponíveis</span></div>
         <div className="card-body">
           {[
             ["GET", "/agencies/", "Listar agências"],
@@ -2455,15 +2455,15 @@ function PlaylistForm({ initial = {}, onSave, onClose }) {
           <div className="form-group">
             <label>Loop</label>
             <select value={form.loop ? "1" : "0"} onChange={e => setForm(f => ({ ...f, loop: e.target.value === "1" }))}>
-              <option value="1">Sim —” repete a playlist</option>
-              <option value="0">Não —” para ao fim</option>
+              <option value="1">Sim — repete a playlist</option>
+              <option value="0">Não — para ao fim</option>
             </select>
           </div>
           <div className="form-group">
             <label>Ordem aleatória</label>
             <select value={form.shuffle ? "1" : "0"} onChange={e => setForm(f => ({ ...f, shuffle: e.target.value === "1" }))}>
-              <option value="0">Não —” ordem definida</option>
-              <option value="1">Sim —” embaralha</option>
+              <option value="0">Não — ordem definida</option>
+              <option value="1">Sim — embaralha</option>
             </select>
           </div>
         </div>
@@ -2535,7 +2535,7 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
   const testEndpoint = async () => {
     try {
       const r = await api.get(`/playlists/${playlist.slug}/play`);
-      toast.success(`Endpoint OK —” ${r.items?.length || 0} item(s) retornado(s)`);
+      toast.success(`Endpoint OK — ${r.items?.length || 0} item(s) retornado(s)`);
     } catch(e) { toast.error(`Endpoint retornou erro: ${e.message}`); }
   };
 
@@ -2607,14 +2607,14 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
         <code style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, color: "var(--info)", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {API_BASE}/playlists/{playlist.slug}/play
         </code>
-        <button className="btn btn-ghost btn-sm" onClick={copyEndpoint}>ðŸ“‹ Copiar</button>
+        <button className="btn btn-ghost btn-sm" onClick={copyEndpoint}>📄‹ Copiar</button>
       </div>
 
       <div className="tabs">
         {[
           ["items", `🎬 Itens (${detail?.items?.length || 0})`],
           ["bulk",  "➕ Bulk Add"],
-          ["info",  "ðŸ“‹ Informações"],
+          ["info",  "📄‹ Informações"],
         ].map(([k, l]) => (
           <div key={k} className={`tab ${tab === k ? "active" : ""}`} onClick={() => setTab(k)}>{l}</div>
         ))}
@@ -2653,7 +2653,7 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
                           {m.file_size_bytes ? ` Â· ${(m.file_size_bytes/1048576).toFixed(1)}MB` : ""}
                         </div>
                       </div>
-                      {checked && <span style={{ color: "var(--accent)", fontSize: 16 }}>âœ“</span>}
+                      {checked && <span style={{ color: "var(--accent)", fontSize: 16 }}>âœ"</span>}
                     </div>
                   );
                 })}
@@ -2677,8 +2677,8 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
                   {detail.status.toUpperCase()}
                 </span>
               </div>
-              <div className="detail-row"><span className="detail-key">Loop</span><span className="detail-val">{detail.loop ? "âœ“ Sim" : "Não"}</span></div>
-              <div className="detail-row"><span className="detail-key">Aleatório</span><span className="detail-val">{detail.shuffle ? "âœ“ Sim" : "Não"}</span></div>
+              <div className="detail-row"><span className="detail-key">Loop</span><span className="detail-val">{detail.loop ? "✓ Sim" : "Não"}</span></div>
+              <div className="detail-row"><span className="detail-key">Aleatório</span><span className="detail-val">{detail.shuffle ? "✓ Sim" : "Não"}</span></div>
               {detail.description && <div className="detail-row"><span className="detail-key">Descrição</span><span className="detail-val" style={{ color: "var(--muted)" }}>{detail.description}</span></div>}
               <div className="detail-row"><span className="detail-key">Total de itens</span>
                 <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 20, color: "var(--accent)", fontWeight: 800 }}>{detail.items?.length || 0}</span>
@@ -2693,7 +2693,7 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
                 <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)", marginBottom: 12, letterSpacing: 1, textTransform: "uppercase" }}>Adicionar mídia</div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: 8 }}>
                   <select value={selectedMid} onChange={e => setSelectedMid(e.target.value)}>
-                    <option value="">—” Selecione uma mídia —”</option>
+                    <option value="">— Selecione uma mídia —</option>
                     {allMedia.map(m => (
                       <option key={m.id} value={m.id}>
                         {m.media_type === "video" ? "🎬" : "🖼"} [{m.id}] {m.original_name}
@@ -2757,18 +2757,18 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
                               </span>
                             </td>
                             <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11 }}>
-                              {item.media_file?.resolution || "—”"}
+                              {item.media_file?.resolution || "—"}
                             </td>
                             <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>
-                              {item.display_seconds ? `${item.display_seconds}s` : item.media_file?.duration_seconds ? `${Number(item.media_file.duration_seconds).toFixed(0)}s` : "—”"}
+                              {item.display_seconds ? `${item.display_seconds}s` : item.media_file?.duration_seconds ? `${Number(item.media_file.duration_seconds).toFixed(0)}s` : "—"}
                             </td>
-                            <td style={{ color: "var(--muted)", fontSize: 12 }}>{item.note || "—”"}</td>
+                            <td style={{ color: "var(--muted)", fontSize: 12 }}>{item.note || "—"}</td>
                             <td onClick={e => e.stopPropagation()}>
                               <div style={{ display: "flex", gap: 4 }}>
                                 <button className="btn btn-ghost btn-sm btn-icon"
-                                  onClick={() => idx > 0 && moveItem(idx, idx - 1)} disabled={idx === 0} title="Mover para cima">↻‘</button>
+                                  onClick={() => idx > 0 && moveItem(idx, idx - 1)} disabled={idx === 0} title="Mover para cima">↻'</button>
                                 <button className="btn btn-ghost btn-sm btn-icon"
-                                  onClick={() => idx < detail.items.length - 1 && moveItem(idx, idx + 1)} disabled={idx === detail.items.length - 1} title="Mover para baixo">↻“</button>
+                                  onClick={() => idx < detail.items.length - 1 && moveItem(idx, idx + 1)} disabled={idx === detail.items.length - 1} title="Mover para baixo">↻"</button>
                                 <button className="btn btn-danger btn-sm btn-icon"
                                   onClick={() => setConfirmDel(item.id)} title="Remover">🗑</button>
                               </div>
@@ -2860,7 +2860,7 @@ function PlaylistsPage() {
       <div className="card">
         <div className="card-header" style={{ gap: 10, flexWrap: "wrap" }}>
           <div className="search-box">
-            <span className="search-icon">ðŸ”</span>
+            <span className="search-icon">🔍</span>
             <input placeholder="Buscar playlists..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
           <select style={{ width: 160 }} value={filterStatus} onChange={e => { setFilterStatus(e.target.value); setPage(1); }}>
@@ -2902,20 +2902,20 @@ function PlaylistsPage() {
                             /playlists/{pl.slug}/play
                           </code>
                           <button className="btn btn-ghost btn-sm btn-icon"
-                            onClick={e => { e.stopPropagation(); copyEndpoint(pl.slug); }} title="Copiar endpoint">ðŸ“‹</button>
+                            onClick={e => { e.stopPropagation(); copyEndpoint(pl.slug); }} title="Copiar endpoint">📄‹</button>
                         </div>
                       </td>
                       <td>{statusBadge(pl.status)}</td>
                       <td style={{ fontFamily: "'DM Mono', monospace", textAlign: "center" }}>
                         <span style={{ fontSize: 18, fontWeight: 800, color: "var(--accent)" }}>{pl.item_count}</span>
                       </td>
-                      <td style={{ textAlign: "center" }}>{pl.loop ? "âœ“" : "—”"}</td>
-                      <td style={{ textAlign: "center" }}>{pl.shuffle ? "âœ“" : "—”"}</td>
+                      <td style={{ textAlign: "center" }}>{pl.loop ? "✓" : "—"}</td>
+                      <td style={{ textAlign: "center" }}>{pl.shuffle ? "✓" : "—"}</td>
                       <td onClick={e => e.stopPropagation()}>
                         <div style={{ display: "flex", gap: 4 }}>
                           <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setDetailModal(pl)} title="Editar itens">🎬</button>
                           <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(pl)} title="Editar metadados">✏</button>
-                          <button className="btn btn-ghost btn-sm btn-icon" onClick={() => clone(pl)} title="Clonar">©‰</button>
+                          <button className="btn btn-ghost btn-sm btn-icon" onClick={() => clone(pl)} title="Clonar">📋</button>
                           <button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(pl)} title="Remover">🗑</button>
                         </div>
                       </td>
@@ -3096,7 +3096,7 @@ function UserForm({ initial = {}, currentUser, onSave, onClose }) {
           </select></div>
         <div className="form-group"><label>Agência (opcional)</label>
           <select value={form.agency_id} onChange={set("agency_id")}>
-            <option value="">—” Nenhuma —”</option>
+            <option value="">— Nenhuma —</option>
             {agencies.map(a => <option key={a.id} value={String(a.id)}>{a.name}</option>)}
           </select></div>
         <div className="form-group"><label>Status</label>
@@ -3165,7 +3165,7 @@ function UsersPage({ currentUser }) {
       <div className="card">
         <div className="card-header" style={{ gap: 10, flexWrap: "wrap" }}>
           <div className="search-box">
-            <span className="search-icon">ðŸ”</span>
+            <span className="search-icon">🔍</span>
             <input placeholder="Buscar usuários..." value={search}
               onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
@@ -3201,7 +3201,7 @@ function UsersPage({ currentUser }) {
                       </span>
                     </td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)" }}>
-                      {u.last_login_at ? new Date(u.last_login_at).toLocaleString("pt-BR") : "—”"}
+                      {u.last_login_at ? new Date(u.last_login_at).toLocaleString("pt-BR") : "—"}
                     </td>
                     <td onClick={e => e.stopPropagation()}>
                       {canManage && u.id !== currentUser?.id && (
@@ -3210,10 +3210,10 @@ function UsersPage({ currentUser }) {
                           <button className="btn btn-ghost btn-sm btn-icon"
                             onClick={() => toggleActive(u)}
                             title={u.is_active ? "Desativar" : "Ativar"}>
-                            {u.is_active ? "ðŸ”’" : "ðŸ”“"}
+                            {u.is_active ? "🔍'" : "🔄"}
                           </button>
                           <button className="btn btn-ghost btn-sm btn-icon"
-                            onClick={() => revokeTokens(u)} title="Revogar sessões">âŒ«</button>
+                            onClick={() => revokeTokens(u)} title="Revogar sessões">🔑</button>
                           {canDelete && <button className="btn btn-danger btn-sm btn-icon"
                             onClick={() => setConfirm(u)} title="Remover">🗑</button>}
                         </div>
@@ -3268,7 +3268,7 @@ function AuditLogPage() {
       <div className="card">
         <div className="card-header" style={{ gap: 10 }}>
           <div className="search-box">
-            <span className="search-icon">ðŸ”</span>
+            <span className="search-icon">🔍</span>
             <input placeholder="Filtrar por ação..." value={action}
               onChange={e => { setAction(e.target.value); setPage(1); }} />
           </div>
@@ -3279,7 +3279,7 @@ function AuditLogPage() {
 
         {loading ? <div className="loading-center"><div className="spinner" /></div> :
         data.items.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon">ðŸ“‹</div><div className="empty-text">Nenhum log encontrado</div></div>
+          <div className="empty-state"><div className="empty-icon">📄‹</div><div className="empty-text">Nenhum log encontrado</div></div>
         ) : (
           <div className="table-wrapper">
             <table>
@@ -3288,7 +3288,7 @@ function AuditLogPage() {
                 {data.items.map((l, i) => (
                   <tr key={i}>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)", whiteSpace: "nowrap" }}>
-                      {l.created_at ? new Date(l.created_at).toLocaleString("pt-BR") : "—”"}
+                      {l.created_at ? new Date(l.created_at).toLocaleString("pt-BR") : "—"}
                     </td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11 }}>
                       {l.user_id ? `#${l.user_id}` : <span style={{ color: "var(--muted)" }}>sistema</span>}
@@ -3300,10 +3300,10 @@ function AuditLogPage() {
                       </span>
                     </td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)" }}>
-                      {l.resource ? `${l.resource}${l.resource_id ? ` #${l.resource_id}` : ""}` : "—”"}
+                      {l.resource ? `${l.resource}${l.resource_id ? ` #${l.resource_id}` : ""}` : "—"}
                     </td>
                     <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)" }}>
-                      {l.ip_address || "—”"}
+                      {l.ip_address || "—"}
                     </td>
                   </tr>
                 ))}
@@ -3340,7 +3340,7 @@ function WebhooksPage() {
   const testHook = async (wh) => {
     try {
       const r = await api.post(`/webhooks/${wh.id}/test`, null);
-      toast.success(`Teste enviado —” ${r.success ? `âœ“ ${r.status_code}` : `✗ ${r.status_code||"sem resposta"}`} (${r.duration_ms}ms)`);
+      toast.success(`Teste enviado — ${r.success ? `âœ" ${r.status_code}` : `✗ ${r.status_code||"sem resposta"}`} (${r.duration_ms}ms)`);
     } catch(err) { toast.error(err.message); }
   };
 
@@ -3370,10 +3370,10 @@ function WebhooksPage() {
 
       {/* Logs modal */}
       {logs && (
-        <Modal title={`Logs —” ${logs.webhook.name}`} onClose={() => setLogs(null)} size="modal-lg"
+        <Modal title={`Logs — ${logs.webhook.name}`} onClose={() => setLogs(null)} size="modal-lg"
           footer={<button className="btn btn-ghost" onClick={() => setLogs(null)}>Fechar</button>}>
           {logs.items.length === 0 ? (
-            <div className="empty-state"><div className="empty-icon">ðŸ“‹</div><div className="empty-text">Nenhum log</div></div>
+            <div className="empty-state"><div className="empty-icon">📄‹</div><div className="empty-text">Nenhum log</div></div>
           ) : (
             <div className="table-wrapper" style={{ maxHeight: 400 }}>
               <table>
@@ -3381,15 +3381,15 @@ function WebhooksPage() {
                 <tbody>
                   {logs.items.map(l => (
                     <tr key={l.id}>
-                      <td style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, whiteSpace: "nowrap" }}>{l.created_at ? new Date(l.created_at).toLocaleString("pt-BR") : "—”"}</td>
+                      <td style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, whiteSpace: "nowrap" }}>{l.created_at ? new Date(l.created_at).toLocaleString("pt-BR") : "—"}</td>
                       <td><span style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: EVENT_COLORS[l.event] || "var(--muted)" }}>{l.event}</span></td>
                       <td style={{ textAlign: "center" }}>
                         <span style={{ color: l.success ? "var(--success)" : "var(--danger)", fontFamily: "'DM Mono',monospace", fontSize: 11 }}>
-                          {l.success ? "âœ“" : "✗"} {l.status_code || "—”"}
+                          {l.success ? "✓" : "✗"} {l.status_code || "—"}
                         </span>
                       </td>
-                      <td style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: "var(--muted)", textAlign: "center" }}>{l.duration_ms ? `${l.duration_ms}ms` : "—”"}</td>
-                      <td style={{ fontSize: 11, color: "var(--muted)", maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.response || "—”"}</td>
+                      <td style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: "var(--muted)", textAlign: "center" }}>{l.duration_ms ? `${l.duration_ms}ms` : "—"}</td>
+                      <td style={{ fontSize: 11, color: "var(--muted)", maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.response || "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -3415,7 +3415,7 @@ function WebhooksPage() {
         </div>
         {loading ? <div className="loading-center"><div className="spinner" /></div> :
         data.items.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon">ðŸ””</div><div className="empty-text">Nenhum webhook configurado</div>
+          <div className="empty-state"><div className="empty-icon">🔄</div><div className="empty-text">Nenhum webhook configurado</div>
             <button className="btn btn-primary btn-sm" onClick={() => setModal("new")}>+ Criar Webhook</button></div>
         ) : (
           <div className="table-wrapper">
@@ -3441,7 +3441,7 @@ function WebhooksPage() {
                     <td>
                       <div style={{ display: "flex", gap: 4 }}>
                         <button className="btn btn-ghost btn-sm btn-icon" onClick={() => testHook(wh)} title="Testar">⚡</button>
-                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => loadLogs(wh)} title="Ver logs">ðŸ“‹</button>
+                        <button className="btn btn-ghost btn-sm btn-icon" onClick={() => loadLogs(wh)} title="Ver logs">📄</button>
                         <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setModal(wh)} title="Editar">✏</button>
                         <button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(wh)} title="Remover">🗑</button>
                       </div>
@@ -3502,7 +3502,7 @@ function WebhookForm({ initial = {}, onClose, onSave }) {
         <div className="form-group"><label>Secret (opcional)</label><input type="password" value={form.secret} onChange={e => setForm(f=>({...f,secret:e.target.value}))} placeholder="Deixe em branco para não alterar" /></div>
         <div className="form-group"><label>Agência (opcional)</label>
           <select value={form.agency_id} onChange={e => setForm(f=>({...f,agency_id:e.target.value}))}>
-            <option value="">—” Todas —”</option>
+            <option value="">— Todas —</option>
             {allAgencies.map(a => <option key={a.id} value={String(a.id)}>{a.name}</option>)}
           </select></div>
         <div className="form-group"><label>Status</label>
@@ -3559,7 +3559,7 @@ function StatsPage() {
       <div className="card" style={{ marginBottom: 20 }}>
         <div className="card-header" style={{ gap: 10, flexWrap: "wrap" }}>
           <select style={{ width: 220 }} value={selAgency} onChange={e => setSelAgency(e.target.value)}>
-            <option value="">—” Selecionar agência —”</option>
+            <option value="">— Selecionar agência —</option>
             {agencies.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={{ fontFamily: "'DM Mono',monospace", fontSize: 12 }} />
@@ -3570,7 +3570,7 @@ function StatsPage() {
       </div>
 
       {!selAgency ? (
-        <div className="empty-state"><div className="empty-icon">ðŸ“ˆ</div><div className="empty-text">Selecione uma agência para ver as estatísticas</div></div>
+        <div className="empty-state"><div className="empty-icon">📄ˆ</div><div className="empty-text">Selecione uma agência para ver as estatísticas</div></div>
       ) : loading ? (
         <div className="loading-center"><div className="spinner" /></div>
       ) : !stats ? null : (
@@ -3579,13 +3579,13 @@ function StatsPage() {
           <div className="stats-grid" style={{ gridTemplateColumns: "repeat(4,1fr)", marginBottom: 20 }}>
             {[
               { label: "Clientes",          val: stats.clients?.total,             icon: "👤", color: "var(--info)" },
-              { label: "Campanhas Ativas",  val: stats.campaigns?.active,          icon: "ðŸ“¢", color: "var(--success)" },
-              { label: "Total Inserções",   val: fmt.num(stats.insertions?.total), icon: "ðŸ“Š", color: "var(--accent)" },
-              { label: "Armazenamento",     val: `${stats.media?.total_mb} MB`,    icon: "ðŸ’¾", color: "var(--warning)" },
+              { label: "Campanhas Ativas",  val: stats.campaigns?.active,          icon: "📢", color: "var(--success)" },
+              { label: "Total Inserções",   val: fmt.num(stats.insertions?.total), icon: "📄", color: "var(--accent)" },
+              { label: "Armazenamento",     val: `${stats.media?.total_mb} MB`,    icon: "🔍", color: "var(--warning)" },
             ].map(s => (
               <div key={s.label} className="card" style={{ padding: "16px 20px", textAlign: "center" }}>
                 <div style={{ fontSize: 24, marginBottom: 6 }}>{s.icon}</div>
-                <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 900, fontSize: 28, color: s.color }}>{s.val ?? "—”"}</div>
+                <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 900, fontSize: 28, color: s.color }}>{s.val ?? "—"}</div>
                 <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: "var(--muted)", letterSpacing: 1 }}>{s.label}</div>
               </div>
             ))}
@@ -3594,10 +3594,10 @@ function StatsPage() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 20 }}>
             {/* Gráfico de inserções diárias */}
             <div className="card">
-              <div className="card-header"><span className="card-title">Inserções Diárias —” últimos 30 dias</span></div>
+              <div className="card-header"><span className="card-title">Inserções Diárias — últimos 30 dias</span></div>
               <div style={{ padding: "0 20px 20px" }}>
                 {chartData.length === 0 ? (
-                  <div className="empty-state"><div className="empty-icon">ðŸ“Š</div><div className="empty-text">Sem dados de inserção no período</div></div>
+                  <div className="empty-state"><div className="empty-icon">📄</div><div className="empty-text">Sem dados de inserção no período</div></div>
                 ) : (
                   <ResponsiveContainer width="100%" height={220}>
                     <BarChart data={chartData}>
@@ -3616,7 +3616,7 @@ function StatsPage() {
             <div className="card">
               <div className="card-header"><span className="card-title">Top Campanhas</span></div>
               {!stats.top_campaigns?.length ? (
-                <div className="empty-state"><div className="empty-icon">ðŸ“¢</div><div className="empty-text">Sem campanhas</div></div>
+                <div className="empty-state"><div className="empty-icon">📢</div><div className="empty-text">Sem campanhas</div></div>
               ) : (
                 <div style={{ padding: "0 0 12px" }}>
                   {stats.top_campaigns.map((c, i) => (
@@ -3667,16 +3667,16 @@ const ALL_PAGES = [
   { key: "dashboard",  label: "Dashboard",     icon: "💡",  roles: null },
   { key: "agencies",   label: "Agências",      icon: "🏢", roles: null },
   { key: "clients",    label: "Clientes",      icon: "👤", roles: null },
-  { key: "campaigns",  label: "Campanhas",     icon: "ðŸ“¢", roles: null },
+  { key: "campaigns",  label: "Campanhas",     icon: "📢", roles: null },
   { key: "playlists",  label: "Playlists",     icon: "🎵", roles: null },
   { key: "players",    label: "Players",       icon: "📥", roles: ["superadmin","admin","operator"] },
   { key: "media",      label: "Mídias",        icon: "🎬", roles: null },
-  { key: "insertions", label: "Inserções",     icon: "ðŸ“Š", roles: null },
-  { key: "stats",      label: "Estatísticas",  icon: "ðŸ“ˆ", roles: null },
-  { key: "webhooks",    label: "Webhooks",      icon: "ðŸ””", roles: ["superadmin","admin","operator"] },
-  { key: "playlistlogs", label: "Logs Playlist", icon: "ðŸ“Š", roles: ["superadmin","admin","operator"] },
+  { key: "insertions", label: "Inserções",     icon: "📊", roles: null },
+  { key: "stats",      label: "Estatísticas",  icon: "📈", roles: null },
+  { key: "webhooks",    label: "Webhooks",      icon: "🔔", roles: ["superadmin","admin","operator"] },
+  { key: "playlistlogs", label: "Logs Playlist", icon: "📊", roles: ["superadmin","admin","operator"] },
   { key: "users",      label: "Usuários",      icon: "👥", roles: ["superadmin","admin"] },
-  { key: "auditlog",   label: "Auditoria",     icon: "ðŸ“‹", roles: ["superadmin","admin"] },
+  { key: "auditlog",   label: "Auditoria",     icon: "📎", roles: ["superadmin","admin"] },
   { key: "settings",   label: "Configurações", icon: "⚙", roles: null },
 ];
 
@@ -3781,7 +3781,7 @@ export default function App() {
     saveSession(s);
   }
 
-  // ── Se não tem sessão ↻’ tela de login ────────────────────
+  // ── Se não tem sessão ↻' tela de login ────────────────────
   if (!session) {
     return (
       <>
@@ -3789,7 +3789,7 @@ export default function App() {
         <div className="toast-container">
           {toasts.map(t => (
             <div key={t.id} className={`toast ${t.type}`}>
-              <span>{t.type === "success" ? "âœ“" : t.type === "error" ? "❌" : "â„¹"}</span>
+              <span>{t.type === "success" ? "✓" : t.type === "error" ? "❌" : "ℹ"}</span>
               {t.msg}
             </div>
           ))}
@@ -3822,7 +3822,7 @@ export default function App() {
       <div className="toast-container">
         {toasts.map(t => (
           <div key={t.id} className={`toast ${t.type}`}>
-            <span>{t.type === "success" ? "âœ“" : t.type === "error" ? "❌" : "â„¹"}</span>
+            <span>{t.type === "success" ? "✓" : t.type === "error" ? "❌" : "ℹ"}</span>
             {t.msg}
           </div>
         ))}
@@ -3890,7 +3890,7 @@ export default function App() {
                 )}
                 {canAdmin && (
                   <div className="user-dropdown-item" onClick={() => { setPage("auditlog"); setShowDrop(false); }}>
-                    <span>ðŸ“‹</span> Log de Auditoria
+                    <span>📄</span> Log de Auditoria
                   </div>
                 )}
                 <div className="user-dropdown-sep" />
