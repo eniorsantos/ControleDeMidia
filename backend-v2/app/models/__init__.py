@@ -380,7 +380,7 @@ class Campaign(Base):
 
     agency      = relationship("Agency",       back_populates="campaigns")
     client      = relationship("Client",       back_populates="campaigns")
-    media_files = relationship("MediaFile",    back_populates="campaign", cascade="all, delete-orphan")
+    media_files = relationship("MediaFile",    back_populates="campaign")
     insertions  = relationship("InsertionLog", back_populates="campaign", cascade="all, delete-orphan")
 
 
@@ -392,7 +392,7 @@ class MediaFile(Base):
     __tablename__ = "media_files"
 
     id                = Column(Integer, primary_key=True, index=True)
-    campaign_id       = Column(Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False)
+    campaign_id       = Column(Integer, ForeignKey("campaigns.id", ondelete="SET NULL"), nullable=True)
     original_name     = Column(String(500),  nullable=False)
     stored_name       = Column(String(500),  nullable=False, unique=True)
     file_path         = Column(String(1000), nullable=False)
@@ -412,6 +412,7 @@ class MediaFile(Base):
 
     campaign          = relationship("Campaign", back_populates="media_files")
     transcodes        = relationship("MediaTranscode", back_populates="media_file", cascade="all, delete-orphan")
+    playlist_items    = relationship("PlaylistItem", back_populates="media_file", passive_deletes=True)
 
 
 # ─────────────────────────────────────────────
@@ -504,6 +505,7 @@ class Playlist(Base):
         back_populates="playlist",
         cascade="all, delete-orphan",
         order_by="PlaylistItem.position",
+        passive_deletes=True,
     )
 
 
@@ -524,7 +526,7 @@ class PlaylistItem(Base):
     )
 
     playlist   = relationship("Playlist",  back_populates="items")
-    media_file = relationship("MediaFile", backref="playlist_items")
+    media_file = relationship("MediaFile", back_populates="playlist_items")
 
 
 # ─────────────────────────────────────────────

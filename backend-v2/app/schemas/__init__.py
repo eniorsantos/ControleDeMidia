@@ -175,7 +175,7 @@ class CampaignDetail(CampaignResponse):
 # ══════════════════════════════════════════════════════
 
 class MediaFileBase(BaseModel):
-    campaign_id:      int
+    campaign_id:      Optional[int] = None
     media_type:       MediaType
     resolution:       Optional[VideoResolution] = None
     resolution_custom:Optional[str]             = Field(None, max_length=50)
@@ -200,6 +200,7 @@ class MediaFileUpdate(BaseModel):
     resolution:       Optional[VideoResolution] = None
     resolution_custom:Optional[str]             = Field(None, max_length=50)
     is_active:        Optional[bool]            = None
+    campaign_id:      Optional[int]             = None
 
 
 # ─────────────────────────────────────────────────────────────
