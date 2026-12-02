@@ -254,7 +254,7 @@ async def get_playlist(playlist_id: int, db: AsyncSession = Depends(get_db)):
 @router.patch("/{playlist_id}", response_model=PlaylistResponse,
               dependencies=[Depends(require_playlist_update)])
 async def update_playlist(playlist_id: int, payload: PlaylistUpdate, db: AsyncSession = Depends(get_db)):
-    pl = await _by_id(db, playlist_id)
+    pl = await _by_id(db, playlist_id, with_items=True)
     data = payload.model_dump(exclude_unset=True)
     if "slug" in data:
         new_slug = _slug(data["slug"])
