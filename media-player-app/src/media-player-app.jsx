@@ -1580,6 +1580,97 @@ select.inp.pl-sel:focus{border-color:var(--neon3);box-shadow:0 0 0 2px #b060ff15
 
 /* ── CACHE BADGE ──────────────────────────────────────────── */
 .cache-badge{position:absolute;top:4px;right:24px;z-index:3;font-size:10px;color:var(--green);text-shadow:0 0 4px var(--green);background:rgba(0,0,0,.6);border:1px solid var(--green);padding:1px 4px;border-radius:3px;animation:pulse 1.5s ease-in-out infinite}
+
+/* ── FLEX LAYOUTS — Layouts com zonas de tamanhos variados ─── */
+.flex-stage{width:100%;height:100%;display:grid;background:#000;gap:2px;overflow:hidden;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.flex-stage.flex-off{grid-template-columns:1fr;grid-template-rows:1fr}
+/* main-side: hero 2x2 top-left, 2 small right stacked */
+.flex-stage.flex-main-side{grid-template-areas:"main main side1" "main main side2" "main main side2";}
+.flex-stage.flex-main-side .zone-main{grid-area:main}
+.flex-stage.flex-main-side .zone-side1{grid-area:side1}
+.flex-stage.flex-main-side .zone-side2{grid-area:side2}
+/* left-stack: main left 2x2, 2 small right stacked */
+.flex-stage.flex-left-stack{grid-template-areas:"left r1" "left r2" "left r2";}
+.flex-stage.flex-left-stack .zone-left{grid-area:left}
+.flex-stage.flex-left-stack .zone-r1{grid-area:r1}
+.flex-stage.flex-left-stack .zone-r2{grid-area:r2}
+/* top-bottom: top full width, 3 bottom */
+.flex-stage.flex-top-bottom{grid-template-areas:"top top top" "bot1 bot2 bot3" "bot1 bot2 bot3";}
+.flex-stage.flex-top-bottom .zone-top{grid-area:top}
+.flex-stage.flex-top-bottom .zone-bot1{grid-area:bot1}
+.flex-stage.flex-top-bottom .zone-bot2{grid-area:bot2}
+.flex-stage.flex-top-bottom .zone-bot3{grid-area:bot3}
+/* quad-split: 4 equal quadrants */
+.flex-stage.flex-quad{grid-template-areas:"tl tr" "bl br"; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;}
+.flex-stage.flex-quad .zone-tl{grid-area:tl}
+.flex-stage.flex-quad .zone-tr{grid-area:tr}
+.flex-stage.flex-quad .zone-bl{grid-area:bl}
+.flex-stage.flex-quad .zone-br{grid-area:br}
+/* hero-3: hero 2x2, 3 small right */
+.flex-stage.flex-hero-3{grid-template-areas:"hero hero s1" "hero hero s2" "hero hero s3";}
+.flex-stage.flex-hero-3 .zone-hero{grid-area:hero}
+.flex-stage.flex-hero-3 .zone-s1{grid-area:s1}
+.flex-stage.flex-hero-3 .zone-s2{grid-area:s2}
+.flex-stage.flex-hero-3 .zone-s3{grid-area:s3}
+/* video-wall: 3 horizontal bands */
+.flex-stage.flex-video-wall{grid-template-areas:"c1 c1" "c2 c2" "c3 c3"; grid-template-rows:1fr 1fr 1fr;}
+.flex-stage.flex-video-wall .zone-c1{grid-area:c1}
+.flex-stage.flex-video-wall .zone-c2{grid-area:c2}
+.flex-stage.flex-video-wall .zone-c3{grid-area:c3}
+/* portrait-main: main landscape 2x3, 3 portrait right */
+.flex-stage.flex-portrait-main{grid-template-areas:"main p1" "main p2" "main p3"; grid-template-columns:2fr 1fr; grid-template-rows:1fr 1fr 1fr;}
+.flex-stage.flex-portrait-main .zone-main{grid-area:main}
+.flex-stage.flex-portrait-main .zone-p1{grid-area:p1}
+.flex-stage.flex-portrait-main .zone-p2{grid-area:p2}
+.flex-stage.flex-portrait-main .zone-p3{grid-area:p3}
+
+.flex-cell{position:relative;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;border:1px solid var(--b1)}
+.flex-cell img,.flex-cell video,.flex-cell iframe{width:100%;height:100%;object-fit:contain;display:block}
+.flex-cell-lbl{position:absolute;top:4px;left:6px;z-index:2;font-family:'Share Tech Mono',monospace;font-size:8px;color:#ffffff50;letter-spacing:1px;pointer-events:none}
+.flex-cell-timer{position:absolute;bottom:5px;right:7px;z-index:2;font-family:'Orbitron',monospace;font-size:9px;color:#ffffff80;background:#00000060;padding:1px 5px;border-radius:3px;pointer-events:none}
+.flex-cell-empty{display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:9px;color:#ffffff20;letter-spacing:1px}
+.flex-layout-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+.flex-layout-btn{padding:7px 2px;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--rsm);color:var(--muted2);cursor:pointer;text-align:center;transition:all .15s;font-size:12px;line-height:1.4}
+.flex-layout-btn:hover{border-color:var(--b3);color:var(--text)}
+.flex-layout-btn.active{border-color:var(--neon);color:var(--neon);background:#00f5c40c}
+.flex-layout-sub{font-family:'Share Tech Mono',monospace;font-size:7px;display:block;margin-top:2px}
+
+/* ── CUSTOM LAYOUT — Layout personalizado com zonas absolutas ─── */
+.custom-stage{position:relative;width:100%;height:100%;background:#000;overflow:hidden}
+.custom-cell{position:absolute;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;border:1px solid var(--b1);box-sizing:border-box}
+.custom-cell img,.custom-cell video,.custom-cell iframe{width:100%;height:100%;object-fit:contain;display:block}
+.custom-cell-lbl{position:absolute;top:4px;left:6px;z-index:2;font-family:'Share Tech Mono',monospace;font-size:8px;color:#ffffff50;letter-spacing:1px;pointer-events:none}
+.custom-cell-timer{position:absolute;bottom:5px;right:7px;z-index:2;font-family:'Orbitron',monospace;font-size:9px;color:#ffffff80;background:#00000060;padding:1px 5px;border-radius:3px;pointer-events:none}
+.custom-cell-empty{display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:9px;color:#ffffff20;letter-spacing:1px}
+
+/* Zone editor in sidebar */
+.zone-editor{position:relative;background:#000;border:1px solid var(--b2);border-radius:var(--rsm);overflow:hidden}
+.zone-editor-canvas{position:relative;width:100%;aspect-ratio:16/9;background:#111}
+.zone-editor-zone{position:absolute;background:rgba(0,245,196,0.1);border:2px solid var(--neon);box-sizing:border-box;cursor:move;min-width:40px;min-height:30px;display:flex;align-items:center;justify-content:center}
+.zone-editor-zone.selected{border-color:var(--amber);background:rgba(255,180,0,0.15)}
+.zone-editor-zone-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--neon);pointer-events:none;z-index:10}
+.zone-editor-handle{position:absolute;width:10px;height:10px;background:var(--neon);border:1px solid #000;border-radius:2px;opacity:0;transition:opacity .2s}
+.zone-editor-zone:hover .zone-editor-handle,.zone-editor-zone.selected .zone-editor-handle{opacity:1}
+.zone-editor-handle.tl{top:-5px;left:-5px;cursor:nwse-resize}
+.zone-editor-handle.tr{top:-5px;right:-5px;cursor:nesw-resize}
+.zone-editor-handle.bl{bottom:-5px;left:-5px;cursor:nesw-resize}
+.zone-editor-handle.br{bottom:-5px;right:-5px;cursor:nwse-resize}
+.zone-list{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.zone-list-item{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--rsm);font-size:11px}
+.zone-list-item.selected{border-color:var(--amber);background:#b060ff0c}
+.zone-list-color{width:12px;height:12px;border-radius:2px;flex-shrink:0}
+.zone-list-info{flex:1;min-width:0;display:flex;flex-direction:column}
+.zone-list-name{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zone-list-pos{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted2)}
+.zone-list-fit{font-size:9px;padding:1px 4px;background:var(--bg4);border-radius:3px;color:var(--muted3)}
+.zone-list-del{background:none;border:none;color:var(--muted2);cursor:pointer;padding:2px;font-size:12px}
+.zone-list-del:hover{color:var(--red)}
+.zone-form{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--b1)}
+.zone-form-full{grid-column:1/-1}
+.zone-preview{margin-top:8px;border:1px solid var(--b2);border-radius:var(--rsm);overflow:hidden;background:#000}
+.zone-preview-canvas{width:100%;aspect-ratio:16/9;background:#111;position:relative}
+.zone-preview-zone{position:absolute;background:rgba(0,245,196,0.1);border:1px dashed var(--neon);box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.zone-preview-label{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--neon);opacity:.7}
 `;
 
 
@@ -1644,14 +1735,64 @@ function LoginScreen({ apiInput, setApiInput, onLogin }) {
 // ──────────────────────────────────────────────────────────────
 // GRID LAYOUTS
 // ──────────────────────────────────────────────────────────────
+// ──────────────────────────────────────────────────────────────
+// GRID LAYOUTS — Grade multi-zona (slots de tamanho igual)
+// ──────────────────────────────────────────────────────────────
 const GRID_LAYOUTS = [
-  { key:"off",  ico:"░",  sub:"OFF",   cls:"g1x1",  slots:1 },
-  { key:"2x1",  ico:"▦",  sub:"2×1H",  cls:"g2x1",  slots:2 },
-  { key:"1x2",  ico:"▨",  sub:"1×2V",  cls:"g1x2",  slots:2 },
-  { key:"2x2",  ico:"▩",  sub:"2×2",   cls:"g2x2",  slots:4 },
-  { key:"3x1",  ico:"▣",  sub:"3×1H",  cls:"g3x1",  slots:3 },
-  { key:"2x1b", ico:"⧉",  sub:"Big+1", cls:"g2x1b", slots:2 },
-  { key:"3x2",  ico:"▥",  sub:"3×2",   cls:"g3x2",  slots:6 },
+  { key:"off",   ico:"░",  sub:"OFF",    cls:"g1x1",   slots:1,  zones: [{cols:1, rows:1}] },
+  { key:"2x1",   ico:"▦",  sub:"2×1H",   cls:"g2x1",   slots:2,  zones: [{cols:1, rows:1}, {cols:1, rows:1}] },
+  { key:"1x2",   ico:"▨",  sub:"1×2V",   cls:"g1x2",   slots:2,  zones: [{cols:1, rows:1}, {cols:1, rows:1}] },
+  { key:"2x2",   ico:"▩",  sub:"2×2",    cls:"g2x2",   slots:4,  zones: [{cols:1, rows:1}, {cols:1, rows:1}, {cols:1, rows:1}, {cols:1, rows:1}] },
+  { key:"3x1",   ico:"▣",  sub:"3×1H",   cls:"g3x1",   slots:3,  zones: [{cols:1, rows:1}, {cols:1, rows:1}, {cols:1, rows:1}] },
+  { key:"2x1b",  ico:"⧉",  sub:"Big+1",  cls:"g2x1b",  slots:2,  zones: [{cols:2, rows:1}, {cols:1, rows:1}] },
+  { key:"3x2",   ico:"▥",  sub:"3×2",    cls:"g3x2",   slots:6,  zones: [{cols:1, rows:1}, {cols:1, rows:1}, {cols:1, rows:1}, {cols:1, rows:1}, {cols:1, rows:1}, {cols:1, rows:1}] },
+];
+
+// ──────────────────────────────────────────────────────────────
+// FLEX LAYOUTS — Layouts flexíveis com zonas de tamanhos diferentes
+// Cada zona define colSpan/rowSpan para criar áreas de tamanhos variados
+// ──────────────────────────────────────────────────────────────
+const FLEX_LAYOUTS = [
+  { key:"off",       ico:"░",  sub:"OFF",       cls:"flex-off",       zones: [] },
+  { key:"main-side", ico:"⬜",  sub:"Main+Side", cls:"flex-main-side", zones: [
+    { id:"main",  colSpan:2, rowSpan:2, label:"A" }, // 2/3 largura, 2/3 altura
+    { id:"side1", colSpan:1, rowSpan:1, label:"B" }, // 1/3 largura, 1/3 altura (topo direita)
+    { id:"side2", colSpan:1, rowSpan:1, label:"C" }, // 1/3 largura, 1/3 altura (baixo direita)
+  ]},
+  { key:"left-stack", ico:"📐", sub:"Left Stack", cls:"flex-left-stack", zones: [
+    { id:"left",  colSpan:2, rowSpan:2, label:"A" }, // 2/3 largura, altura total
+    { id:"r1",    colSpan:1, rowSpan:1, label:"B" }, // 1/3 largura, 1/2 altura
+    { id:"r2",    colSpan:1, rowSpan:1, label:"C" }, // 1/3 largura, 1/2 altura
+  ]},
+  { key:"top-bottom", ico:"📊", sub:"Top+Bottom", cls:"flex-top-bottom", zones: [
+    { id:"top",    colSpan:3, rowSpan:1, label:"A" }, // largura total, 1/3 altura
+    { id:"bot1",   colSpan:1, rowSpan:1, label:"B" }, // 1/3 largura, 1/3 altura
+    { id:"bot2",   colSpan:1, rowSpan:1, label:"C" },
+    { id:"bot3",   colSpan:1, rowSpan:1, label:"D" },
+  ]},
+  { key:"quad-split", ico:"⧉", sub:"Quad Split", cls:"flex-quad", zones: [
+    { id:"tl", colSpan:1, rowSpan:1, label:"A" }, // 4 quadrantes iguais
+    { id:"tr", colSpan:1, rowSpan:1, label:"B" },
+    { id:"bl", colSpan:1, rowSpan:1, label:"C" },
+    { id:"br", colSpan:1, rowSpan:1, label:"D" },
+  ]},
+  { key:"hero-3", ico:"🎬", sub:"Hero+3", cls:"flex-hero-3", zones: [
+    { id:"hero", colSpan:2, rowSpan:2, label:"A" }, // Hero grande (2x2)
+    { id:"s1",   colSpan:1, rowSpan:1, label:"B" }, // 3 pequenos ao lado
+    { id:"s2",   colSpan:1, rowSpan:1, label:"C" },
+    { id:"s3",   colSpan:1, rowSpan:1, label:"D" },
+  ]},
+  { key:"video-wall", ico:"🖥", sub:"Video Wall", cls:"flex-video-wall", zones: [
+    { id:"c1", colSpan:2, rowSpan:1, label:"A" }, // 3 zonas horizontais retangulares
+    { id:"c2", colSpan:2, rowSpan:1, label:"B" },
+    { id:"c3", colSpan:2, rowSpan:1, label:"C" },
+  ]},
+  { key:"portrait-main", ico:"📱", sub:"Portrait+Main", cls:"flex-portrait-main", zones: [
+    { id:"main", colSpan:2, rowSpan:3, label:"A" }, // Main paisagem (2/3 largura)
+    { id:"p1",   colSpan:1, rowSpan:1, label:"B" }, // 3 retratos empilhados (1/3 largura)
+    { id:"p2",   colSpan:1, rowSpan:1, label:"C" },
+    { id:"p3",   colSpan:1, rowSpan:1, label:"D" },
+  ]},
 ];
 
 // ──────────────────────────────────────────────────────────────
@@ -2265,10 +2406,480 @@ function SplitCell({media,apiBase,label,fitMode,isOnline}){
 }
 
 // ──────────────────────────────────────────────────────────────
+// FLEX LAYOUT CELL — Para layouts com zonas de tamanhos variados
+// ──────────────────────────────────────────────────────────────
+function FlexCell({media,apiBase,label,fitMode,showTimer,itemSecs,isOnline,zoneStyle}){
+  const [timeLeft, setTimeLeft] = useState(itemSecs || 0);
+  const { url, isCached } = useMediaUrl(media, apiBase, isOnline);
+
+  useEffect(() => {
+    if (!showTimer || !itemSecs) return;
+    setTimeLeft(itemSecs);
+    const t = setInterval(() => setTimeLeft(s => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(t);
+  }, [media?.id, itemSecs, showTimer]);
+
+  if (!media) {
+    return (
+      <div className="flex-cell" style={zoneStyle}>
+        <div className="flex-cell-empty">SLOT VAZIO</div>
+        <div className="flex-cell-lbl">{label}</div>
+      </div>
+    );
+  }
+
+  if (!url) {
+    return (
+      <div className="flex-cell" style={zoneStyle}>
+        <div className="flex-cell-empty">CARREGANDO...</div>
+        <div className="flex-cell-lbl">{label}</div>
+      </div>
+    );
+  }
+
+  const isHTML = media.media_type === "html" || media.original_name?.endsWith(".html");
+
+  return (
+    <div className="flex-cell" style={zoneStyle}>
+      <div className="flex-cell-lbl">{label}</div>
+      {isCached && <div className="cache-badge" title="Offline cache">◈</div>}
+      {isHTML ? (
+        <>
+          <iframe src={url} title={media.original_name} sandbox="allow-scripts allow-same-origin" style={{width:"100%",height:"100%",border:"none",background:"#000"}} />
+          <div className="html-badge">HTML</div>
+        </>
+      ) : media.media_type === "video" ? (
+        <video src={url} autoPlay muted loop playsInline crossOrigin="anonymous" style={{objectFit: fitMode, width:"100%", height:"100%"}} />
+      ) : (
+        <img src={url} alt={media.original_name} style={{objectFit: fitMode, width:"100%", height:"100%"}} />
+      )}
+      {showTimer && itemSecs > 0 && (
+        <div className="flex-cell-timer">{timeLeft}s</div>
+      )}
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────────────────────────
+// CUSTOM LAYOUT CELL — Para layouts definidos pelo usuário
+// ──────────────────────────────────────────────────────────────
+function CustomCell({media, apiBase, label, fitMode, showTimer, itemSecs, isOnline, zoneStyle, zoneFitMode}){
+  const [timeLeft, setTimeLeft] = useState(itemSecs || 0);
+  const { url, isCached } = useMediaUrl(media, apiBase, isOnline);
+  const effectiveFitMode = zoneFitMode || fitMode;
+
+  useEffect(() => {
+    if (!showTimer || !itemSecs) return;
+    setTimeLeft(itemSecs);
+    const t = setInterval(() => setTimeLeft(s => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(t);
+  }, [media?.id, itemSecs, showTimer]);
+
+  if (!media) {
+    return (
+      <div className="custom-cell" style={zoneStyle}>
+        <div className="custom-cell-empty">VAZIO</div>
+        <div className="custom-cell-lbl">{label}</div>
+      </div>
+    );
+  }
+
+  if (!url) {
+    return (
+      <div className="custom-cell" style={zoneStyle}>
+        <div className="custom-cell-empty">CARREGANDO...</div>
+        <div className="custom-cell-lbl">{label}</div>
+      </div>
+    );
+  }
+
+  const isHTML = media.media_type === "html" || media.original_name?.endsWith(".html");
+
+  return (
+    <div className="custom-cell" style={zoneStyle}>
+      <div className="custom-cell-lbl">{label}</div>
+      {isCached && <div className="cache-badge" title="Offline cache">◈</div>}
+      {isHTML ? (
+        <>
+          <iframe src={url} title={media.original_name} sandbox="allow-scripts allow-same-origin" style={{width:"100%",height:"100%",border:"none",background:"#000"}} />
+          <div className="html-badge">HTML</div>
+        </>
+      ) : media.media_type === "video" ? (
+        <video src={url} autoPlay muted loop playsInline crossOrigin="anonymous" style={{objectFit: effectiveFitMode, width:"100%", height:"100%"}} />
+      ) : (
+        <img src={url} alt={media.original_name} style={{objectFit: effectiveFitMode, width:"100%", height:"100%"}} />
+      )}
+      {showTimer && itemSecs > 0 && (
+        <div className="custom-cell-timer">{timeLeft}s</div>
+      )}
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────────────────────────
+// CUSTOM LAYOUT EDITOR — Editor visual de zonas
+// ──────────────────────────────────────────────────────────────
+function CustomLayoutEditor({cfg, setCfg, mediaFiles, curIdx}) {
+  const [selectedZoneId, setSelectedZoneId] = useState(null);
+  const [editingName, setEditingName] = useState(cfg.customLayout?.name || "Meu Layout");
+  const [canvasRef, setCanvasRef] = useState(null);
+
+  const zones = cfg.customLayout?.zones || [];
+  const zoneColors = ["#00f5c4", "#b060ff", "#ffb400", "#ff4444", "#44aaff", "#00ff88", "#ff88ff", "#88ffff"];
+
+  // Adicionar nova zona
+  const addZone = () => {
+    const newZone = {
+      id: `zone_${Date.now()}`,
+      label: String.fromCharCode(65 + zones.length),
+      x: 10 + (zones.length % 3) * 30,
+      y: 10 + Math.floor(zones.length / 3) * 30,
+      w: 30,
+      h: 30,
+      fitMode: cfg.fitMode,
+    };
+    setCfg(c => ({
+      ...c,
+      customLayout: {
+        name: editingName,
+        zones: [...zones, newZone],
+      },
+      flexLayout: "off",
+      gridLayout: "off",
+      splitLayout: "off",
+    }));
+    setSelectedZoneId(newZone.id);
+  };
+
+  // Atualizar zona
+  const updateZone = (zoneId, updates) => {
+    setCfg(c => ({
+      ...c,
+      customLayout: c.customLayout ? {
+        ...c.customLayout,
+        name: editingName,
+        zones: c.customLayout.zones.map(z => z.id === zoneId ? { ...z, ...updates } : z),
+      } : null,
+    }));
+  };
+
+  // Remover zona
+  const removeZone = (zoneId) => {
+    setCfg(c => ({
+      ...c,
+      customLayout: c.customLayout ? {
+        ...c.customLayout,
+        name: editingName,
+        zones: c.customLayout.zones.filter(z => z.id !== zoneId),
+      } : null,
+    }));
+    if (selectedZoneId === zoneId) setSelectedZoneId(null);
+  };
+
+  // Limpar layout
+  const clearLayout = () => {
+    setCfg(c => ({ ...c, customLayout: null }));
+    setSelectedZoneId(null);
+  };
+
+  // Duplicar zona
+  const duplicateZone = (zone) => {
+    const newZone = {
+      ...zone,
+      id: `zone_${Date.now()}`,
+      label: String.fromCharCode(65 + zones.length),
+      x: Math.min(zone.x + 5, 65),
+      y: Math.min(zone.y + 5, 65),
+    };
+    setCfg(c => ({
+      ...c,
+      customLayout: {
+        name: editingName,
+        zones: [...zones, newZone],
+      },
+      flexLayout: "off",
+      gridLayout: "off",
+      splitLayout: "off",
+    }));
+  };
+
+  // Presets rápidos
+  const applyPreset = (presetZones) => {
+    setCfg(c => ({
+      ...c,
+      customLayout: {
+        name: editingName,
+        zones: presetZones,
+      },
+      flexLayout: "off",
+      gridLayout: "off",
+      splitLayout: "off",
+    }));
+  };
+
+  // Converter layout flex para custom
+  const convertFlexToCustom = () => {
+    if (!cfg.flexLayout || cfg.flexLayout === "off") return;
+    const fl = FLEX_LAYOUTS.find(f => f.key === cfg.flexLayout);
+    if (!fl) return;
+    // Mapear grid areas para porcentagens (aproximado)
+    const zoneMap = {
+      main: {x:0, y:0, w:66, h:66}, side1: {x:66, y:0, w:34, h:50}, side2: {x:66, y:50, w:34, h:50},
+      left: {x:0, y:0, w:66, h:100}, r1: {x:66, y:0, w:34, h:50}, r2: {x:66, y:50, w:34, h:50},
+      top: {x:0, y:0, w:100, h:33}, bot1: {x:0, y:33, w:33, h:67}, bot2: {x:33, y:33, w:34, h:67}, bot3: {x:67, y:33, w:33, h:67},
+      tl: {x:0, y:0, w:50, h:50}, tr: {x:50, y:0, w:50, h:50}, bl: {x:0, y:50, w:50, h:50}, br: {x:50, y:50, w:50, h:50},
+      hero: {x:0, y:0, w:66, h:66}, s1: {x:66, y:0, w:34, h:33}, s2: {x:66, y:33, w:34, h:33}, s3: {x:66, y:66, w:34, h:34},
+      c1: {x:0, y:0, w:100, h:33}, c2: {x:0, y:33, w:100, h:34}, c3: {x:0, y:67, w:100, h:33},
+      p1: {x:66, y:0, w:34, h:33}, p2: {x:66, y:33, w:34, h:33}, p3: {x:66, y:66, w:34, h:34},
+    };
+    const zones = fl.zones.map((zone, i) => {
+      const pos = zoneMap[zone.id] || {x:0, y:0, w:25, h:25};
+      return {
+        id: `zone_${Date.now()}_${i}`,
+        label: zone.label,
+        x: pos.x,
+        y: pos.y,
+        w: pos.w,
+        h: pos.h,
+        fitMode: cfg.fitMode,
+      };
+    });
+    setCfg(c => ({
+      ...c,
+      customLayout: { name: `${fl.sub} (custom)`, zones },
+      flexLayout: "off",
+      gridLayout: "off",
+      splitLayout: "off",
+    }));
+  };
+
+  // Handle drag/resize
+  const handleMouseDown = (e, zone, handleType) => {
+    e.stopPropagation();
+    e.preventDefault();
+    setSelectedZoneId(zone.id);
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startZone = { ...zone };
+
+    const onMouseMove = (moveE) => {
+      const dx = ((moveE.clientX - startX) / (canvasRef?.offsetWidth || 1)) * 100;
+      const dy = ((moveE.clientY - startY) / (canvasRef?.offsetHeight || 1)) * 100;
+
+      let updates = {};
+      if (handleType === "move") {
+        updates.x = Math.max(0, Math.min(95, startZone.x + dx));
+        updates.y = Math.max(0, Math.min(95, startZone.y + dy));
+      } else if (handleType === "tl") {
+        updates.x = Math.max(0, Math.min(95, startZone.x + dx));
+        updates.y = Math.max(0, Math.min(95, startZone.y + dy));
+        updates.w = Math.max(5, Math.min(100 - updates.x, startZone.w - dx));
+        updates.h = Math.max(5, Math.min(100 - updates.y, startZone.h - dy));
+      } else if (handleType === "tr") {
+        updates.y = Math.max(0, Math.min(95, startZone.y + dy));
+        updates.w = Math.max(5, Math.min(100 - startZone.x, startZone.w + dx));
+        updates.h = Math.max(5, Math.min(100 - updates.y, startZone.h - dy));
+      } else if (handleType === "bl") {
+        updates.x = Math.max(0, Math.min(95, startZone.x + dx));
+        updates.w = Math.max(5, Math.min(100 - updates.x, startZone.w - dx));
+        updates.h = Math.max(5, Math.min(100 - startZone.y, startZone.h + dy));
+      } else if (handleType === "br") {
+        updates.w = Math.max(5, Math.min(100 - startZone.x, startZone.w + dx));
+        updates.h = Math.max(5, Math.min(100 - startZone.y, startZone.h + dy));
+      }
+      updateZone(zone.id, updates);
+    };
+
+    const onMouseUp = () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
+    };
+
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+  };
+
+  // Preview canvas
+  const renderPreview = () => (
+    <div className="zone-preview">
+      <div className="zone-preview-canvas" ref={setCanvasRef}>
+        {zones.map((zone, i) => (
+          <div
+            key={zone.id}
+            className={`zone-preview-zone${selectedZoneId === zone.id ? " selected" : ""}`}
+            style={{
+              left: `${zone.x}%`,
+              top: `${zone.y}%`,
+              width: `${zone.w}%`,
+              height: `${zone.h}%`,
+            }}
+            onClick={() => setSelectedZoneId(zone.id)}
+          >
+            <span className="zone-preview-label">{zone.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  if (!cfg.customLayout) {
+    return (
+      <div>
+        <div style={{display:"flex",gap:6,marginBottom:8,alignItems:"center"}}>
+          <input
+            className="inp"
+            style={{flex:1,fontSize:11}}
+            placeholder="Nome do layout..."
+            value={editingName}
+            onChange={e => setEditingName(e.target.value)}
+          />
+          <button className="btn btn-primary btn-sm" onClick={() => {
+            const newLayout = { name: editingName, zones: [] };
+            setCfg(c => ({ ...c, customLayout: newLayout, flexLayout: "off", gridLayout: "off", splitLayout: "off" }));
+          }}>
+            + CRIAR NOVO
+          </button>
+        </div>
+        {cfg.flexLayout !== "off" && (
+          <button className="btn btn-ghost btn-sm" onClick={convertFlexToCustom} style={{marginBottom:8}}>
+            📥 CONVERTER LAYOUT FLEX ATUAL
+          </button>
+        )}
+        <div style={{fontSize:9,color:"var(--muted3)",fontFamily:"'Share Tech Mono',monospace"}}>
+          Crie um layout personalizado definindo a área total (100%×100%) e subdividindo em zonas.
+          Cada zona pode ter tamanho, posição e modo de ajuste independentes.
+        </div>
+      </div>
+    );
+  }
+
+  const zone = zones.find(z => z.id === selectedZoneId);
+
+  return (
+    <div>
+      {/* Header */}
+      <div style={{display:"flex",gap:6,marginBottom:8,alignItems:"center",flexWrap:"wrap"}}>
+        <input
+          className="inp"
+          style={{flex:1,minWidth:120,fontSize:11}}
+          placeholder="Nome do layout..."
+          value={editingName}
+          onChange={e => setEditingName(e.target.value)}
+        />
+        <button className="btn btn-primary btn-sm" onClick={addZone} title="Adicionar zona">+ ZONA</button>
+        <button className="btn btn-ghost btn-sm" onClick={clearLayout} title="Limpar layout">🗑</button>
+        {cfg.flexLayout !== "off" && (
+          <button className="btn btn-ghost btn-sm" onClick={convertFlexToCustom} title="Converter layout flex atual">
+            📥 CONVERTER FLEX
+          </button>
+        )}
+      </div>
+
+      {/* Presets rápidos */}
+      <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:8}}>
+        <button className="pill" style={{fontSize:9,padding:"2px 6px"}} onClick={() => applyPreset([
+          {id:`z1`,label:"A",x:0,y:0,w:50,h:100,fitMode:cfg.fitMode},
+          {id:`z2`,label:"B",x:50,y:0,w:50,h:50,fitMode:cfg.fitMode},
+          {id:`z3`,label:"C",x:50,y:50,w:50,h:50,fitMode:cfg.fitMode},
+        ])}>📐 2-col</button>
+        <button className="pill" style={{fontSize:9,padding:"2px 6px"}} onClick={() => applyPreset([
+          {id:`z1`,label:"A",x:0,y:0,w:100,h:50,fitMode:cfg.fitMode},
+          {id:`z2`,label:"B",x:0,y:50,w:50,h:50,fitMode:cfg.fitMode},
+          {id:`z3`,label:"C",x:50,y:50,w:50,h:50,fitMode:cfg.fitMode},
+        ])}>📊 2-row</button>
+        <button className="pill" style={{fontSize:9,padding:"2px 6px"}} onClick={() => applyPreset([
+          {id:`z1`,label:"A",x:0,y:0,w:50,h:50,fitMode:cfg.fitMode},
+          {id:`z2`,label:"B",x:50,y:0,w:50,h:50,fitMode:cfg.fitMode},
+          {id:`z3`,label:"C",x:0,y:50,w:50,h:50,fitMode:cfg.fitMode},
+          {id:`z4`,label:"D",x:50,y:50,w:50,h:50,fitMode:cfg.fitMode},
+        ])}>⧉ 2×2</button>
+        <button className="pill" style={{fontSize:9,padding:"2px 6px"}} onClick={() => applyPreset([
+          {id:`z1`,label:"A",x:0,y:0,w:66,h:66,fitMode:cfg.fitMode},
+          {id:`z2`,label:"B",x:66,y:0,w:34,h:33,fitMode:cfg.fitMode},
+          {id:`z3`,label:"C",x:66,y:33,w:34,h:33,fitMode:cfg.fitMode},
+          {id:`z4`,label:"D",x:66,y:66,w:34,h:34,fitMode:cfg.fitMode},
+        ])}>🎬 Hero+3</button>
+        <button className="pill" style={{fontSize:9,padding:"2px 6px"}} onClick={() => applyPreset([
+          {id:`z1`,label:"A",x:0,y:0,w:100,h:33,fitMode:cfg.fitMode},
+          {id:`z2`,label:"B",x:0,y:33,w:100,h:34,fitMode:cfg.fitMode},
+          {id:`z3`,label:"C",x:0,y:67,w:100,h:33,fitMode:cfg.fitMode},
+        ])}>🖥 Video Wall</button>
+      </div>
+
+      {/* Preview visual */}
+      {renderPreview()}
+
+      {/* Lista de zonas */}
+      <div className="zone-list" style={{maxHeight:200,overflow:"auto"}}>
+        {zones.map((zone, i) => (
+          <div
+            key={zone.id}
+            className={`zone-list-item${selectedZoneId === zone.id ? " selected" : ""}`}
+            onClick={() => setSelectedZoneId(zone.id)}
+            style={{background: selectedZoneId === zone.id ? "rgba(255,180,0,0.1)" : "var(--bg3)", borderColor: selectedZoneId === zone.id ? "var(--amber)" : "var(--b2)"}}
+          >
+            <div className="zone-list-color" style={{background: zoneColors[i % zoneColors.length]}} />
+            <div className="zone-list-info">
+              <span className="zone-list-name">{zone.label} — {zone.w}%×{zone.h}% @ {zone.x}%,{zone.y}%</span>
+              <span className="zone-list-pos">fit: {zone.fitMode || cfg.fitMode}</span>
+            </div>
+            <span className="zone-list-fit">{zone.fitMode || cfg.fitMode}</span>
+            <button className="zone-list-del" onClick={e=>{e.stopPropagation();duplicateZone(zone);}} title="Duplicar">📋</button>
+            <button className="zone-list-del" onClick={e=>{e.stopPropagation();removeZone(zone.id);}} title="Remover">✕</button>
+          </div>
+        ))}
+      </div>
+
+      {/* Editor da zona selecionada */}
+      {zone && (
+        <div className="zone-form">
+          <div>
+            <label style={{fontSize:9,color:"var(--muted2)",display:"block",marginBottom:2}}>Rótulo (A-Z)</label>
+            <input className="inp" style={{fontSize:11}} value={zone.label} onChange={e => updateZone(zone.id, {label: e.target.value.toUpperCase().substring(0,1)})} maxLength={1} />
+          </div>
+          <div>
+            <label style={{fontSize:9,color:"var(--muted2)",display:"block",marginBottom:2}}>Ajuste</label>
+            <select className="inp" style={{fontSize:11}} value={zone.fitMode || cfg.fitMode} onChange={e => updateZone(zone.id, {fitMode: e.target.value})}>
+              {FIT_MODES.map(f => <option key={f.key} value={f.key}>{f.lbl}</option>)}
+            </select>
+          </div>
+          <div>
+            <label style={{fontSize:9,color:"var(--muted2)",display:"block",marginBottom:2}}>X (%)</label>
+            <input className="inp" type="number" min="0" max="95" step="1" style={{fontSize:11}} value={zone.x} onChange={e => updateZone(zone.id, {x: Math.max(0, Math.min(95, parseInt(e.target.value)||0))})} />
+          </div>
+          <div>
+            <label style={{fontSize:9,color:"var(--muted2)",display:"block",marginBottom:2}}>Y (%)</label>
+            <input className="inp" type="number" min="0" max="95" step="1" style={{fontSize:11}} value={zone.y} onChange={e => updateZone(zone.id, {y: Math.max(0, Math.min(95, parseInt(e.target.value)||0))})} />
+          </div>
+          <div>
+            <label style={{fontSize:9,color:"var(--muted2)",display:"block",marginBottom:2}}>Largura (%)</label>
+            <input className="inp" type="number" min="5" max="100" step="1" style={{fontSize:11}} value={zone.w} onChange={e => updateZone(zone.id, {w: Math.max(5, Math.min(100 - zone.x, parseInt(e.target.value)||5))})} />
+          </div>
+          <div>
+            <label style={{fontSize:9,color:"var(--muted2)",display:"block",marginBottom:2}}>Altura (%)</label>
+            <input className="inp" type="number" min="5" max="100" step="1" style={{fontSize:11}} value={zone.h} onChange={e => updateZone(zone.id, {h: Math.max(5, Math.min(100 - zone.y, parseInt(e.target.value)||5))})} />
+          </div>
+          <div className="zone-form-full" style={{display:"flex",gap:4,marginTop:4}}>
+            <button className="btn btn-ghost btn-sm" onClick={() => duplicateZone(zone)}>📋 Duplicar</button>
+            <button className="btn btn-danger btn-sm" onClick={() => removeZone(zone.id)}>🗑 Remover</button>
+          </div>
+        </div>
+      )}
+
+      {/* Dica de uso */}
+      <div style={{fontSize:9,color:"var(--muted3)",fontFamily:"'Share Tech Mono',monospace",marginTop:8,lineHeight:1.5}}>
+        💡 Clique numa zona no preview ou na lista para editar · Arraste as bordas para redimensionar · Área total = 100%×100% · Cada zona reproduz mídia independente da playlist
+      </div>
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────────────────────────
 // SIDEBAR PANELS
 // ──────────────────────────────────────────────────────────────
 
-function PanelPlayer({cfg,setCfg}){
+function PanelPlayer({cfg,setCfg,mediaFiles,curIdx}){
   return(
     <div className="sb-scroll">
       {/* Resolution */}
@@ -2421,6 +3032,36 @@ function PanelPlayer({cfg,setCfg}){
         {cfg.gridLayout!=="off"&&(
           <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:"var(--neon2)",marginTop:6}}>
             {GRID_LAYOUTS.find(g=>g.key===cfg.gridLayout)?.slots||1} slots ativos · cada slot reproduz mídias sequencialmente.
+          </div>
+        )}
+      </div>
+
+      {/* Layouts Flexíveis — zonas de tamanhos variados */}
+      <div className="sec">
+        <div className="sec-lbl">LAYOUTS FLEXÍVEIS</div>
+        <div className="flex-layout-grid">
+          {FLEX_LAYOUTS.map(fl=>(
+            <button key={fl.key}
+              className={`flex-layout-btn${cfg.flexLayout===fl.key?" active":""}`}
+              onClick={()=>setCfg(c=>({...c,flexLayout:fl.key,splitLayout:"off",gridLayout:"off"}))}>
+              {fl.ico}<span className="flex-layout-sub">{fl.sub}</span>
+            </button>
+          ))}
+        </div>
+        {cfg.flexLayout!=="off"&&(
+          <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:"var(--neon)",marginTop:6}}>
+            {FLEX_LAYOUTS.find(f=>f.key===cfg.flexLayout)?.zones?.length||0} zonas de tamanhos variados · cada zona reproduz mídia independente.
+          </div>
+        )}
+      </div>
+
+      {/* Layout Personalizado — Criar subdivisões da área total */}
+      <div className="sec">
+        <div className="sec-lbl">LAYOUT PERSONALIZADO</div>
+        <CustomLayoutEditor cfg={cfg} setCfg={setCfg} mediaFiles={mediaFiles} curIdx={curIdx} />
+        {cfg.customLayout && (
+          <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:"var(--green)",marginTop:6}}>
+            ✓ Layout ativo: "{cfg.customLayout.name}" · {cfg.customLayout.zones?.length||0} zonas · área total 100%×100%
           </div>
         )}
       </div>
@@ -2888,8 +3529,10 @@ const DEFAULT_CFG={
   overlayOn:false, overlayText:"", overlayPos:"BR", overlaySize:22,
   scanlines:true, vignette:true, pip:false, hudAlways:false,
   loop:true, shuffle:false, splitLayout:"off",
-  gridLayout:"off", kioskTimer:true, ntpSync:true,
+  gridLayout:"off", flexLayout:"off", kioskTimer:true, ntpSync:true,
   deviceId: getPersistedDeviceId(), // ID único do player (persistido)
+  // Layout personalizado: define área total + zonas customizadas
+  customLayout: null, // { name, zones: [{id, x, y, w, h, label, fitMode}] }
 };
 
 export default function App(){
@@ -3157,8 +3800,27 @@ export default function App(){
       if(e.key==="r"||e.key==="R")setShowReport(v=>!v);
       if(e.key==="b"||e.key==="B")setFadeBlack(v=>!v);
       if(e.key==="z"||e.key==="Z"){
-        const layouts=SPLIT_LAYOUTS.map(l=>l.key);
-        setCfg(c=>{const i=layouts.indexOf(c.splitLayout||"off");return{...c,splitLayout:layouts[(i+1)%layouts.length]};});
+        // Cicla entre todos os layouts: split → grid → flex
+        const allLayouts = [
+          ...SPLIT_LAYOUTS.map(l=>({type:"split", key:l.key})),
+          ...GRID_LAYOUTS.map(g=>({type:"grid", key:g.key})),
+          ...FLEX_LAYOUTS.map(f=>({type:"flex", key:f.key})),
+        ];
+        let currentIdx = allLayouts.findIndex(l => {
+          if (l.type === "split") return cfg.splitLayout === l.key;
+          if (l.type === "grid") return cfg.gridLayout === l.key;
+          if (l.type === "flex") return cfg.flexLayout === l.key;
+          return false;
+        });
+        if (currentIdx === -1) currentIdx = 0;
+        const next = allLayouts[(currentIdx + 1) % allLayouts.length];
+        setCfg(c => {
+          const base = {...c, splitLayout:"off", gridLayout:"off", flexLayout:"off"};
+          if (next.type === "split") return {...base, splitLayout: next.key};
+          if (next.type === "grid") return {...base, gridLayout: next.key};
+          if (next.type === "flex") return {...base, flexLayout: next.key};
+          return base;
+        });
       }
       if((e.key==="s"||e.key==="S")&&!e.ctrlKey)doSync(pendingSync>0?pendingSync:todayIns);
       if(e.ctrlKey&&e.key==="z"){setPendingSync(p=>Math.max(0,p-1));setTodayIns(n=>Math.max(0,n-1));addLog("Inserção local desfeita","warn");}
@@ -3890,7 +4552,7 @@ export default function App(){
               </div>
             )}
 
-            {sbTab==="player"&&<PanelPlayer cfg={cfg} setCfg={setCfg}/>}
+            {sbTab==="player"&&<PanelPlayer cfg={cfg} setCfg={setCfg} mediaFiles={mediaFiles} curIdx={curIdx}/>}
             {sbTab==="queue"&&<PanelQueue queue={queue} setQueue={setQueue} campaigns={campaigns} selId={selId} setSelId={setSelId}/>}
             {sbTab==="schedule"&&<PanelScheduler campaign={campaign} weekData={weekData}/>}
             {sbTab==="stats"&&<PanelStats todayIns={todayIns} weekData={weekData} campaign={campaign} pendingSync={pendingSync} syncStatus={syncStatus} doSync={doSync}/>}
@@ -3960,19 +4622,73 @@ export default function App(){
 
           {/* Stage */}
           <div className={`stage${hudVis?" show-cur":""}`}
-            onMouseMove={showHud} onClick={()=>cfg.splitLayout==="off"&&setPlaying(p=>!p)}>
+            onMouseMove={showHud} onClick={()=>!cfg.customLayout && cfg.splitLayout==="off" && cfg.gridLayout==="off" && cfg.flexLayout==="off" && setPlaying(p=>!p)}>
 
-          {/* ── GRID MODE ── */}
-            {cfg.gridLayout!=="off"&&showMedia?(()=>{
+          {(() => {
+            // ── CUSTOM LAYOUT (highest priority) ──
+            if (cfg.customLayout && showMedia) {
+              const cl = cfg.customLayout;
+              const zones = cl.zones || [];
+              const durSecs = mode==="playlist"&&curMedia?.id&&playlistImgDurs[curMedia.id]
+                ? playlistImgDurs[curMedia.id] : cfg.imgDur;
+              const zoneMedias = zones.map((zone, i) =>
+                mediaFiles[(curIdx+i)%Math.max(mediaFiles.length,1)]||null
+              );
+              return (
+                <div className="custom-stage" onClick={()=>setPlaying(p=>!p)}>
+                  {zones.map((zone, i) => (
+                    <CustomCell key={zone.id} media={zoneMedias[i]} apiBase={apiBaseRef.current}
+                      label={zone.label || String.fromCharCode(65+i)}
+                      fitMode={cfg.fitMode}
+                      showTimer={kiosk&&cfg.kioskTimer&&zoneMedias[i]?.media_type==="image"}
+                      itemSecs={durSecs}
+                      isOnline={isOnline}
+                      zoneStyle={{
+                        left: `${zone.x}%`,
+                        top: `${zone.y}%`,
+                        width: `${zone.w}%`,
+                        height: `${zone.h}%`,
+                      }}
+                      zoneFitMode={zone.fitMode}
+                    />
+                  ))}
+                </div>
+              );
+            }
+            // ── FLEX LAYOUT ──
+            if (cfg.flexLayout !== "off" && showMedia) {
+              const fl = FLEX_LAYOUTS.find(f=>f.key===cfg.flexLayout)||FLEX_LAYOUTS[0];
+              const zones = fl.zones;
+              const durSecs = mode==="playlist"&&curMedia?.id&&playlistImgDurs[curMedia.id]
+                ? playlistImgDurs[curMedia.id] : cfg.imgDur;
+              const zoneMedias = zones.map((zone, i) =>
+                mediaFiles[(curIdx+i)%Math.max(mediaFiles.length,1)]||null
+              );
+              return (
+                <div className={`flex-stage ${fl.cls}`} onClick={()=>setPlaying(p=>!p)}>
+                  {zones.map((zone, i) => (
+                    <FlexCell key={zone.id} media={zoneMedias[i]} apiBase={apiBaseRef.current}
+                      label={zone.label}
+                      fitMode={cfg.fitMode}
+                      showTimer={kiosk&&cfg.kioskTimer&&zoneMedias[i]?.media_type==="image"}
+                      itemSecs={durSecs}
+                      isOnline={isOnline}
+                      zoneStyle={{gridArea: zone.id}}
+                    />
+                  ))}
+                </div>
+              );
+            }
+            // ── GRID MODE ──
+            if (cfg.gridLayout !== "off" && showMedia) {
               const gl    = GRID_LAYOUTS.find(g=>g.key===cfg.gridLayout)||GRID_LAYOUTS[0];
               const slots = gl.slots;
-              // Distribui mídias pelos slots (round-robin a partir de curIdx)
               const slotMedias = Array.from({length:slots},(_,i)=>
                 mediaFiles[(curIdx+i)%Math.max(mediaFiles.length,1)]||null
               );
               const durSecs = mode==="playlist"&&curMedia?.id&&playlistImgDurs[curMedia.id]
                 ? playlistImgDurs[curMedia.id] : cfg.imgDur;
-              return(
+              return (
                 <div className={`grid-stage ${gl.cls}`} onClick={()=>setPlaying(p=>!p)}>
                   {slotMedias.map((m,i)=>(
                     <GridCell key={i} media={m} apiBase={apiBaseRef.current}
@@ -3985,18 +4701,33 @@ export default function App(){
                   ))}
                 </div>
               );
-            })():(
-            <>
-            {/* ── SINGLE MEDIA ── */}
-            {/* Media */}
-            {showMedia?(
-              <div key={`${curMedia.id}-${transKey}`}
-                className={`stage-media fit-${cfg.fitMode} tr-${cfg.transition}${resConf.key==="fill"?" fill":""}`}
-                style={resConf.key!=="fill"?stageStyle:undefined}>
-                {(()=>{
-                  const isHTML=curMedia.media_type==="html"||curMedia.original_name?.endsWith(".html");
-                  const srcUrl = mainMediaUrl || mediaUrl; // fallback para URL de rede se cache não disponível
-                  if(isHTML) return(
+            }
+            // ── SPLIT MODE ──
+            if (cfg.splitLayout !== "off" && showMedia) {
+              const sl = SPLIT_LAYOUTS.find(s=>s.key===cfg.splitLayout)||SPLIT_LAYOUTS[0];
+              const nextIdx = (curIdx+1)%mediaFiles.length;
+              const splitMedias = [curMedia, mediaFiles[nextIdx]];
+              return (
+                <div className={`split-stage ${sl.cls}`} onClick={()=>setPlaying(p=>!p)}>
+                  {splitMedias.map((m,i)=>(
+                    <SplitCell key={i} media={m} apiBase={apiBaseRef.current}
+                      label={String.fromCharCode(65+i)}
+                      fitMode={cfg.fitMode}
+                      isOnline={isOnline}
+                    />
+                  ))}
+                </div>
+              );
+            }
+            // ── SINGLE MEDIA ──
+            if (showMedia) {
+              const isHTML = curMedia.media_type==="html" || curMedia.original_name?.endsWith(".html");
+              const srcUrl = mainMediaUrl || mediaUrl;
+              return (
+                <div key={`${curMedia.id}-${transKey}`}
+                  className={`stage-media fit-${cfg.fitMode} tr-${cfg.transition}${resConf.key==="fill"?" fill":""}`}
+                  style={resConf.key!=="fill"?stageStyle:undefined}>
+                  {isHTML ? (
                     <>
                       <iframe
                         src={`${apiBaseRef.current.replace("/api/v1","")}/uploads/html/${curMedia.stored_name}`}
@@ -4005,39 +4736,44 @@ export default function App(){
                         style={{width:"100%",height:"100%",border:"none",background:"#000"}}/>
                       <div className="html-badge">HTML</div>
                     </>
-                  );
-                  if(curMedia.media_type==="video") return(
+                  ) : curMedia.media_type==="video" ? (
                     <video ref={videoRef} src={srcUrl} autoPlay={playing} playsInline crossOrigin="anonymous"
                       onEnded={onEnded} onTimeUpdate={onTimeUpdate} onLoadedMetadata={onLoadedMeta}
                       onError={()=>{toast.err("ERRO AO CARREGAR VÍDEO");addLog(`Erro: ${curMedia.original_name}`,"err");goNext("insertion");}}/>
-                  );
-                  return(
+                  ) : (
                     <img src={srcUrl} alt={curMedia.original_name}
                       onError={()=>{toast.err("ERRO AO CARREGAR IMAGEM");addLog(`Erro: ${curMedia.original_name}`,"err");}}/>
-                  );
-                })()}
-              </div>
-            ):!campaign&&!playlist?(
-              <div className="off-screen">
-                <div className="off-ico">📺</div>
-                <div className="off-title">AGUARDANDO SINAL</div>
-                <div className="off-sub">conecte a api · selecione uma campanha ou playlist</div>
-              </div>
-            ):mode==="playlist"&&mediaFiles.length===0?(
-              <div className="off-screen">
-                <div className="off-ico">🎵</div>
-                <div className="off-title">PLAYLIST VAZIA</div>
-                <div className="off-sub">adicione mídias à playlist no painel admin</div>
-              </div>
-            ):(
+                  )}
+                </div>
+              );
+            }
+            // ── STANDBY / EMPTY STATES ──
+            if (!campaign && !playlist) {
+              return (
+                <div className="off-screen">
+                  <div className="off-ico">📺</div>
+                  <div className="off-title">AGUARDANDO SINAL</div>
+                  <div className="off-sub">conecte a api · selecione uma campanha ou playlist</div>
+                </div>
+              );
+            }
+            if (mode==="playlist" && mediaFiles.length===0) {
+              return (
+                <div className="off-screen">
+                  <div className="off-ico">🎵</div>
+                  <div className="off-title">PLAYLIST VAZIA</div>
+                  <div className="off-sub">adicione mídias à playlist no painel admin</div>
+                </div>
+              );
+            }
+            return (
               <div className="standby">
                 <div className="sb-clock">{clock.substring(0,5)}</div>
                 <div className="sb-lbl">{schSt.label}</div>
                 {schSt.status==="before"&&<div className="sb-next">EXIBIÇÃO INICIA ÀS {(campaign.start_time||"").substring(0,5)}</div>}
               </div>
-            )}
-            </>
-            )}
+            );
+          })()}
 
             {/* Fade to black overlay */}
             <div className={`fade-black${fadeBlack?" active":""}`}/>
@@ -4190,9 +4926,30 @@ export default function App(){
               title="Aleatório">⇄</button>
             <button className={`ctrl${cfg.tickerOn?" on":""}`} onClick={()=>setCfg(c=>({...c,tickerOn:!c.tickerOn}))} title="Ticker" style={{fontSize:11}}>TKR</button>
             <button className={`ctrl${fadeBlack?" warn":""}`} onClick={()=>setFadeBlack(v=>!v)} title="Fade to Black [B]" style={{fontSize:11}}>⬛</button>
-            <button className={`ctrl${cfg.splitLayout!=="off"?" on":""}`}
-              onClick={()=>{const ls=SPLIT_LAYOUTS.map(l=>l.key);setCfg(c=>{const i=ls.indexOf(c.splitLayout||"off");return{...c,splitLayout:ls[(i+1)%ls.length]};});}}
-              title="Split Screen [Z]" style={{fontSize:11}}>⧉</button>
+            <button className={`ctrl${cfg.splitLayout!=="off"||cfg.gridLayout!=="off"||cfg.flexLayout!=="off"?" on":""}`}
+              onClick={()=>{
+                const allLayouts = [
+                  ...SPLIT_LAYOUTS.map(l=>({type:"split", key:l.key})),
+                  ...GRID_LAYOUTS.map(g=>({type:"grid", key:g.key})),
+                  ...FLEX_LAYOUTS.map(f=>({type:"flex", key:f.key})),
+                ];
+                let currentIdx = allLayouts.findIndex(l => {
+                  if (l.type === "split") return cfg.splitLayout === l.key;
+                  if (l.type === "grid") return cfg.gridLayout === l.key;
+                  if (l.type === "flex") return cfg.flexLayout === l.key;
+                  return false;
+                });
+                if (currentIdx === -1) currentIdx = 0;
+                const next = allLayouts[(currentIdx + 1) % allLayouts.length];
+                setCfg(c => {
+                  const base = {...c, splitLayout:"off", gridLayout:"off", flexLayout:"off"};
+                  if (next.type === "split") return {...base, splitLayout: next.key};
+                  if (next.type === "grid") return {...base, gridLayout: next.key};
+                  if (next.type === "flex") return {...base, flexLayout: next.key};
+                  return base;
+                });
+              }}
+              title="Cycle Layouts [Z]" style={{fontSize:11}}>⧉</button>
             <button className={`ctrl${cfg.pip?" on":""}`} onClick={()=>setCfg(c=>({...c,pip:!c.pip}))} title="Preview PiP [P]">⊡</button>
             <button className={`ctrl${kiosk?" warn":""}`} onClick={()=>{setKiosk(v=>!v);addLog(kiosk?"Kiosk OFF":"Kiosk ON","info")}} title="Modo Quiosque [K]">▣</button>
             <button className={`ctrl${logOpen?" on":""}`} onClick={()=>setLogOpen(v=>!v)} title="Log [L]" style={{fontSize:11}}>≡</button>

@@ -224,6 +224,31 @@ python -m alembic history
 - `main-side` — Principal + lateral
 - `pip` — Picture-in-Picture
 
+### Layouts Flexíveis (Grid Multi-Zona) — NOVO v3.4
+| Layout | Zonas | Descrição |
+|--------|-------|-----------|
+| `main-side` | 2 | Principal (66%) + Lateral (33%) |
+| `left-stack` | 3 | Lateral empilhada (33%) + 2 à direita (66% cada) |
+| `top-bottom` | 2 | Topo (50%) + Base (50%) |
+| `quad-split` | 4 | 2×2 quadrantes iguais |
+| `hero-3` | 4 | Hero (50%×50%) + 3 menores (25%×25% cada) |
+| `video-wall` | 6 | 3×2 grid uniforme (6 zonas iguais) |
+| `portrait-main` | 3 | Principal retrato (33%×66%) + 2 laterais (66%×33% cada) |
+
+> **Prioridade de renderização:** Custom Layout → Flex Layout → Grid Layout → Split Screen → Single Media
+> **Distribuição de mídia:** Round-robin a partir do `curIdx` da playlist ativa — cada zona toca mídia independente em loop.
+
+### Layout Personalizado (Custom Layout) — NOVO v3.4
+```
+Sidebar ▸ aba 🎛 Player ▸ seção "LAYOUT PERSONALIZADO" ▸ "Criar Layout"
+```
+- **Editor Visual:** Canvas 100%×100% com drag/resize de zonas
+- **Posicionamento por porcentagem:** x, y, width, height (0-100%)
+- **Presets Rápidos:** Hero+3, Video Wall 3×2, Grid 2×2, Main+Sidebar, 3 Colunas, 2 Linhas
+- **Validações:** Zonas não podem ter width/height < 5%, overlap warning visual
+- **Persistência:** Salvo em `cfg.customLayout` (nome, zonas[]) — sobrevive a reload
+- **Ativação:** Toggle "Ativar Layout Personalizado" + seleção de preset ou desenho manual
+
 ### Fila Persistente + Drag-Drop (v3.1)
 ```
 IndexedDB: mediacast_queue / playlist_queue
@@ -551,6 +576,8 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 
 | Data | Versão | Componente | Mudança |
 |------|--------|------------|---------|
+| 2026-12 | **v3.4** | **Player App** | **Layouts Flexíveis (FLEX_LAYOUTS)** — 7 layouts pré-definidos com zonas de tamanhos variados (main-side, left-stack, top-bottom, quad-split, hero-3, video-wall, portrait-main). Grid CSS com `grid-template-areas` + round-robin media distribution. |
+| 2026-12 | **v3.4** | **Player App** | **Layout Personalizado (Custom Layout)** — Editor visual no sidebar (aba 🎛 Player) para criar subdivisões customizadas da área total (0-100% x/y/w/h). Drag/resize zones, preview canvas, 6 presets rápidos, validação overlap. Prioridade máxima de renderização. |
 | 2026-12 | **v2.7** | **Admin Panel** | **Inserções por Mídia** — Página "Inserções" agora exibe quantidade de inserções/views **por mídia** (agregado de `playlist_view_logs`), não agrupado por campanha. Terminologia unificada para "Inserções" (era "Exibições"). |
 | 2026-12 | **v2.7** | **Admin Panel** | **Busca de Mídia** — Filtro de busca por nome da mídia na página Inserções (campo "Buscar mídia..."). |
 | 2026-12 | **v2.7** | **Backend** | **GET `/playlist-logs/by-media`** — Novo parâmetro `media_name` para filtro server-side (ILIKE parcial, case-insensitive). |
