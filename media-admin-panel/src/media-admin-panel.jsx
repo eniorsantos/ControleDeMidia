@@ -1327,7 +1327,7 @@ function CampaignForm({ initial = {}, onSave, onClose }) {
     ? allClients.filter(c => String(c.agency_id) === form.agency_id)
     : allClients;
 
-  // Quando troca de agência, zera o cliente se ele não pertencer Ã  nova agência
+  // Quando troca de agência, zera o cliente se ele não pertencer à nova agência
   function handleAgencyChange(e) {
     const newAgency = e.target.value;
     const clientBelongs = allClients.find(
@@ -1624,14 +1624,14 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
               <div className="detail-row"><span className="detail-key">Janela</span>
                 <span className="detail-val">{detail.start_time?.substring(0,5)} ↻' {detail.end_time?.substring(0,5)}</span></div>
               <div className="detail-row"><span className="detail-key">Inserções/dia</span>
-                <span style={{ fontFamily: "'Syne',sans-serif", fontWeight: 900, fontSize: 24, color: "var(--accent)" }}>{detail.daily_insertions}Ã—</span></div>
+                <span style={{ fontFamily: "'Syne',sans-serif", fontWeight: 900, fontSize: 24, color: "var(--accent)" }}>{detail.daily_insertions}×</span></div>
               {detail.description && <div className="detail-row"><span className="detail-key">Descrição</span>
                 <span className="detail-val" style={{ color: "var(--muted)" }}>{detail.description}</span></div>}
 
               {/* Gráfico de inserções da campanha */}
               {detail.insertions?.length > 0 && (
                 <div style={{ marginTop: 20 }}>
-                  <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: "var(--muted)", letterSpacing: 1, marginBottom: 8 }}>HISTÃ"RICO DE INSERÇÕES</div>
+                  <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: "var(--muted)", letterSpacing: 1, marginBottom: 8 }}>HISTÓRICO DE INSERÇÕES</div>
                   <ResponsiveContainer width="100%" height={160}>
                     <BarChart data={[...detail.insertions].sort((a,b)=>a.log_date>b.log_date?1:-1).slice(-14).map(i=>({ date: i.log_date?.substring(5), ins: i.insertions }))}>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
@@ -1910,7 +1910,7 @@ function MediaPage() {
           <div className="detail-row"><span className="detail-key">Campanha</span><span className="detail-val">{campaignName(selectedMedia.campaign_id)}</span></div>
           <div className="detail-row"><span className="detail-key">MIME</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{selectedMedia.mime_type || "—"}</span></div>
           <div className="detail-row"><span className="detail-key">Tamanho</span><span className="detail-val">{fmt.size(selectedMedia.file_size_bytes)}</span></div>
-          <div className="detail-row"><span className="detail-key">Dimensões</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{selectedMedia.width && selectedMedia.height ? `${selectedMedia.width} Ã— ${selectedMedia.height} px` : "—"}</span></div>
+          <div className="detail-row"><span className="detail-key">Dimensões</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{selectedMedia.width && selectedMedia.height ? `${selectedMedia.width} × ${selectedMedia.height} px` : "—"}</span></div>
           {selectedMedia.resolution && <div className="detail-row"><span className="detail-key">Resolução</span><span className="detail-val">{RES_LABELS[selectedMedia.resolution] || selectedMedia.resolution}</span></div>}
           {selectedMedia.duration_seconds && <div className="detail-row"><span className="detail-key">Duração</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{Math.floor(selectedMedia.duration_seconds / 60)}m {Math.round(selectedMedia.duration_seconds % 60)}s</span></div>}
           {selectedMedia.fps && <div className="detail-row"><span className="detail-key">FPS</span><span className="detail-val" style={{ fontFamily: "'DM Mono', monospace" }}>{selectedMedia.fps}</span></div>}
@@ -1943,11 +1943,11 @@ function MediaPage() {
               {data.items.map(m => (
                 <div key={m.id} className="media-thumb" onClick={() => setSelectedMedia(m)}>
                   <div className="media-thumb-img">{m.media_type === "video" ? "🎬" : "🖼"}</div>
-                  <button className="media-thumb-del" onClick={e => { e.stopPropagation(); setConfirm(m); }}>Ã—</button>
+                  <button className="media-thumb-del" onClick={e => { e.stopPropagation(); setConfirm(m); }}>×</button>
                   <div className="media-thumb-info">
                     <div className="media-thumb-name" title={m.original_name}>{m.original_name}</div>
                     <div className="media-thumb-meta">
-                      {m.width && m.height ? `${m.width}Ã—${m.height}` : ""}
+                      {m.width && m.height ? `${m.width}×${m.height}` : ""}
                       {m.file_size_bytes ? ` Â· ${fmt.size(m.file_size_bytes)}` : ""}
                     </div>
                     <div className="media-thumb-meta" style={{ marginTop: 4 }}>
@@ -2058,7 +2058,7 @@ function TranscodingPage() {
           <div className="detail-row"><span className="detail-key">Perfil</span><span className="detail-val"><span className={`badge ${getStatusBadgeClass(selectedJob.profile)}`}>{getProfileIcon(selectedJob.profile)} {selectedJob.profile}</span></span></div>
           <div className="detail-row"><span className="detail-key">Status</span><span className="detail-val"><span className={`badge ${getStatusBadgeClass(selectedJob.status)}`}>{getStatusLabel(selectedJob.status)}</span></span></div>
           {selectedJob.progress !== undefined && <div className="detail-row"><span className="detail-key">Progresso</span><span className="detail-val"><div style={{width:"200px",height:8,background:"var(--bg3)",borderRadius:4,overflow:"hidden"}}><div style={{width:`${Math.min(100,selectedJob.progress)}%`,height:"100%",background:selectedJob.status==="failed"?"var(--danger)":selectedJob.status==="completed"?"var(--success)":"var(--accent)",transition:"width 0.3s"}}/></div> {selectedJob.progress}%</span></div>}
-          {selectedJob.width && selectedJob.height && <div className="detail-row"><span className="detail-key">Dimensões</span><span className="detail-val" style={{fontFamily:"'DM Mono',monospace"}}>{selectedJob.width} Ã— {selectedJob.height} px</span></div>}
+          {selectedJob.width && selectedJob.height && <div className="detail-row"><span className="detail-key">Dimensões</span><span className="detail-val" style={{fontFamily:"'DM Mono',monospace"}}>{selectedJob.width} × {selectedJob.height} px</span></div>}
           {selectedJob.bitrate_kbps && <div className="detail-row"><span className="detail-key">Bitrate</span><span className="detail-val" style={{fontFamily:"'DM Mono',monospace"}}>{selectedJob.bitrate_kbps} kbps</span></div>}
           {selectedJob.file_size_bytes && <div className="detail-row"><span className="detail-key">Tamanho</span><span className="detail-val">{fmt.size(selectedJob.file_size_bytes)}</span></div>}
           {selectedJob.duration_seconds && <div className="detail-row"><span className="detail-key">Duração</span><span className="detail-val" style={{fontFamily:"'DM Mono',monospace"}}>{selectedJob.duration_seconds.toFixed(1)}s</span></div>}
@@ -2160,7 +2160,7 @@ function TranscodingPage() {
                         )}
                       </td>
                       <td style={{ padding: "12px 16px", fontFamily: "'DM Mono',monospace", fontSize: 12 }}>
-                        {job.width && job.height ? `${job.width}Ã—${job.height}` : "—"}
+                        {job.width && job.height ? `${job.width}×${job.height}` : "—"}
                       </td>
                       <td style={{ padding: "12px 16px" }}>
                         {job.file_size_bytes ? fmt.size(job.file_size_bytes) : "—"}
@@ -2610,7 +2610,7 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
         </div>
       )}
 
-      {/* Endpoint dinÃ¢mico */}
+      {/* Endpoint dinâmico */}
       <div style={{ background: "var(--bg3)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: "10px 14px", marginBottom: 20, display: "flex", alignItems: "center", gap: 10 }}>
         <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, padding: "2px 7px", borderRadius: 4, background: "#22c55e20", color: "var(--success)" }}>GET</span>
         <code style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, color: "var(--info)", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -2637,7 +2637,7 @@ function PlaylistDetailModal({ playlist, onClose, onUpdated }) {
                 Selecione várias mídias para adicionar de uma vez
               </div>
               <div style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 10 }}>
-                <label style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)" }}>DURAÇÃƒO IMAGENS (s)</label>
+                <label style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)" }}>DURAÇÃO IMAGENS (s)</label>
                 <input type="number" min="1" max="3600" value={dispSecs}
                   onChange={e => setDispSecs(+e.target.value)}
                   style={{ width: 70, fontFamily: "'DM Mono', monospace", fontSize: 12 }}/>
