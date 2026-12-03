@@ -16,6 +16,7 @@ from app.database import get_db
 from app.models import (
     Agency, Client, Campaign, InsertionLog,
     MediaFile, Playlist, CampaignStatus,
+    Player as PlayerModel,
 )
 from app.services.deps import require_settings_read
 
@@ -267,6 +268,25 @@ async def dashboard_stats(db: AsyncSession = Depends(get_db)):
         .order_by(InsertionLog.log_date)
     )).all()
 
+    # Players stats
+    players_total = (await db.execute(select(func.count(PlayerModel.id)))).scalar() or 0
+    players_active = (await db.execute(select(func.count(PlayerModel.id)).where(PlayerModel.is_active == True))).scalar() or 0  # noqa
+    players_online = (await db.execute(
+        select(func.count(PlayerModel.id)).where(
+            PlayerModel.is_active == True,  # noqa
+            PlayerModel.last_seen_at >= func.now() - timedelta(minutes=5)
+        )
+    )).scalar() or 0
+
+    # Media storage breakdown
+    media_by_type = (await db.execute(
+        select(
+            MediaFile.media_type,
+            func.count(MediaFile.id).label("count"),
+            func.sum(MediaFile.file_size_bytes).label("total_bytes"),
+        ).group_by(MediaFile.media_type)
+    )).all()
+
     return {
         "summary": {
             "agencies":          int(agencies_total),
@@ -281,6 +301,23 @@ async def dashboard_stats(db: AsyncSession = Depends(get_db)):
             "today":  int(ins_today),
             "month":  int(ins_month),
             "all_time": int(ins_total),
+        },
+        "players": {
+            "total":       int(players_total),
+            "active":      int(players_active),
+            "online":      int(players_online),
+            "offline":     int(players_active - players_online),
+        },
+        "media_storage": {
+            "total_mb":      round(int(total_bytes) / 1048576, 2),
+            "by_type": [
+                {
+                    "type":     r.media_type,
+                    "count":    int(r.count or 0),
+                    "size_mb":  round(int(r.total_bytes or 0) / 1048576, 2),
+                }
+                for r in media_by_type
+            ],
         },
         "daily_insertions": [
             {"date": str(r.log_date), "total": int(r.total or 0)}

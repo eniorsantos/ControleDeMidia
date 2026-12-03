@@ -902,6 +902,7 @@ function Dashboard() {
           { icon: "👤", label: "Clientes",          val: dash?.summary?.clients,          sub: "cadastrados",    color: "orange" },
           { icon: "📢", label: "Campanhas Ativas",  val: dash?.summary?.campaigns_active, sub: `de ${dash?.summary?.campaigns_total||0} total`, color: "purple" },
           { icon: "🎬", label: "Arquivos de Mídia", val: dash?.summary?.media_files,      sub: `${dash?.summary?.storage_mb||0} MB`,  color: "blue" },
+          { icon: "🖥️", label: "Players Ativos",    val: dash?.players?.active,           sub: `online: ${dash?.players?.online||0} | total: ${dash?.players?.total||0}`,  color: "green" },
         ].map(s => (
           <div key={s.label} className={`stat-card ${s.color}`}>
             <div className="stat-icon">{s.icon}</div>
