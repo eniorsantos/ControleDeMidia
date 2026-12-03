@@ -666,6 +666,7 @@ media-player-builds/
 
 | Data | Versão | Componente | Mudança |
 |------|--------|------------|---------|
+| 2026-12 | **v3.4** | **Admin Panel** | **Dashboard aprimorado** — Cards de métricas agora incluem **"Players Ativos"** (ativos + online/total) e breakdown de **Armazenamento por Tipo** (image/video com count e size_mb). Backend: `GET /stats/dashboard` retorna `players` (total/active/online/offline) e `media_storage.by_type`. |
 | 2026-12 | **v3.4** | **Player Builds** | **Builds Instaláveis Nativos** — `media-player-builds/desktop` (Electron: Windows .exe NSIS/Portable + Linux AppImage/.deb) + `media-player-builds/mobile` (Capacitor: Android APK/AAB). Kiosk mode real, auto-start boot, wake lock, immersive fullscreen, protocolo `mediacast://`, foreground service. |
 | 2026-12 | **v3.4** | **Player App** | **Layouts Flexíveis (FLEX_LAYOUTS)** — 7 layouts pré-definidos com zonas de tamanhos variados (main-side, left-stack, top-bottom, quad-split, hero-3, video-wall, portrait-main). Grid CSS com `grid-template-areas` + round-robin media distribution. |
 | 2026-12 | **v3.4** | **Player App** | **Layout Personalizado (Custom Layout)** — Editor visual no sidebar (aba 🎛 Player) para criar subdivisões customizadas da área total (0-100% x/y/w/h). Drag/resize zones, preview canvas, 6 presets rápidos, validação overlap. Prioridade máxima de renderização. |

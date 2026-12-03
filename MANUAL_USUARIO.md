@@ -259,6 +259,50 @@ Visualiza janela diária da campanha ativa:
 
 ---
 
+## 🖥️ Dashboard do Admin Panel — Métricas do Sistema
+
+O **Dashboard** (página inicial do Admin Panel) agora exibe métricas completas:
+
+### Cards de Resumo
+| Card | Métrica | Detalhes |
+|------|---------|----------|
+| 🏢 Agências | Total cadastradas | — |
+| 👤 Clientes | Total cadastrados | — |
+| 📢 Campanhas Ativas | Ativas / Total | Ex: "5 de 12 total" |
+| 🎬 Arquivos de Mídia | Total de arquivos | Armazenamento em MB |
+| **🖥️ Players Ativos** | **Players ativos** | **Online / Total** |
+
+### Inserções
+- **Hoje** — Inserções do dia corrente
+- **No Mês** — Inserções do mês atual
+- **Total** — Inserções acumuladas
+
+### Gráfico de Inserções por Dia
+- Período: 7, 14 ou 30 dias (botões)
+- Barras coloridas com tooltip
+
+### Visão Geral de Agências
+Lista lateral com:
+- Inserções totais (barra de progresso)
+- Quantidade de clientes
+- Campanhas ativas
+
+### Detalhamento de Armazenamento (NOVO v3.4)
+| Tipo | Quantidade | Tamanho (MB) |
+|------|------------|--------------|
+| image | N arquivos | XX MB |
+| video | N arquivos | XX MB |
+
+> **Nota:** O armazenamento total já era mostrado no card "Arquivos de Mídia". Agora há breakdown detalhado por tipo de mídia.
+
+| Painel | Conteúdo |
+|--------|----------|
+| **Inserções Hoje** | Contador + botão SYNC |
+| **Semana** | Gráfico de barras (Recharts) |
+| **Sync Status** | `synced` / `pending` / `syncing` |
+
+---
+
 ## ⌨️ Atalhos de Teclado (Global)
 
 | Tecla | Ação |

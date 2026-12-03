@@ -356,6 +356,55 @@ Deploy estático (nginx/IIS/any static host). Player funciona **offline** com ca
 | Players | CRUD + **resolução personalizada** (480p–4K + custom W×H) |
 | Configurações | API URL, tema, backup/restore |
 
+### Dashboard Stats Endpoint — `GET /stats/dashboard` (v3.4 Atualizado)
+
+Retorna métricas globais do sistema para o dashboard do Admin Panel:
+
+```json
+{
+  "summary": {
+    "agencies": 5,
+    "clients": 42,
+    "campaigns_total": 12,
+    "campaigns_active": 5,
+    "playlists": 8,
+    "media_files": 156,
+    "storage_mb": 2048.5
+  },
+  "insertions": {
+    "today": 124,
+    "month": 3456,
+    "all_time": 45231
+  },
+  "players": {
+    "total": 10,
+    "active": 7,
+    "online": 5,
+    "offline": 2
+  },
+  "media_storage": {
+    "total_mb": 2048.5,
+    "by_type": [
+      { "type": "image", "count": 89, "size_mb": 512.3 },
+      { "type": "video", "count": 67, "size_mb": 1536.2 }
+    ]
+  },
+  "daily_insertions": [
+    { "date": "2026-12-01", "total": 45 },
+    { "date": "2026-12-02", "total": 52 }
+  ]
+}
+```
+
+**Campos:**
+| Campo | Descrição |
+|-------|-----------|
+| `summary` | Totais gerais (agências, clientes, campanhas, playlists, mídias, armazenamento) |
+| `insertions` | Inserções hoje / mês / total |
+| `players` | **NOVO v3.4** — `total` (cadastrados), `active` (`is_active=true`), `online` (visto nos últimos 5 min), `offline` (ativos mas offline) |
+| `media_storage` | **NOVO v3.4** — `total_mb` + breakdown `by_type` (image/video) com `count` e `size_mb` |
+| `daily_insertions` | Últimos 14 dias para gráfico de barras |
+
 ### Auth no Frontend
 - Axios interceptors: injeta `Bearer {access_token}`
 - 401 → tenta `/auth/refresh` → retry automático (1x) → redirect `/login`
