@@ -2210,57 +2210,60 @@ function InsertionsPage() {
   const [data, setData] = useState({ items: [], total: 0, pages: 1 });
   const [campaigns, setCampaigns] = useState([]);
   const [page, setPage] = useState(1);
-  const [filterCampaign, setFilterCampaign] = useState("");
+  const [filterPlaylist, setFilterPlaylist] = useState("");
+  const [filterMedia, setFilterMedia] = useState("");
   const [dateStart, setDateStart] = useState("");
   const [dateEnd, setDateEnd] = useState("");
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState(null);
-  const [confirm, setConfirm] = useState(null);
 
   useEffect(() => { fetchAll("/campaigns/").then(items => setCampaigns(items)); }, []);
 
   const load = useCallback(async (p = page) => {
     setLoading(true);
-    let url = `/insertions/?page=${p}&per_page=20`;
-    if (filterCampaign) url += `&campaign_id=${filterCampaign}`;
+    // Exibições de playlist agregadas por mídia (playlist_view_logs)
+    let url = `/playlist-logs/by-media?limit=20&page=${p}`;
+    if (filterPlaylist) url += `&playlist_slug=${encodeURIComponent(filterPlaylist)}`;
+    if (filterMedia) url += `&media_name=${encodeURIComponent(filterMedia)}`;
     if (dateStart) url += `&start_date=${dateStart}`;
     if (dateEnd) url += `&end_date=${dateEnd}`;
     const r = await api.get(url).catch(() => ({}));
-    setData({ items: r.items || [], total: r.total || 0, pages: r.pages || 1 });
-
-    if (filterCampaign) {
-      let su = `/insertions/summary/${filterCampaign}?`;
-      if (dateStart) su += `start_date=${dateStart}&`;
-      if (dateEnd) su += `end_date=${dateEnd}`;
-      api.get(su).then(setSummary).catch(() => {});
-    } else setSummary(null);
-
+    setData({ items: r.media || [], total: r.totals?.media_count || 0, pages: 1 });
+    setSummary(r.totals ? { total_views: r.totals.total_views, media_count: r.totals.media_count } : null);
     setLoading(false);
-  }, [page, filterCampaign, dateStart, dateEnd]);
+  }, [page, filterPlaylist, filterMedia, dateStart, dateEnd]);
 
-  useEffect(() => { load(1); }, [filterCampaign, dateStart, dateEnd]);
+  useEffect(() => { load(1); }, [filterPlaylist, filterMedia, dateStart, dateEnd]);
   useEffect(() => { load(page); }, [page]);
 
-  const del = async ins => {
-    const r = await api.delete(`/insertions/${ins.id}`);
-    if (r.message) { toast.success(r.message); load(page); } else toast.error(r.detail || "Erro");
-    setConfirm(null);
+  const mediaTypeIcon = (type) => {
+    if (!type) return "📄";
+    if (type === "video") return "🎬";
+    if (type === "image") return "🖼";
+    if (type === "html") return "🌐";
+    return "📄";
   };
 
-  const campaignName = id => campaigns.find(c => c.id === id)?.name || `#${id}`;
+  const formatDuration = (secs) => {
+    if (!secs) return "—";
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    const s = Math.floor(secs % 60);
+    if (h > 0) return `${h}h ${m}m`;
+    if (m > 0) return `${m}m ${s}s`;
+    return `${s}s`;
+  };
 
   return (
     <div>
-      {confirm && <ConfirmModal msg="Remover este log de inserção?" onConfirm={() => del(confirm)} onClose={() => setConfirm(null)} />}
 
+      {/* Resumo */}
       {summary && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12, marginBottom: 24 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginBottom: 24 }}>
           {[
-            { l: "Total Inserções", v: fmt.num(summary.total_insertions), color: "var(--accent)" },
-            { l: "Dias Logados", v: summary.days_logged },
-            { l: "Média/Dia", v: summary.avg_daily_insertions?.toFixed(1) },
-            { l: "Máximo/Dia", v: summary.max_daily_insertions },
-            { l: "Mínimo/Dia", v: summary.min_daily_insertions },
+            { l: "Total Inserções", v: fmt.num(summary.total_views), color: "var(--accent)" },
+            { l: "Mídias com Inserções", v: summary.media_count },
+            { l: "Média/Mídia", v: summary.media_count > 0 ? (summary.total_views / summary.media_count).toFixed(1) : "0" },
           ].map(s => (
             <div key={s.l} style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: "16px 18px" }}>
               <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: "var(--muted)", marginBottom: 8, textTransform: "uppercase", letterSpacing: 1 }}>{s.l}</div>
@@ -2272,34 +2275,40 @@ function InsertionsPage() {
 
       <div className="card">
         <div className="card-header" style={{ gap: 10, flexWrap: "wrap" }}>
-          <select style={{ width: 200 }} value={filterCampaign} onChange={e => { setFilterCampaign(e.target.value); setPage(1); }}>
-            <option value="">Todas as campanhas</option>
-            {campaigns.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          <select style={{ width: 250 }} value={filterPlaylist} onChange={e => { setFilterPlaylist(e.target.value); setPage(1); }}>
+            <option value="">Todas as playlists</option>
+            {campaigns.map(c => c.playlists?.map(p => <option key={p.slug} value={p.slug}>{c.name} / {p.name}</option>))}
           </select>
+          <input type="text" style={{ width: 250 }} value={filterMedia} onChange={e => { setFilterMedia(e.target.value); setPage(1); }} placeholder="Buscar mídia..." />
           <input type="date" style={{ width: 160 }} value={dateStart} onChange={e => { setDateStart(e.target.value); setPage(1); }} title="Data início" />
           <input type="date" style={{ width: 160 }} value={dateEnd} onChange={e => { setDateEnd(e.target.value); setPage(1); }} title="Data fim" />
           <div className="topbar-actions">
-            <button className="btn btn-ghost btn-sm" onClick={() => { setFilterCampaign(""); setDateStart(""); setDateEnd(""); setPage(1); }}>Limpar</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => { setFilterPlaylist(""); setFilterMedia(""); setDateStart(""); setDateEnd(""); setPage(1); }}>Limpar</button>
             <button className="btn btn-ghost btn-sm" onClick={() => load(1)}>↻»</button>
           </div>
         </div>
 
         {loading ? <div className="loading-center"><div className="spinner" /></div> : data.items.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon">📄</div><div className="empty-text">Nenhum log de inserção encontrado</div></div>
+          <div className="empty-state"><div className="empty-icon">🎬</div><div className="empty-text">Nenhuma inserção de mídia encontrada</div></div>
         ) : (
           <div className="table-wrapper">
             <table>
-              <thead><tr><th>#</th><th>Campanha</th><th>Data</th><th>Inserções</th><th>Notas</th><th>Criado em</th><th>Ações</th></tr></thead>
+              <thead>
+                <tr>
+                  <><th>#</th><th>Mídia</th><th>Tipo</th><th>Inserções</th><th>Duração Total</th><th>Dias Ativos</th></>
+                </tr>
+              </thead>
               <tbody>
-                {data.items.map(ins => (
-                  <tr key={ins.id}>
-                    <td style={{ fontFamily: "'DM Mono', monospace", color: "var(--muted)", fontSize: 11 }}>{ins.id}</td>
-                    <td style={{ color: "var(--muted)" }}>{campaignName(ins.campaign_id)}</td>
-                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12 }}>{fmt.date(ins.log_date)}</td>
-                    <td><span style={{ fontFamily: "'Syne', sans-serif", fontWeight: 800, fontSize: 22, color: "var(--accent)" }}>{ins.insertions}</span></td>
-                    <td style={{ color: "var(--muted)" }}>{ins.notes || "—"}</td>
-                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: "var(--muted)" }}>{fmt.date(ins.created_at)}</td>
-                    <td><button className="btn btn-danger btn-sm btn-icon" onClick={() => setConfirm(ins)} title="Remover">🗑</button></td>
+                {data.items.map((item, idx) => (
+                  <tr key={item.media_id || idx}>
+                    <td style={{ fontFamily: "'DM Mono', monospace", color: "var(--muted)", fontSize: 11 }}>#{item.media_id}</td>
+                    <td style={{ maxWidth: 250, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      <div style={{ fontWeight: 500 }}>{item.media_name || "—"}</div>
+                    </td>
+                    <td style={{ textAlign: "center" }}><span style={{ fontSize: 18 }}>{mediaTypeIcon(item.media_type)}</span></td>
+                    <td><span style={{ fontFamily: "'Syne', sans-serif", fontWeight: 800, fontSize: 22, color: "var(--accent)" }}>{fmt.num(item.views)}</span></td>
+                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, color: "var(--muted)" }}>{formatDuration(item.total_duration_secs)}</td>
+                    <td style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, color: "var(--muted)" }}>{item.active_days}</td>
                   </tr>
                 ))}
               </tbody>

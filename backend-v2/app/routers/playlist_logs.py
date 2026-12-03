@@ -378,6 +378,81 @@ async def summary(
     }
 
 
+# ── GET /by-media — Resumo agregado por mídia ───────────────────
+
+@router.get(
+    "/by-media",
+    summary="Contagem de exibições por mídia (agregado de playlist_view_logs)",
+    dependencies=[Depends(require_playlist_log_read)],
+)
+async def by_media(
+    playlist_slug: Optional[str]  = Query(None),
+    media_name:    Optional[str]  = Query(None),
+    start_date:    Optional[date] = Query(None),
+    end_date:      Optional[date] = Query(None),
+    device_id:     Optional[str]  = Query(None),
+    limit:         int            = Query(100, ge=1, le=500),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Retorna a contagem de exibições (views) agrupada por mídia.
+    Útil para ver quantas vezes cada mídia foi exibida nas playlists.
+    """
+    filters = []
+    if playlist_slug:
+        filters.append(PlaylistViewLog.playlist_slug == playlist_slug)
+    if media_name:
+        filters.append(PlaylistViewLog.media_name.ilike(f"%{media_name}%"))
+    if start_date:
+        filters.append(func.date(PlaylistViewLog.viewed_at) >= start_date)
+    if end_date:
+        filters.append(func.date(PlaylistViewLog.viewed_at) <= end_date)
+    if device_id:
+        filters.append(PlaylistViewLog.device_id == device_id)
+    # Apenas logs com media_id (exibições de mídia, não eventos genéricos de playlist)
+    filters.append(PlaylistViewLog.media_id.isnot(None))
+
+    q = select(
+        PlaylistViewLog.media_id,
+        PlaylistViewLog.media_name,
+        PlaylistViewLog.media_type,
+        func.count(PlaylistViewLog.id).label("views"),
+        func.sum(PlaylistViewLog.duration_secs).label("total_duration_secs"),
+        func.count(func.distinct(func.date(PlaylistViewLog.viewed_at))).label("active_days"),
+    ).group_by(
+        PlaylistViewLog.media_id,
+        PlaylistViewLog.media_name,
+        PlaylistViewLog.media_type,
+    ).order_by(func.count(PlaylistViewLog.id).desc()).limit(limit)
+
+    if filters:
+        q = q.where(and_(*filters))
+
+    rows = (await db.execute(q)).all()
+
+    return {
+        "period": {
+            "start_date": str(start_date) if start_date else None,
+            "end_date":   str(end_date)   if end_date   else None,
+        },
+        "media": [
+            {
+                "media_id":            r.media_id,
+                "media_name":          r.media_name,
+                "media_type":          r.media_type,
+                "views":               r.views,
+                "total_duration_secs": round(float(r.total_duration_secs or 0), 1),
+                "active_days":         r.active_days,
+            }
+            for r in rows
+        ],
+        "totals": {
+            "total_views": sum(r.views for r in rows),
+            "media_count": len(rows),
+        },
+    }
+
+
 # ── DELETE — Remover log ──────────────────────────────────────
 
 @router.delete(

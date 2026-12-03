@@ -551,6 +551,14 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 
 | Data | Versão | Componente | Mudança |
 |------|--------|------------|---------|
+| 2026-12 | **v2.7** | **Admin Panel** | **Inserções por Mídia** — Página "Inserções" agora exibe quantidade de inserções/views **por mídia** (agregado de `playlist_view_logs`), não agrupado por campanha. Terminologia unificada para "Inserções" (era "Exibições"). |
+| 2026-12 | **v2.7** | **Admin Panel** | **Busca de Mídia** — Filtro de busca por nome da mídia na página Inserções (campo "Buscar mídia..."). |
+| 2026-12 | **v2.7** | **Backend** | **GET `/playlist-logs/by-media`** — Novo parâmetro `media_name` para filtro server-side (ILIKE parcial, case-insensitive). |
+
+## 📝 Changelog Recente (Anterior)
+
+| Data | Versão | Componente | Mudança |
+|------|--------|------------|---------|
 | 2026-12 | **v2.6** | **Admin Panel** | **Resolução Personalizada para Players** — Selector de resolução (480p/720p/1080p/1440p/4K/Personalizado) + inputs largura/altura custom + coluna na tabela |
 | 2026-12 | **v2.6** | **Backend** | **Player Model** — + `resolution` (VideoResolution enum) + `resolution_custom` (String) + migration Alembic |
 | 2026-12 | **v2.6** | **Player App** | **Configuração Resolução** — Suporte a `custom` width/height no `/config` endpoint |
