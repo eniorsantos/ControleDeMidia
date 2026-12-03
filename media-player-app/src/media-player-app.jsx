@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef, useCallback, useMemo, useReducer } from "react";
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // API — com suporte a JWT
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 const DEFAULT_API = "http://localhost:8000/api/v1";
 
 // Token store global — atualizado após login, lido por todas as chamadas
@@ -67,16 +67,16 @@ const api = {
   },
 };
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // OUTBOX PATTERN — IndexedDB para logs de playlist (persistência + retry)
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 const OUTBOX_DB_NAME = "mediacast_outbox";
 const OUTBOX_STORE = "playlist_logs";
 const OUTBOX_VERSION = 1;
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // PLAYLIST QUEUE — IndexedDB para fila persistente + agendamento
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 const QUEUE_DB_NAME = "mediacast_queue";
 const QUEUE_STORE = "playlist_queue";
 const QUEUE_VERSION = 1;
@@ -165,9 +165,9 @@ async function queueUpdate(id, updates) {
   });
 }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // MEDIA CACHE — IndexedDB para cache offline de mídias
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 const MEDIA_CACHE_DB_NAME = "mediacast_media_cache";
 const MEDIA_CACHE_STORE = "media_files";
 const MEDIA_CACHE_VERSION = 1;
@@ -696,9 +696,9 @@ async function retryPendingLogs(base, filters = {}) {
   }
 }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // PERSIST SETTINGS
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 const SETTINGS_KEY = "mediacast_settings_v2";
 const SESSION_KEY  = "mediacast_session_v2";
 
@@ -718,9 +718,9 @@ function clearSession() {
   try { localStorage.removeItem(SESSION_KEY); } catch {}
 }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // CONSTANTS
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 const RESOLUTIONS = [
   {key:"480p", lbl:"SD",   sub:"480p",  w:854,  h:480 },
   {key:"720p", lbl:"HD",   sub:"720p",  w:1280, h:720 },
@@ -730,14 +730,14 @@ const RESOLUTIONS = [
   {key:"fill", lbl:"FILL", sub:"tela",  w:null, h:null },
 ];
 const TRANSITIONS = [
-  {key:"fade",       ico:"◈", lbl:"FADE"},
+  {key:"fade",       ico:"✦", lbl:"FADE"},
   {key:"slide-left", ico:"→", lbl:"SLIDE →"},
   {key:"slide-up",   ico:"↑", lbl:"SLIDE ↑"},
-  {key:"zoom-in",    ico:"⊕", lbl:"ZOOM"},
-  {key:"flip",       ico:"⟳", lbl:"FLIP"},
-  {key:"glitch",     ico:"▓", lbl:"GLITCH"},
-  {key:"dissolve",   ico:"◌", lbl:"DISSOLVE"},
-  {key:"none",       ico:"■", lbl:"CORTE"},
+  {key:"zoom-in",    ico:"▥", lbl:"ZOOM"},
+  {key:"flip",       ico:"⏳", lbl:"FLIP"},
+  {key:"glitch",     ico:"▶", lbl:"GLITCH"},
+  {key:"dissolve",   ico:"◆", lbl:"DISSOLVE"},
+  {key:"none",       ico:"░", lbl:"CORTE"},
 ];
 const FIT_MODES = [
   {key:"contain", lbl:"CONTER"},
@@ -750,9 +750,9 @@ const TICKER_SPEEDS = [
   {key:"fast",  lbl:"RÁPIDA", dur:10},
 ];
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // UTILS
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 const pad    = n => String(n).padStart(2,"0");
 const nowTime= () => { const n=new Date(); return `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`; };
 const nowDate= () => { const n=new Date(); return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`; };
@@ -789,9 +789,9 @@ function secsUntil(timeStr) {
   return Math.max(0,Math.floor((t-now)/1000));
 }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // TOAST STORE
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 let _tid=0; const _tl=new Set(); const _ts={items:[]};
 const toast={
   _e(){ _tl.forEach(f=>f([..._ts.items])); },
@@ -807,15 +807,15 @@ const toast={
 };
 function useToasts(){ const[i,s]=useState([]); useEffect(()=>{_tl.add(s);return()=>_tl.delete(s)},[]);return i; }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // HOOKS
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 function useClock(){ const[t,s]=useState(nowTime()); useEffect(()=>{const i=setInterval(()=>s(nowTime()),1000);return()=>clearInterval(i)},[]);return t; }
 function useInterval(fn,ms){ const r=useRef(fn); useEffect(()=>{r.current=fn},[fn]); useEffect(()=>{if(ms===null)return;const i=setInterval(()=>r.current(),ms);return()=>clearInterval(i)},[ms]); }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // STYLES
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -1583,9 +1583,9 @@ select.inp.pl-sel:focus{border-color:var(--neon3);box-shadow:0 0 0 2px #b060ff15
 `;
 
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // LOGIN SCREEN
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 function LoginScreen({ apiInput, setApiInput, onLogin }) {
   const [email,    setEmail]    = useState("admin@mediaos.com");
   const [password, setPassword] = useState("");
@@ -1641,22 +1641,22 @@ function LoginScreen({ apiInput, setApiInput, onLogin }) {
   );
 }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // GRID LAYOUTS
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 const GRID_LAYOUTS = [
-  { key:"off",  ico:"▣",  sub:"OFF",   cls:"g1x1",  slots:1 },
-  { key:"2x1",  ico:"◫",  sub:"2×1H",  cls:"g2x1",  slots:2 },
-  { key:"1x2",  ico:"⬒",  sub:"1×2V",  cls:"g1x2",  slots:2 },
-  { key:"2x2",  ico:"⊞",  sub:"2×2",   cls:"g2x2",  slots:4 },
-  { key:"3x1",  ico:"⊟",  sub:"3×1H",  cls:"g3x1",  slots:3 },
+  { key:"off",  ico:"░",  sub:"OFF",   cls:"g1x1",  slots:1 },
+  { key:"2x1",  ico:"▦",  sub:"2×1H",  cls:"g2x1",  slots:2 },
+  { key:"1x2",  ico:"▨",  sub:"1×2V",  cls:"g1x2",  slots:2 },
+  { key:"2x2",  ico:"▩",  sub:"2×2",   cls:"g2x2",  slots:4 },
+  { key:"3x1",  ico:"▣",  sub:"3×1H",  cls:"g3x1",  slots:3 },
   { key:"2x1b", ico:"⧉",  sub:"Big+1", cls:"g2x1b", slots:2 },
-  { key:"3x2",  ico:"⊕",  sub:"3×2",   cls:"g3x2",  slots:6 },
+  { key:"3x2",  ico:"▥",  sub:"3×2",   cls:"g3x2",  slots:6 },
 ];
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // MEDIA CACHE HOOK — retorna URL (cache ou rede) para uma mídia
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 function useMediaUrl(media, apiBase, isOnline) {
   const [url, setUrl] = useState(null);
   const [isCached, setIsCached] = useState(false);
@@ -1742,7 +1742,7 @@ function GridCell({ media, apiBase, label, fitMode, showTimer, itemSecs, isOnlin
   return (
     <div className="grid-cell">
       <div className="grid-cell-lbl">{label}</div>
-      {isCached && <div className="cache-badge" title="Offline cache">◉</div>}
+      {isCached && <div className="cache-badge" title="Offline cache">◈</div>}
       {isHTML ? (
         <>
           <iframe src={url} title={media.original_name} sandbox="allow-scripts allow-same-origin" />
@@ -1762,9 +1762,9 @@ function GridCell({ media, apiBase, label, fitMode, showTimer, itemSecs, isOnlin
 }
 
 // ── NTP Sync hook — sincroniza offset do relógio com o servidor ─
-// ═══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // NTP SYNC MULTI-SOURCE — melhor precisão com múltiplos servidores
-// ═══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 
 const NTP_SOURCES = [
   "https://time.cloudflare.com/v1/time",
@@ -1896,9 +1896,9 @@ function useNTPSync(apiBase, enabled) {
   return { offset, quality, stratum };
 }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // SUB-COMPONENTS
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 
 // ── Toggle ──────────────────────────────────────────────────
 function Toggle({checked, onChange}){
@@ -2000,9 +2000,9 @@ function LogPanel({entries,open}){
   );
 }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // HOTKEYS MODAL
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 const HOTKEYS = [
   { section:"REPRODUÇÃO", keys:[
     {k:["Espaço"],      d:"Play / Pause"},
@@ -2063,9 +2063,9 @@ function HotkeysModal({onClose}){
   );
 }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // REPORT MODAL
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 function ReportModal({campaign, weekData, todayIns, logs, onClose}){
   const total=weekData.reduce((s,d)=>s+d.v,0);
   const avg=weekData.length>0?(total/weekData.length).toFixed(1):0;
@@ -2182,9 +2182,9 @@ function ReportModal({campaign, weekData, todayIns, logs, onClose}){
   );
 }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // SCHEDULER CALENDAR
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 function SchedulerCalendar({campaign, weekData}){
   const[viewDate,setViewDate]=useState(new Date());
   const today=new Date();
@@ -2217,9 +2217,9 @@ function SchedulerCalendar({campaign, weekData}){
   return(
     <div>
       <div className="cal-nav">
-        <button className="cal-nav-btn" onClick={prevMonth}>‹</button>
+        <button className="cal-nav-btn" onClick={prevMonth}>◀</button>
         <span className="cal-month">{monthNames[mo]} {yr}</span>
-        <button className="cal-nav-btn" onClick={nextMonth}>›</button>
+        <button className="cal-nav-btn" onClick={nextMonth}>▶</button>
       </div>
       <div className="cal-grid">
         {["D","S","T","Q","Q","S","S"].map((d,i)=><div key={i} className="cal-day-hdr">{d}</div>)}
@@ -2232,20 +2232,20 @@ function SchedulerCalendar({campaign, weekData}){
       </div>
       {campaign&&(
         <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:"var(--muted2)",textAlign:"center",marginTop:4}}>
-          ■ campanha ativa &nbsp;· &nbsp;● inserção registrada &nbsp;· &nbsp;<span style={{color:"var(--green)"}}>●</span> meta atingida
+          ░ campanha ativa &nbsp;· &nbsp;● inserção registrada &nbsp;· &nbsp;<span style={{color:"var(--green)"}}>●</span> meta atingida
         </div>
       )}
     </div>
   );
 }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // SPLIT SCREEN CELL
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 const SPLIT_LAYOUTS=[
-  {key:"off",   ico:"▣",  sub:"OFF",   cls:""},
-  {key:"h2",    ico:"◫",  sub:"H×2",   cls:"h2"},
-  {key:"v2",    ico:"⬒",  sub:"V×2",   cls:"v2"},
+  {key:"off",   ico:"░",  sub:"OFF",   cls:""},
+  {key:"h2",    ico:"▦",  sub:"H×2",   cls:"h2"},
+  {key:"v2",    ico:"▨",  sub:"V×2",   cls:"v2"},
   {key:"pip-lg",ico:"⧉",  sub:"PiP+",  cls:"pip-lg"},
 ];
 function SplitCell({media,apiBase,label,fitMode,isOnline}){
@@ -2255,7 +2255,7 @@ function SplitCell({media,apiBase,label,fitMode,isOnline}){
   return(
     <div className="split-cell">
       <div className="split-cell-lbl">{label}</div>
-      {isCached && <div className="cache-badge" title="Offline cache" style={{fontSize:10}}>◉</div>}
+      {isCached && <div className="cache-badge" title="Offline cache" style={{fontSize:10}}>◈</div>}
       {media.media_type==="video"
         ?<video src={url} autoPlay muted loop playsInline crossOrigin="anonymous" style={{objectFit:fitMode}}/>
         :<img src={url} alt={media.original_name} style={{objectFit:fitMode}}/>
@@ -2264,9 +2264,9 @@ function SplitCell({media,apiBase,label,fitMode,isOnline}){
   );
 }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // SIDEBAR PANELS
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 
 function PanelPlayer({cfg,setCfg}){
   return(
@@ -2474,7 +2474,7 @@ function PanelQueue({queue,setQueue,campaigns,selId,setSelId,onAdd}){
       <div className="sec">
         <div className="sec-lbl">FILA ({queue.length})</div>
         {queue.length===0?(
-          <div className="empty"><div className="empty-ico">📋</div><div className="empty-txt">FILA VAZIA</div></div>
+          <div className="empty"><div className="empty-ico">📑</div><div className="empty-txt">FILA VAZIA</div></div>
         ):queue.map((c,i)=>{
           const st=scheduleStatus(c);
           return(
@@ -2499,9 +2499,9 @@ function PanelQueue({queue,setQueue,campaigns,selId,setSelId,onAdd}){
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────════════
 // PANEL PLAYLIST QUEUE — Fila persistente + agendamento + drag-drop
-// ═══════════════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────════════
 function PanelPlaylistQueue({
   playlist,
   playlistItems,
@@ -2651,7 +2651,7 @@ function PanelPlaylistQueue({
   }, [queueItems]);
 
   if (loading) {
-    return <div className="sb-scroll"><div className="empty"><div className="empty-ico">⟳</div><div className="empty-txt">CARREGANDO FILA...</div></div></div>;
+    return <div className="sb-scroll"><div className="empty"><div className="empty-ico">⏳</div><div className="empty-txt">CARREGANDO FILA...</div></div></div>;
   }
 
   return (
@@ -2664,10 +2664,10 @@ function PanelPlaylistQueue({
           </button>
         )}
         {queueItems.length === 0 && (!playlistItems || playlistItems.length === 0) && (
-          <div className="empty"><div className="empty-ico">📋</div><div className="empty-txt">FILA VAZIA</div></div>
+          <div className="empty"><div className="empty-ico">📑</div><div className="empty-txt">FILA VAZIA</div></div>
         )}
         <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:8,color:"var(--muted2)",marginBottom:8}}>
-          Arraste para reordenar · Clique no 🕐 para agendar · Status: pendente/em execução/concluído
+          Arraste para reordenar · Clique no 🖐 para agendar · Status: pendente/em execução/concluído
         </div>
       </div>
       <div className="sec">
@@ -2694,18 +2694,18 @@ function PanelPlaylistQueue({
                 <div className="queue-schedule-row">
                   {item.scheduled_at ? (
                     <span className="queue-sch live">
-                      🕐 {new Date(item.scheduled_at).toLocaleString()}
+                      🖐 {new Date(item.scheduled_at).toLocaleString()}
                     </span>
                   ) : (
                     <span className="queue-sch warn" style={{cursor:"pointer"}} onClick={(e)=>{e.stopPropagation();}}>
-                      🕐 Sem agendamento (clique para agendar)
+                      🖐 Sem agendamento (clique para agendar)
                     </span>
                   )}
                   <span className={`queue-status status-${item.status}`}>
                     {item.status === "pending" && "⏳ Pendente"}
                     {item.status === "playing" && "▶ Em execução"}
                     {item.status === "done" && "✓ Concluído"}
-                    {item.status === "skipped" && "⊘ Pulado"}
+                    {item.status === "skipped" && "⏭ Pulado"}
                   </span>
                   <span className="queue-count">#{(item.play_count || 0)} execuções</span>
                 </div>
@@ -2713,9 +2713,9 @@ function PanelPlaylistQueue({
               <div style={{display:"flex",flexDirection:"column",gap:2,alignItems:"flex-end"}}>
                 <button className="queue-rm" title="Remover da fila" onClick={(e)=>{e.stopPropagation();removeItem(item.id);}}>✕</button>
                 <button className="queue-rm" title="Marcar como concluído" onClick={(e)=>{e.stopPropagation();updateStatus(item.id, "done");}}>
-                  {item.status === "done" ? "↺" : "✓"}
+                  {item.status === "done" ? "✓" : "✓"}
                 </button>
-                <button className="queue-rm" title="Marcar como pulado" onClick={(e)=>{e.stopPropagation();updateStatus(item.id, "skipped");}}>⊘</button>
+                <button className="queue-rm" title="Marcar como pulado" onClick={(e)=>{e.stopPropagation();updateStatus(item.id, "skipped");}}>⏭</button>
               </div>
             </div>
           ))}
@@ -2725,7 +2725,7 @@ function PanelPlaylistQueue({
         <div className="sec-lbl">AÇÕES EM MASSA</div>
         <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
           <button className="btn btn-sm" onClick={() => { queueItems.forEach(i => updateStatus(i.id, "pending")); setQueueItems(q => q.map(i => ({...i, status:"pending"}))); }}>
-            ↺ Resetar status
+            ✓ Resetar status
           </button>
           <button className="btn btn-sm" onClick={async () => { await queueClear(selPlaylistSlug, deviceId); setQueueItems([]); addLog("Fila limpa", "ok"); }}>
             🗑 Limpar fila
@@ -2849,7 +2849,7 @@ function PanelStats({todayIns,weekData,campaign,pendingSync,syncStatus,doSync}){
         </div>
         <button className={`sync-btn${syncStatus==="syncing"?" syncing":syncStatus==="synced"?" synced":""}`}
           onClick={()=>doSync(pendingSync>0?pendingSync:todayIns)} disabled={syncStatus==="syncing"}>
-          {syncStatus==="syncing"?"⟳ SINCRONIZANDO...":syncStatus==="synced"?"✓ SINCRONIZADO":`⇅ SYNC BACKEND${pendingSync>0?` (+${pendingSync})`:""}`}
+          {syncStatus==="syncing"?"⏳ SINCRONIZANDO...":syncStatus==="synced"?"✓ SINCRONIZADO":`☁ SYNC BACKEND${pendingSync>0?` (+${pendingSync})`:""}`}
         </button>
       </div>
       {campaign&&(
@@ -2869,9 +2869,9 @@ function PanelStats({todayIns,weekData,campaign,pendingSync,syncStatus,doSync}){
   );
 }
 
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // MAIN APP
-// ══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 const saved=loadSettings();
 
 // Gera deviceId persistente: usa o salvo ou cria novo uma única vez
@@ -3659,11 +3659,11 @@ export default function App(){
 
             {/* Sidebar sub-tabs */}
             <div className="sb-tabs">
-              {[["campaign","📡"],["player","🎛"],["queue","📋"],["schedule","📅"],["stats","📊"],["cache","💾"]].map(([k,l])=>(
+              {[["campaign","📡"],["player","🎛"],["queue","📑"],["schedule","📅"],["stats","📊"],["cache","💾"]].map(([k,l])=>(
                 <button key={k} className={`sb-tab-btn${sbTab===k?" active":""}`} onClick={()=>setSbTab(k)} title={k.toUpperCase()}>{l}</button>
               ))}
               {mode==="playlist"&&selPlaylistSlug&&(
-                <button key="playlistqueue" className={`sb-tab-btn${sbTab==="playlistqueue"?" active":""}`} onClick={()=>setSbTab("playlistqueue")} title="PLAYLIST QUEUE">📋</button>
+                <button key="playlistqueue" className={`sb-tab-btn${sbTab==="playlistqueue"?" active":""}`} onClick={()=>setSbTab("playlistqueue")} title="PLAYLIST QUEUE">📑</button>
               )}
             </div>
 
@@ -3883,7 +3883,7 @@ export default function App(){
                   </div>
                   <button className={`sync-btn${syncStatus==="syncing"?" syncing":syncStatus==="synced"?" synced":""}`}
                     onClick={()=>doSync(pendingSync>0?pendingSync:todayIns)} disabled={syncStatus==="syncing"}>
-                    {syncStatus==="syncing"?"⟳ SINCRONIZANDO...":syncStatus==="synced"?"✓ SINCRONIZADO":`⇅ SYNC${pendingSync>0?` (+${pendingSync})`:""}`}
+                    {syncStatus==="syncing"?"⏳ SINCRONIZANDO...":syncStatus==="synced"?"✓ SINCRONIZADO":`☁ SYNC${pendingSync>0?` (+${pendingSync})`:""}`}
                   </button>
                 </div>
                 )}
@@ -3953,7 +3953,7 @@ export default function App(){
           {/* Auto-reconnect badge */}
           {reconnecting&&(
             <div className="reconnect-badge">
-              <span style={{animation:"pulse .6s ease infinite",display:"inline-block"}}>⟳</span>
+              <span style={{animation:"pulse .6s ease infinite",display:"inline-block"}}>⏳</span>
               RECONECTANDO... ({reconnectAttempt}ª tentativa)
             </div>
           )}
@@ -4194,12 +4194,12 @@ export default function App(){
               onClick={()=>{const ls=SPLIT_LAYOUTS.map(l=>l.key);setCfg(c=>{const i=ls.indexOf(c.splitLayout||"off");return{...c,splitLayout:ls[(i+1)%ls.length]};});}}
               title="Split Screen [Z]" style={{fontSize:11}}>⧉</button>
             <button className={`ctrl${cfg.pip?" on":""}`} onClick={()=>setCfg(c=>({...c,pip:!c.pip}))} title="Preview PiP [P]">⊡</button>
-            <button className={`ctrl${kiosk?" warn":""}`} onClick={()=>{setKiosk(v=>!v);addLog(kiosk?"Kiosk OFF":"Kiosk ON","info")}} title="Modo Quiosque [K]">⊟</button>
+            <button className={`ctrl${kiosk?" warn":""}`} onClick={()=>{setKiosk(v=>!v);addLog(kiosk?"Kiosk OFF":"Kiosk ON","info")}} title="Modo Quiosque [K]">▣</button>
             <button className={`ctrl${logOpen?" on":""}`} onClick={()=>setLogOpen(v=>!v)} title="Log [L]" style={{fontSize:11}}>≡</button>
             <button className="ctrl" onClick={()=>setShowReport(true)} title="Relatório [R]" style={{fontSize:11}}>📊</button>
             <button className="ctrl" onClick={()=>setShowHotkeys(true)} title="Atalhos [H]" style={{fontSize:11}}>?</button>
-            <button className="ctrl" onClick={()=>doSync(pendingSync>0?pendingSync:todayIns)} title="Sincronizar [S]" style={{fontSize:10,fontFamily:"'Orbitron',monospace"}}>⇅</button>
-            <button className="ctrl" onClick={toggleFS} title="Tela Cheia [F]" style={{fontSize:12}}>{isFS?"⊡":"⊞"}</button>
+            <button className="ctrl" onClick={()=>doSync(pendingSync>0?pendingSync:todayIns)} title="Sincronizar [S]" style={{fontSize:10,fontFamily:"'Orbitron',monospace"}}>☁</button>
+            <button className="ctrl" onClick={toggleFS} title="Tela Cheia [F]" style={{fontSize:12}}>{isFS?"⊡":"▩"}</button>
           </div>
         </div>
       </div>
@@ -4210,9 +4210,9 @@ export default function App(){
     </>
   );
 }
-// ═══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 // PANEL CACHE — Gerenciamento de cache offline
-// ═══════════════════════════════════════════════════════════════
+// ──────────────────────────────────────────────────────────────
 function PanelCache({ cacheStats, cachePreloading, cachePreloadProgress, isOnline, mediaFiles, selPlaylistSlug, apiBase, addLog, toast }) {
   const [refreshing, setRefreshing] = useState(false);
 
@@ -4304,7 +4304,7 @@ function PanelCache({ cacheStats, cachePreloading, cachePreloadProgress, isOnlin
         <div className="sec-lbl" style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
           ESTATÍSTICAS DO CACHE
           <button className="btn btn-ghost btn-sm" onClick={handleRefreshStats} disabled={refreshing} title="Atualizar">
-            {refreshing?"⟳":"↻"}
+            {refreshing?"⏳":"↻"}
           </button>
         </div>
         <div className="stat-grid" style={{gridTemplateColumns:"1fr 1fr"}}>
@@ -4358,7 +4358,7 @@ function PanelCache({ cacheStats, cachePreloading, cachePreloadProgress, isOnlin
         <div className="sec-lbl">AÇÕES</div>
         <div style={{display:"flex",flexDirection:"column",gap:6}}>
           <button className="btn btn-primary" onClick={handlePreloadAll} disabled={cachePreloading || !selPlaylistSlug || mediaFiles.length === 0}>
-            {cachePreloading ? "⟳ PRELOAD..." : `⬇ BAIXAR ${mediaFiles.length} MÍDIA(S) DA PLAYLIST`}
+            {cachePreloading ? "⏳ PRELOAD..." : `⬇ BAIXAR ${mediaFiles.length} MÍDIA(S) DA PLAYLIST`}
           </button>
           <button className="btn btn-ghost" onClick={handleCleanup} disabled={cachePreloading}>
             🧹 LIMPEZA (expirados + LRU)
