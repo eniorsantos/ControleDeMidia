@@ -1487,7 +1487,7 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
   const [tab,        setTab]        = useState("info");
   const [insertForm, setInsertForm] = useState({ log_date: new Date().toISOString().split("T")[0], insertions: 1, notes: "" });
   const [uploading,  setUploading]  = useState(false);
-  const [uploadFile, setUploadFile] = useState(null);
+  const [uploadFiles, setUploadFiles] = useState([]);
   const [preview,    setPreview]    = useState(null); // mídia sendo previsualizanda
 
   const load = useCallback(async () => {
@@ -1498,15 +1498,19 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
   useEffect(() => { load(); }, [load]);
 
   const doUpload = async () => {
-    if (!uploadFile) return;
+    if (!uploadFiles.length) return;
     setUploading(true);
     try {
-      const fd = new FormData();
-      fd.append("campaign_id", campaign.id);
-      fd.append("file", uploadFile);
-      await api.upload("/media/upload", fd);
-      toast.success("Arquivo enviado com sucesso!");
-      setUploadFile(null); load();
+      let successCount = 0;
+      for (const file of uploadFiles) {
+        const fd = new FormData();
+        fd.append("campaign_id", campaign.id);
+        fd.append("file", file);
+        await api.upload("/media/upload", fd);
+        successCount++;
+      }
+      toast.success(`${successCount} arquivo${successCount > 1 ? "s" : ""} enviado${successCount > 1 ? "s" : ""} com sucesso!`);
+      setUploadFiles([]); load();
     } catch(err) { toast.error(`Erro no upload: ${err.message}`); }
     setUploading(false);
   };
@@ -1650,11 +1654,16 @@ function CampaignDetailModal({ campaign, clients = [], agencies = [], onClose, o
           {tab === "media" && (
             <div>
               <div style={{ display: "flex", gap: 10, marginBottom: 14, alignItems: "center", flexWrap: "wrap" }}>
-                <input type="file" accept=".jpg,.jpeg,.png,.mp4,.mov,.avi"
-                  onChange={e => setUploadFile(e.target.files[0])}
+                <input type="file" accept=".jpg,.jpeg,.png,.mp4,.mov,.avi" multiple
+                  onChange={e => setUploadFiles(Array.from(e.target.files))}
                   style={{ fontFamily: "'DM Mono',monospace", fontSize: 12, flex: 1 }} />
-                <button className="btn btn-primary btn-sm" onClick={doUpload} disabled={!uploadFile || uploading}>
-                  {uploading ? "Enviando..." : "📥 Upload"}
+                {uploadFiles.length > 0 && (
+                  <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: "var(--muted)" }}>
+                    {uploadFiles.length} arquivo{uploadFiles.length > 1 ? "s" : ""} selecionado{uploadFiles.length > 1 ? "s" : ""}
+                  </span>
+                )}
+                <button className="btn btn-primary btn-sm" onClick={doUpload} disabled={!uploadFiles.length || uploading}>
+                  {uploading ? "Enviando..." : `📥 Upload (${uploadFiles.length})`}
                 </button>
               </div>
               {!detail.media_files?.length ? (
