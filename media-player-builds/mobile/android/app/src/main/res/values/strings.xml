@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">MediaCast Player</string>
+    <string name="device_admin_label">MediaCast Kiosk Admin</string>
+    <string name="device_admin_description">Permite que o MediaCast Player funcione em modo quiosque (kiosk), travando a tela, impedindo saída do app e auto-iniciando no boot.</string>
+
+    <!-- Configurações de notificação -->
+    <string name="notification_channel_id">mediacast_media</string>
+    <string name="notification_channel_name">Reprodução de Mídia</string>
+    <string name="notification_channel_description">Notificações de status da reprodução de mídia em segundo plano</string>
+
+    <!-- Permissões -->
+    <string name="permission_rationale_kiosk">O MediaCast precisa de permissão de administrador do dispositivo para funcionar em modo quiosque (tela cheia travada, auto-start no boot).</string>
+    <string name="permission_rationale_overlay">Necessário para exibir o player sobre outros apps em modo quiosque.</string>
+    <string name="permission_rationale_battery">Para evitar que o Android otimize a bateria e pare a reprodução.</string>
+</resources>

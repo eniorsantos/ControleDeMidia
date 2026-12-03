@@ -1,0 +1,53 @@
+{
+  "name": "mediacast-player-mobile",
+  "version": "3.4.0",
+  "description": "MediaCast Player para Android - Digital Signage",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && npx cap sync",
+    "build:android": "vite build && npx cap sync android && npx cap build android",
+    "build:android:prod": "vite build --mode production && npx cap sync android && npx cap build android --prod",
+    "sync": "npx cap sync",
+    "open:android": "npx cap open android",
+    "run:android": "npx cap run android",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/keyboard": "^6.0.0",
+    "@capacitor/network": "^6.0.0",
+    "@capacitor/screen-reader": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.0"
+  },
+  "capacitor": {
+    "appId": "com.mediacast.player",
+    "appName": "MediaCast Player",
+    "webDir": "dist",
+    "server": {
+      "androidScheme": "https"
+    },
+    "android": {
+      "buildOptions": {
+        "keystorePath": "release.keystore",
+        "keystoreAlias": "mediacast",
+        "keystorePassword": "ENV_KEYSTORE_PASSWORD",
+        "keyPassword": "ENV_KEY_PASSWORD"
+      },
+      "minWebViewVersion": 90,
+      "allowMixedContent": true,
+      "captureInput": true,
+      "webContentsDebuggingEnabled": false
+    }
+  }
+}

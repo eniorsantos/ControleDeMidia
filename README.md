@@ -8,10 +8,15 @@ Sistema profissional de **Digital Signage / Gestão de Mídia** com arquitetura 
 
 ```
 CONTROLE_DE_MIDIA/
-├── backend-v2/           # 🐍 FastAPI + PostgreSQL (API REST + Auth + Signed URLs + Transcoding)
-├── media-admin-panel/    # ⚛️ React 18 + Vite (Dashboard administrativo)
-├── media-player-app/     # 📺 React 18 + Vite (Player Digital Signage)
-└── README.md             # Este arquivo
+├── backend-v2/              # 🐍 FastAPI + PostgreSQL (API REST + Auth + Signed URLs + Transcoding)
+├── media-admin-panel/       # ⚛️ React 18 + Vite (Dashboard administrativo)
+├── media-player-app/        # 📺 React 18 + Vite (Player Digital Signage — Web)
+├── media-player-builds/     # 📦 Builds instaláveis (NOVO v3.4)
+│   ├── desktop/             # 🖥️ Electron → Windows (.exe NSIS/Portable) + Linux (AppImage/.deb)
+│   └── mobile/              # 📱 Capacitor → Android (APK/AAB)
+├── MANUAL_USUARIO.md        # 📖 Manual do usuário (Player v3.4)
+├── MANUAL_TECNICO.md        # 🛠️ Manual técnico (Arquitetura completa)
+└── README.md                # Este arquivo
 ```
 
 ---
@@ -572,10 +577,96 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 
 ---
 
+## 📦 Builds Instaláveis (NOVO v3.4) — `media-player-builds/`
+
+O player web (`media-player-app`) agora possui builds nativos para **produção 24/7** em três plataformas:
+
+| Plataforma | Tecnologia | Formatos | Uso Recomendado |
+|------------|------------|----------|-----------------|
+| **Windows** | Electron 31 | `.exe` (NSIS Installer + Portable) | PCs, mini-PCs, TVs Box Windows |
+| **Linux** | Electron 31 | `AppImage` (universal) + `.deb` (Debian/Ubuntu) | Raspberry Pi, PCs Linux, servidores |
+| **Android** | Capacitor 6 | `APK` (direct) + `AAB` (Play Store) | Tablets, TVs Box Android, painéis dedicados |
+
+### 🖥️ Desktop (Electron) — `media-player-builds/desktop/`
+```bash
+cd media-player-builds/desktop
+npm install
+npm run build:win    # Windows: Setup.exe + Portable.exe
+npm run build:linux  # Linux: AppImage + .deb
+```
+**Recursos nativos:**
+- ✅ **Kiosk Mode** real (`setKiosk(true)`) — tela cheia travada, sem bordas
+- ✅ **Auto-start no boot** (Registro Windows / systemd Linux)
+- ✅ **Protocolo `mediacast://`** — abre player via link (ex: `mediacast://playlist/minha-playlist`)
+- ✅ **Frameless + Immersive** — ideal para digital signage
+- ✅ **Single Instance** — previne múltiplas execuções
+- ✅ **Auto-play policy** — vídeos tocam sem interação do usuário
+- ✅ **IPC Bridge** — `electronAPI` para kiosk, displays, auto-start, quit/restart
+
+### 📱 Mobile (Capacitor/Android) — `media-player-builds/mobile/`
+```bash
+cd media-player-builds/mobile
+npm install
+npx cap sync
+npm run build:android:prod  # AAB para Play Store / APK para distribuição direta
+```
+**Recursos nativos:**
+- ✅ **Kiosk Mode Real** (Device Owner) — `lockTaskMode`, não sai do app, barra oculta
+- ✅ **Screen Pinning** (fallback sem Device Owner)
+- ✅ **Auto-start no boot** (`BOOT_COMPLETED` + `LOCKED_BOOT_COMPLETED`)
+- ✅ **Wake Lock** (`PARTIAL_WAKE_LOCK`) — tela acesa 24/7
+- ✅ **Immersive Fullscreen** (`SYSTEM_UI_FLAG_IMMERSIVE_STICKY`)
+- ✅ **Foreground Service** — reprodução em background com notificação
+- ✅ **Network Monitoring** — online/offline + cache offline IndexedDB
+- ✅ **Haptics** — feedback tátil
+- ✅ **Permissões especiais**: `SYSTEM_ALERT_WINDOW`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `KIOSK_MODE`
+
+### 🔧 Configuração de Produção
+```bash
+# Desktop — Assinatura de código (Windows)
+export CSC_LINK=/path/to/cert.p12
+export CSC_KEY_PASSWORD=senha
+npm run build:win
+
+# Android — Keystore de release
+# Crie android/keystore.properties (NÃO commite!):
+storeFile=release.keystore
+storePassword=xxx
+keyAlias=mediacast
+keyPassword=xxx
+```
+
+### 📁 Estrutura dos Builds
+```
+media-player-builds/
+├── README.md                 # Documentação completa de build
+├── desktop/
+│   ├── package.json          # electron-builder (NSIS + AppImage + deb)
+│   ├── main.js               # Main process: kiosk, IPC, single-instance
+│   ├── preload.js            # Secure bridge (contextIsolation + sandbox)
+│   ├── src/electron-integration.js  # APIs: kiosk, displays, auto-start
+│   └── build/
+│       ├── icon.svg          # Fonte vetorial
+│       ├── generate-icons.js # Script sharp (PNGs)
+│       └── installer.nsh     # NSIS custom: protocolo, auto-start, firewall
+└── mobile/
+    ├── capacitor.config.ts   # Config: kiosk, permissions, plugins
+    ├── src/capacitor-integration.js # Bridge: network, wake lock, haptics
+    └── android/              # Projeto nativo completo
+        ├── app/src/main/java/.../MainActivity.java  # KioskPlugin, BootReceiver, AdminReceiver
+        ├── app/src/main/AndroidManifest.xml         # Permissões kiosk, boot, wake, foreground
+        └── app/build.gradle                       # minSdk 24, target 34, ProGuard
+```
+
+> **Documentação completa:** `media-player-builds/README.md`, `media-player-builds/desktop/README.md`, `media-player-builds/mobile/README.md`
+
+---
+
 ## 📝 Changelog Recente
 
 | Data | Versão | Componente | Mudança |
 |------|--------|------------|---------|
+| 2026-12 | **v3.4** | **Player Builds** | **Builds Instaláveis Nativos** — `media-player-builds/desktop` (Electron: Windows .exe NSIS/Portable + Linux AppImage/.deb) + `media-player-builds/mobile` (Capacitor: Android APK/AAB). Kiosk mode real, auto-start boot, wake lock, immersive fullscreen, protocolo `mediacast://`, foreground service. |
 | 2026-12 | **v3.4** | **Player App** | **Layouts Flexíveis (FLEX_LAYOUTS)** — 7 layouts pré-definidos com zonas de tamanhos variados (main-side, left-stack, top-bottom, quad-split, hero-3, video-wall, portrait-main). Grid CSS com `grid-template-areas` + round-robin media distribution. |
 | 2026-12 | **v3.4** | **Player App** | **Layout Personalizado (Custom Layout)** — Editor visual no sidebar (aba 🎛 Player) para criar subdivisões customizadas da área total (0-100% x/y/w/h). Drag/resize zones, preview canvas, 6 presets rápidos, validação overlap. Prioridade máxima de renderização. |
 | 2026-12 | **v2.7** | **Admin Panel** | **Inserções por Mídia** — Página "Inserções" agora exibe quantidade de inserções/views **por mídia** (agregado de `playlist_view_logs`), não agrupado por campanha. Terminologia unificada para "Inserções" (era "Exibições"). |
@@ -623,6 +714,11 @@ celery -A app.workers.transcode_worker worker --loglevel=info
 - [x] **Notificações Webhook** — Transcoding completed/failed ✅ **v2.3**
 - [x] **Admin Panel** — UI para monitorar transcoding jobs ✅ **v2.4**
 - [x] **Testes E2E** — Playwright (admin/player) + pytest (API) ✅ **v2.5**
+- [x] **Builds Nativos Player** — Electron (Win/Linux) + Capacitor (Android) ✅ **v3.4**
+- [x] **Kiosk Mode Real** — Device Owner Android + Frameless Desktop ✅ **v3.4**
+- [x] **Auto-start Boot** — Registro Windows + BOOT_COMPLETED Android ✅ **v3.4**
+- [ ] **Auto-updater** — Electron-updater + Play Store in-app updates
+- [ ] **MDM Integration** — Android Enterprise / Windows Intune policies
 
 ---
 

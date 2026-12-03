@@ -1,0 +1,35 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'MediaCast Player'
+
+include ':capacitor-android'
+include ':capacitor-app'
+include ':capacitor-haptics'
+include ':capacitor-keyboard'
+include ':capacitor-network'
+include ':capacitor-screen-reader'
+include ':capacitor-status-bar'
+include ':app'
+
+// Capacitor projects
+project(':capacitor-android').projectDir = new File('../node_modules/@capacitor/android/capacitor-android')
+project(':capacitor-app').projectDir = new File('../node_modules/@capacitor/app/android')
+project(':capacitor-haptics').projectDir = new File('../node_modules/@capacitor/haptics/android')
+project(':capacitor-keyboard').projectDir = new File('../node_modules/@capacitor/keyboard/android')
+project(':capacitor-network').projectDir = new File('../node_modules/@capacitor/network/android')
+project(':capacitor-screen-reader').projectDir = new File('../node_modules/@capacitor/screen-reader/android')
+project(':capacitor-status-bar').projectDir = new File('../node_modules/@capacitor/status-bar/android')
