@@ -50,6 +50,32 @@ def _player_dict(pl):
         "last_seen_at": pl.last_seen_at,
         "created_at": pl.created_at,
         "updated_at": pl.updated_at,
+        # LED / Ticker
+        "ticker_on": pl.ticker_on,
+        "ticker_text": pl.ticker_text,
+        "ticker_speed": pl.ticker_speed,
+        # Overlay
+        "overlay_on": pl.overlay_on,
+        "overlay_text": pl.overlay_text,
+        "overlay_pos": pl.overlay_pos,
+        "overlay_size": pl.overlay_size,
+        # Display / Rendering
+        "fit_mode": pl.fit_mode,
+        "transition": pl.transition,
+        "img_dur": pl.img_dur,
+        # Visual effects
+        "scanlines": pl.scanlines,
+        "vignette": pl.vignette,
+        "pip": pl.pip,
+        "hud_always": pl.hud_always,
+        # Layout
+        "split_layout": pl.split_layout,
+        "grid_layout": pl.grid_layout,
+        "flex_layout": pl.flex_layout,
+        "custom_layout": pl.custom_layout,
+        # Advanced
+        "kiosk_timer": pl.kiosk_timer,
+        "ntp_sync": pl.ntp_sync,
     }
 
 
@@ -76,6 +102,32 @@ async def create_player(payload: PlayerCreate, db: AsyncSession = Depends(get_db
         os_version=payload.os_version,
         device_id=payload.device_id,
         is_active=payload.is_active,
+        # LED / Ticker
+        ticker_on=payload.ticker_on,
+        ticker_text=payload.ticker_text,
+        ticker_speed=payload.ticker_speed,
+        # Overlay
+        overlay_on=payload.overlay_on,
+        overlay_text=payload.overlay_text,
+        overlay_pos=payload.overlay_pos,
+        overlay_size=payload.overlay_size,
+        # Display / Rendering
+        fit_mode=payload.fit_mode,
+        transition=payload.transition,
+        img_dur=payload.img_dur,
+        # Visual effects
+        scanlines=payload.scanlines,
+        vignette=payload.vignette,
+        pip=payload.pip,
+        hud_always=payload.hud_always,
+        # Layout
+        split_layout=payload.split_layout,
+        grid_layout=payload.grid_layout,
+        flex_layout=payload.flex_layout,
+        custom_layout=payload.custom_layout,
+        # Advanced
+        kiosk_timer=payload.kiosk_timer,
+        ntp_sync=payload.ntp_sync,
     )
     db.add(player)
     await db.flush()
@@ -184,6 +236,32 @@ async def get_player_config(
             "resolution": player.resolution.value if player.resolution else None,
             "resolution_custom": player.resolution_custom,
             "os_type": player.os_type.value if player.os_type else "web",
+            # LED / Ticker settings
+            "ticker_on": player.ticker_on,
+            "ticker_text": player.ticker_text,
+            "ticker_speed": player.ticker_speed,
+            # Overlay text settings
+            "overlay_on": player.overlay_on,
+            "overlay_text": player.overlay_text,
+            "overlay_pos": player.overlay_pos,
+            "overlay_size": player.overlay_size,
+            # Display / Rendering
+            "fit_mode": player.fit_mode,
+            "transition": player.transition,
+            "img_dur": player.img_dur,
+            # Visual effects
+            "scanlines": player.scanlines,
+            "vignette": player.vignette,
+            "pip": player.pip,
+            "hud_always": player.hud_always,
+            # Layout
+            "split_layout": player.split_layout,
+            "grid_layout": player.grid_layout,
+            "flex_layout": player.flex_layout,
+            "custom_layout": player.custom_layout,
+            # Advanced
+            "kiosk_timer": player.kiosk_timer,
+            "ntp_sync": player.ntp_sync,
         },
         "playlist": {
             "id": player.playlist.id,

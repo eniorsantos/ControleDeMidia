@@ -218,10 +218,11 @@ python -m alembic history
 ### Modos de Exibição
 | Modo | Descrição |
 |------|-----------|
-| **Campanha** | Agendamento por janela diária, inserções contadas, sync manual |
 | **Playlist** | Loop/shuffle, duração por item, logs automáticos por mídia |
 
-### Layouts Split-Screen
+> **Nota v3.4:** Modo **Campanha removido** — apenas Playlist mode permanece para simplicidade.
+
+### Layouts Split-Screen (Tecla `Z` cicla)
 - `off` — Tela cheia
 - `h2` — 2 colunas horizontais
 - `v2` — 2 linhas verticais
@@ -229,7 +230,7 @@ python -m alembic history
 - `main-side` — Principal + lateral
 - `pip` — Picture-in-Picture
 
-### Layouts Flexíveis (Grid Multi-Zona) — NOVO v3.4
+### Layouts Flexíveis (Grid Multi-Zona) — v3.4
 | Layout | Zonas | Descrição |
 |--------|-------|-----------|
 | `main-side` | 2 | Principal (66%) + Lateral (33%) |
@@ -243,16 +244,14 @@ python -m alembic history
 > **Prioridade de renderização:** Custom Layout → Flex Layout → Grid Layout → Split Screen → Single Media
 > **Distribuição de mídia:** Round-robin a partir do `curIdx` da playlist ativa — cada zona toca mídia independente em loop.
 
-### Layout Personalizado (Custom Layout) — NOVO v3.4
-```
-Sidebar ▸ aba 🎛 Player ▸ seção "LAYOUT PERSONALIZADO" ▸ "Criar Layout"
-```
-- **Editor Visual:** Canvas 100%×100% com drag/resize de zonas
+### Layout Personalizado (Custom Layout) — v3.4
+**Criação exclusiva no Admin Panel** → Players ▸ Editar ▸ Layout Personalizado
+- **Editor Visual no Admin:** Canvas 100%×100% com drag/resize de zonas
 - **Posicionamento por porcentagem:** x, y, width, height (0-100%)
 - **Presets Rápidos:** Hero+3, Video Wall 3×2, Grid 2×2, Main+Sidebar, 3 Colunas, 2 Linhas
 - **Validações:** Zonas não podem ter width/height < 5%, overlap warning visual
-- **Persistência:** Salvo em `cfg.customLayout` (nome, zonas[]) — sobrevive a reload
-- **Ativação:** Toggle "Ativar Layout Personalizado" + seleção de preset ou desenho manual
+- **Persistência:** Salvo no Player via `cfg.customLayout` (nome, zonas[]) — sobrevive a reload
+- **Ativação no Player:** Toggle "Ativar Layout Personalizado" na sidebar do Player
 
 ### Fila Persistente + Drag-Drop (v3.1)
 ```
@@ -260,12 +259,12 @@ IndexedDB: mediacast_queue / playlist_queue
 Índices: playlist_slug, device_id, position, scheduled_at, status
 
 Features:
-✅ Reordenação arrastando (media list + queue panel)
+✅ Reordenação arrastando (lista de mídias)
 ✅ Agendamento por item (scheduled_at)
 ✅ Status: pending → playing → done / skipped
 ✅ Contador de execuções (play_count)
 ✅ Ações em massa: reset status, limpar fila
-✅ Aba dedicada "📋 Playlist Queue" no sidebar
+✅ Acesso via aba "📋 Playlist Queue" no sidebar (apenas modo Playlist)
 ```
 
 ### Outbox Background Sync
@@ -669,7 +668,10 @@ media-player-builds/
 | 2026-12 | **v3.4** | **Admin Panel** | **Dashboard aprimorado** — Cards de métricas agora incluem **"Players Ativos"** (ativos + online/total) e breakdown de **Armazenamento por Tipo** (image/video com count e size_mb). Backend: `GET /stats/dashboard` retorna `players` (total/active/online/offline) e `media_storage.by_type`. |
 | 2026-12 | **v3.4** | **Player Builds** | **Builds Instaláveis Nativos** — `media-player-builds/desktop` (Electron: Windows .exe NSIS/Portable + Linux AppImage/.deb) + `media-player-builds/mobile` (Capacitor: Android APK/AAB). Kiosk mode real, auto-start boot, wake lock, immersive fullscreen, protocolo `mediacast://`, foreground service. |
 | 2026-12 | **v3.4** | **Player App** | **Layouts Flexíveis (FLEX_LAYOUTS)** — 7 layouts pré-definidos com zonas de tamanhos variados (main-side, left-stack, top-bottom, quad-split, hero-3, video-wall, portrait-main). Grid CSS com `grid-template-areas` + round-robin media distribution. |
-| 2026-12 | **v3.4** | **Player App** | **Layout Personalizado (Custom Layout)** — Editor visual no sidebar (aba 🎛 Player) para criar subdivisões customizadas da área total (0-100% x/y/w/h). Drag/resize zones, preview canvas, 6 presets rápidos, validação overlap. Prioridade máxima de renderização. |
+| 2026-12 | **v3.4** | **Player App** | **Layout Personalizado (Custom Layout)** — **Criação movida para Admin Panel** (Players → Editar → Layout Personalizado). Player apenas ativa/desativa via toggle. Editor visual com canvas drag/resize, 6 presets, validação overlap. Prioridade máxima de renderização. |
+| 2026-12 | **v3.4** | **Player App** | **Modo Campanha removido** — Apenas modo **Playlist** permanece. Seleção de modo eliminada; player inicia direto em Playlist. |
+| 2026-12 | **v3.4** | **Player App** | **Abas PLAYER, QUEUE, SCHEDULE removidas** do sidebar — Restam: Campanha (modo), Stats, Cache, Playlist Queue (quando playlist selecionada). |
+| 2026-12 | **v3.4** | **Player App** | **Barra inferior (ctrl-bar) removida** — Controles play/pause/next/prev/volume/ticker/fade/layout-cycle/pip/kiosk/log/report/hotkeys/sync **apenas via teclado**. Botão fullscreen (▩) movido para **sidebar User Bar** (próximo ao logout). |
 | 2026-12 | **v2.7** | **Admin Panel** | **Inserções por Mídia** — Página "Inserções" agora exibe quantidade de inserções/views **por mídia** (agregado de `playlist_view_logs`), não agrupado por campanha. Terminologia unificada para "Inserções" (era "Exibições"). |
 | 2026-12 | **v2.7** | **Admin Panel** | **Busca de Mídia** — Filtro de busca por nome da mídia na página Inserções (campo "Buscar mídia..."). |
 | 2026-12 | **v2.7** | **Backend** | **GET `/playlist-logs/by-media`** — Novo parâmetro `media_name` para filtro server-side (ILIKE parcial, case-insensitive). |

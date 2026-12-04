@@ -7,12 +7,13 @@
 
 ## 🎯 Visão Geral
 
-O **MediaCast** é um player de Digital Signage robusto, desenhado para rodar 24/7 em ambientes profissionais (lojas, shoppings, corporativo, eventos). Suporta dois modos de operação:
+O **MediaCast** é um player de Digital Signage robusto, desenhado para rodar 24/7 em ambientes profissionais (lojas, shoppings, corporativo, eventos). Opera exclusivamente no modo **Playlist**:
 
 | Modo | Ideal para | Agendamento | Logs |
 |------|------------|-------------|------|
-| **📡 Campanha** | TV linear, spots programados | Janela diária + inserções/dia | Manual (botão Sync) |
 | **🎵 Playlist** | Loops contínuos, sinalização digital | Loop/shuffle + duração por item | **Automático** por mídia |
+
+> **Nota v3.4:** Modo **Campanha removido** — apenas Playlist mode permanece para simplicidade.
 
 ---
 
@@ -29,32 +30,12 @@ https://seu-dominio.com  (produção)
 - **Credenciais padrão:** `admin@mediaos.com` / `Admin@1234`
 - **Device ID:** Gerado automaticamente na primeira execução (salvo no navegador)
 
-### 3. Selecionar Modo
-Sidebar esquerda → **📡 Campanha** ou **🎵 Playlist**
+### 3. Modo de Operação
+O player inicia diretamente no modo **🎵 Playlist** (único modo disponível).
 
 ---
 
-## 📡 Modo Campanha
-
-### Fluxo Básico
-1. Selecione uma **Campanha** no dropdown
-2. O player verifica se está na **janela diária** (start_time → end_time)
-3. Exibe mídias da campanha em **loop** durante a janela
-4. Conta **inserções** a cada mídia completa exibida
-5. Clique **SYNC** (ou tecla `S`) para enviar inserções ao servidor
-
-### Sidebar — Aba 📡 Campanha
-| Campo | Descrição |
-|-------|-----------|
-| **API Endpoint** | URL do backend (ex: `http://localhost:8000/api/v1`) |
-| **Campanha** | Dropdown com campanhas ativas (status = active) |
-| **Inserções Hoje** | Contador local (reset ao sync) |
-| **Pendentes** | Inserções não sincronizadas (+N) |
-| **SYNC** | Envia inserções pendentes → backend |
-
----
-
-## 🎵 Modo Playlist (Recomendado para Digital Signage)
+## 🎵 Modo Playlist (Único modo disponível)
 
 ### Fluxo Básico
 1. Selecione **🎵 Playlist** no modo
@@ -102,7 +83,7 @@ Acesse: **Sidebar → 🎛 Player**
 | Principal + Lateral | `main-side` | ██████ ██ |
 | Picture-in-Picture | `pip` | ██████<br>  ██ |
 
-> **Tecla `Z`** cicla entre layouts | **Botão** na barra inferior também alterna
+> **Tecla `Z`** cicla entre layouts
 
 ---
 
@@ -133,12 +114,15 @@ Acesse: **Sidebar → 🎛 Player**
 
 ---
 
-## 🎨 Layout Personalizado (Custom Layout) — NOVO v3.4
+## 🎨 Layout Personalizado (Custom Layout) — v3.4
 
 **Crie suas próprias subdivisões da tela** com posicionamento por porcentagem (0-100%).
 
-### Acesso
-Sidebar → 🎛 Player → role para baixo → **LAYOUT PERSONALIZADO** → **Criar Layout**
+### Criação (Admin Panel)
+**Admin Panel → Players → Editar → Layout Personalizado** — Editor visual completo
+
+### Ativação no Player
+Sidebar → 🎛 Player → role para baixo → **LAYOUT PERSONALIZADO** → Toggle **Ativar Layout Personalizado** = ON
 
 ### Editor Visual
 ```
@@ -188,9 +172,9 @@ Sidebar → 🎛 Player → role para baixo → **LAYOUT PERSONALIZADO** → **C
 
 ---
 
-## 📋 Aba Playlist Queue (Fila Persistente) — NOVO v3.1
+## 📋 Aba Playlist Queue (Fila Persistente) — v3.1
 
-**Apenas no modo Playlist** — Sidebar → 📋 **Playlist Queue**
+**Apenas no modo Playlist** — Sidebar → aba **📋 Playlist Queue** (aparece quando há playlist selecionada)
 
 ### Recursos
 | Feature | Descrição |
@@ -310,28 +294,30 @@ Lista lateral com:
 | `Espaço` | Play / Pause |
 | `→` | Próxima mídia |
 | `←` | Mídia anterior |
-| `F` | Toggle Fullscreen |
+| `F` | Toggle Fullscreen (também via botão ▩ na sidebar) |
 | `M` | Mudo / Som |
 | `K` | Modo Quiosque (esconde UI) |
 | `L` | Toggle Painel de Logs |
 | `P` | Toggle PiP |
-| `H` | Mostrar ajuda (this table) |
+| `H` | Mostrar atalhos de teclado |
 | `R` | Toggle Report Overlay |
 | `B` | Fade to Black |
 | `Z` | Cicla Split-Screen layouts |
-| `S` | Sync manual (inserções) |
+| `S` | Sync manual (inserções — modo Campanha) |
 | `Ctrl+Z` | Desfazer última inserção local |
 | `1-9` | Pula para mídia #N da lista |
 | `,` (vírgula) | Abre Settings (resolução, etc) |
+
+> **Nota v3.4:** Controles de play/pause/volume/avanço/retrocesso **removidos da UI** — apenas via teclado (Espaço, ←, →, M).
 
 ---
 
 ## 🖥️ Modo Quiosque (Kiosk)
 
-- **Tecla `K`** ou botão na barra inferior
-- Esconde **toda UI** (sidebar, controis, HUD)
+- **Tecla `K`** (não há mais botão na UI — removida barra inferior)
+- Esconde **toda UI** (sidebar, controles, HUD)
 - Apenas vídeo/imagem em tela cheia
-- **Ideal para produção** — prevê interação acidental
+- **Ideal para produção** — previne interação acidental
 - **Timer opcional** (Player → Opções Avançadas → Timer no modo quiosque): auto-sai após X minutos
 
 ---
@@ -463,6 +449,7 @@ Backend marca synced=true → limpa do outbox local
 | Mídia não toca offline | Não está em cache | Aba 💾 Cache → ⬇ BAIXAR MÍDIAS DA PLAYLIST |
 | Layout Personalizado não ativa | Toggle OFF | Player → LAYOUT PERSONALIZADO → Ativar = ON |
 | Zona custom não aparece | Width/Height < 5% | Editor avisa: aumente zona para ≥ 5% |
+| Botão tela cheia não está na barra inferior | Movido para sidebar | Use botão ▩ na barra lateral (User Bar) ou tecla `F` |
 
 ---
 

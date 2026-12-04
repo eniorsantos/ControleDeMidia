@@ -2163,7 +2163,7 @@ const HOTKEYS = [
     {k:["S"],           d:"Sincronizar inserções pendentes ao backend"},
     {k:["Ctrl","Z"],    d:"Desfazer última inserção local"},
   ]},
-  { section:"PLAYER", keys:[
+  { section:"REPRODUÇÃO", keys:[
     {k:["B"],           d:"Fade to black (escurecer tela)"},
     {k:["Z"],           d:"Alternar Split-Screen"},
     {k:["0–9"],         d:"Pular para mídia pelo índice"},
@@ -3055,13 +3055,16 @@ function PanelPlayer({cfg,setCfg,mediaFiles,curIdx}){
         )}
       </div>
 
-      {/* Layout Personalizado — Criar subdivisões da área total */}
+      {/* Layout Personalizado — Exibição (criação feita no Admin Panel) */}
       <div className="sec">
         <div className="sec-lbl">LAYOUT PERSONALIZADO</div>
-        <CustomLayoutEditor cfg={cfg} setCfg={setCfg} mediaFiles={mediaFiles} curIdx={curIdx} />
-        {cfg.customLayout && (
+        {cfg.customLayout ? (
           <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:"var(--green)",marginTop:6}}>
             ✓ Layout ativo: "{cfg.customLayout.name}" · {cfg.customLayout.zones?.length||0} zonas · área total 100%×100%
+          </div>
+        ) : (
+          <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:"var(--muted2)",marginTop:6}}>
+            Nenhum layout personalizado configurado. Crie no Admin Panel → Players → Editar → Layout Personalizado.
           </div>
         )}
       </div>
@@ -3626,7 +3629,7 @@ export default function App(){
 
   // ── UI ─────────────────────────────────────────────────────
   const[sbOpen,setSbOpen]=useState(true);
-  const[sbTab,setSbTab]=useState("campaign"); // campaign | player | queue | stats | schedule
+  const[sbTab,setSbTab]=useState("campaign"); // campaign | stats | cache
   const[hudVis,setHudVis]=useState(true);
   const[isFS,setIsFS]=useState(false);
   const[kiosk,setKiosk]=useState(false);
@@ -4321,7 +4324,7 @@ export default function App(){
 
             {/* Sidebar sub-tabs */}
             <div className="sb-tabs">
-              {[["campaign","📡"],["player","🎛"],["queue","📑"],["schedule","📅"],["stats","📊"],["cache","💾"]].map(([k,l])=>(
+              {[["campaign","📡"],["stats","📊"],["cache","💾"]].map(([k,l])=>(
                 <button key={k} className={`sb-tab-btn${sbTab===k?" active":""}`} onClick={()=>setSbTab(k)} title={k.toUpperCase()}>{l}</button>
               ))}
               {mode==="playlist"&&selPlaylistSlug&&(
@@ -4349,32 +4352,18 @@ export default function App(){
                   </div>
                 </div>
 
-                {/* ── MODO: CAMPANHA ou PLAYLIST ── */}
+                {/* ── MODO: PLAYLIST ── */}
                 <div className="sec">
                   <div className="sec-lbl">MODO DE EXIBIÇÃO</div>
                   <div className="mode-switch">
-                    <button className={`mode-btn${mode==="campaign"?" active-camp":""}`}
-                      onClick={()=>{ setMode("campaign"); setPlaylist(null);
-                        if(selId) loadCampaign(selId); else setMediaFiles([]); }}>
-                      <span className="mode-icon">📡</span>CAMPANHA
-                    </button>
-                    <button className={`mode-btn${mode==="playlist"?" active-pl":""}`}
+                    <button className={`mode-btn active-pl`}
                       onClick={()=>{ setMode("playlist"); setCampaign(null);
                         if(selPlaylistSlug) loadPlaylist(selPlaylistSlug); else setMediaFiles([]); }}>
                       <span className="mode-icon">🎵</span>PLAYLIST
                     </button>
                   </div>
 
-                  {/* ── SELETOR DE CAMPANHA ── */}
-                  {mode==="campaign"&&(
-                    <select className="inp" value={selId} onChange={e=>setSelId(e.target.value)} disabled={!connected}>
-                      <option value="">— Selecionar campanha —</option>
-                      {campaigns.map(c=><option key={c.id} value={c.id}>[#{c.id}] {c.name}</option>)}
-                    </select>
-                  )}
-
                   {/* ── SELETOR DE PLAYLIST ── */}
-                  {mode==="playlist"&&(
                     <div>
                       <div style={{display:"flex",gap:6,alignItems:"center"}}>
                         <select className="inp pl-sel" value={selPlaylistSlug}
@@ -4426,7 +4415,6 @@ export default function App(){
                         </div>
                       </div>
                     </div>
-                  )}
                 </div>
 
                 {/* ── INFO: CAMPANHA ATIVA ── */}
@@ -4552,9 +4540,6 @@ export default function App(){
               </div>
             )}
 
-            {sbTab==="player"&&<PanelPlayer cfg={cfg} setCfg={setCfg} mediaFiles={mediaFiles} curIdx={curIdx}/>}
-            {sbTab==="queue"&&<PanelQueue queue={queue} setQueue={setQueue} campaigns={campaigns} selId={selId} setSelId={setSelId}/>}
-            {sbTab==="schedule"&&<PanelScheduler campaign={campaign} weekData={weekData}/>}
             {sbTab==="stats"&&<PanelStats todayIns={todayIns} weekData={weekData} campaign={campaign} pendingSync={pendingSync} syncStatus={syncStatus} doSync={doSync}/>}
             {sbTab==="cache"&&<PanelCache
               cacheStats={cacheStats}
@@ -4580,7 +4565,7 @@ export default function App(){
 
           </div>
 
-          {/* User bar — mostra usuário logado e botão de logout */}
+          {/* User bar — mostra usuário logado, tela cheia e botão de logout */}
           {session&&(
             <div className="user-bar">
               <div className="user-avatar">
@@ -4590,6 +4575,9 @@ export default function App(){
                 <div className="user-name-lbl">{session.user?.name||"Usuário"}</div>
                 <div className="user-role-lbl">{session.user?.role||""}</div>
               </div>
+              <button className="logout-btn" onClick={toggleFS} title="Tela Cheia [F]" style={{fontSize:14}}>
+                {isFS?"⊡":"▩"}
+              </button>
               <button className="logout-btn" onClick={handleLogout} title="Sair">
                 ⏻
               </button>
@@ -4876,88 +4864,6 @@ export default function App(){
 
           {/* Log panel */}
           <LogPanel entries={logs} open={logOpen}/>
-
-          {/* Control bar */}
-          <div className="ctrl-bar" onMouseMove={showHud}>
-            <button className="ctrl" onClick={goPrev} disabled={!mediaFiles.length} title="← Anterior">⏮</button>
-
-            <button className={`ctrl play-ctrl${playing?"":" paused"}`}
-              onClick={e=>{e.stopPropagation();
-                if(!campaign){toast.err("SELECIONE UMA CAMPANHA");return;}
-                if(!inSch&&!playing){toast.warn("EXIBINDO FORA DA JANELA");addLog("Exibição forçada fora da janela","warn");}
-                setPlaying(p=>!p);}}
-              title="Play/Pause [Espaço]">
-              {playing?"⏸":"▶"}
-            </button>
-
-            <button className="ctrl" onClick={()=>goNext("manual")} disabled={!mediaFiles.length} title="→ Próximo">⏭</button>
-            <div className="ctrl-sep"/>
-
-            {/* Volume */}
-            <div className="vol-row">
-              <button className="ctrl" onClick={()=>setMuted(v=>!v)} title="Mudo [M]">{muted?"🔇":volume>0.5?"🔊":"🔉"}</button>
-              <input type="range" className="vol-slider" min="0" max="1" step="0.05"
-                value={muted?0:volume} onChange={e=>{setVolume(+e.target.value);setMuted(false);}}/>
-            </div>
-            <div className="ctrl-sep"/>
-
-            {/* Schedule status / playlist label */}
-            <span className="ctrl-label" style={{color:
-              mode==="playlist"?"var(--neon3)":
-              inSch?"var(--green)":schSt.status==="before"?"var(--amber)":"var(--muted2)"}}>
-              {mode==="playlist"
-                ? (playlist?`🎵 ${playlist.slug}`:"🎵 PLAYLIST")
-                : (campaign?schSt.label:"SEM CAMPANHA")
-              }
-            </span>
-
-            <div className="ctrl-spacer"/>
-
-            {/* Insertion badge */}
-            {campaign&&(
-              <div className="ins-badge">{todayIns}<span style={{fontSize:8,color:"var(--muted2)",marginLeft:2,fontFamily:"'Share Tech Mono',monospace"}}>INS</span></div>
-            )}
-            <div className="ctrl-sep"/>
-
-            {/* Buttons */}
-            <button className={`ctrl${cfg.loop?" on":""}`} onClick={()=>setCfg(c=>({...c,loop:!c.loop}))} title="Loop">⟲</button>
-            <button className={`ctrl${cfg.shuffle?" on":""}`}
-              onClick={()=>setCfg(c=>{setMediaFiles(mfs=>[...mfs].sort(()=>Math.random()-.5));return{...c,shuffle:!c.shuffle};})}
-              title="Aleatório">⇄</button>
-            <button className={`ctrl${cfg.tickerOn?" on":""}`} onClick={()=>setCfg(c=>({...c,tickerOn:!c.tickerOn}))} title="Ticker" style={{fontSize:11}}>TKR</button>
-            <button className={`ctrl${fadeBlack?" warn":""}`} onClick={()=>setFadeBlack(v=>!v)} title="Fade to Black [B]" style={{fontSize:11}}>⬛</button>
-            <button className={`ctrl${cfg.splitLayout!=="off"||cfg.gridLayout!=="off"||cfg.flexLayout!=="off"?" on":""}`}
-              onClick={()=>{
-                const allLayouts = [
-                  ...SPLIT_LAYOUTS.map(l=>({type:"split", key:l.key})),
-                  ...GRID_LAYOUTS.map(g=>({type:"grid", key:g.key})),
-                  ...FLEX_LAYOUTS.map(f=>({type:"flex", key:f.key})),
-                ];
-                let currentIdx = allLayouts.findIndex(l => {
-                  if (l.type === "split") return cfg.splitLayout === l.key;
-                  if (l.type === "grid") return cfg.gridLayout === l.key;
-                  if (l.type === "flex") return cfg.flexLayout === l.key;
-                  return false;
-                });
-                if (currentIdx === -1) currentIdx = 0;
-                const next = allLayouts[(currentIdx + 1) % allLayouts.length];
-                setCfg(c => {
-                  const base = {...c, splitLayout:"off", gridLayout:"off", flexLayout:"off"};
-                  if (next.type === "split") return {...base, splitLayout: next.key};
-                  if (next.type === "grid") return {...base, gridLayout: next.key};
-                  if (next.type === "flex") return {...base, flexLayout: next.key};
-                  return base;
-                });
-              }}
-              title="Cycle Layouts [Z]" style={{fontSize:11}}>⧉</button>
-            <button className={`ctrl${cfg.pip?" on":""}`} onClick={()=>setCfg(c=>({...c,pip:!c.pip}))} title="Preview PiP [P]">⊡</button>
-            <button className={`ctrl${kiosk?" warn":""}`} onClick={()=>{setKiosk(v=>!v);addLog(kiosk?"Kiosk OFF":"Kiosk ON","info")}} title="Modo Quiosque [K]">▣</button>
-            <button className={`ctrl${logOpen?" on":""}`} onClick={()=>setLogOpen(v=>!v)} title="Log [L]" style={{fontSize:11}}>≡</button>
-            <button className="ctrl" onClick={()=>setShowReport(true)} title="Relatório [R]" style={{fontSize:11}}>📊</button>
-            <button className="ctrl" onClick={()=>setShowHotkeys(true)} title="Atalhos [H]" style={{fontSize:11}}>?</button>
-            <button className="ctrl" onClick={()=>doSync(pendingSync>0?pendingSync:todayIns)} title="Sincronizar [S]" style={{fontSize:10,fontFamily:"'Orbitron',monospace"}}>☁</button>
-            <button className="ctrl" onClick={toggleFS} title="Tela Cheia [F]" style={{fontSize:12}}>{isFS?"⊡":"▩"}</button>
-          </div>
         </div>
       </div>
 

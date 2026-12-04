@@ -556,6 +556,38 @@ class Player(Base):
     created_at        = Column(DateTime(timezone=True), server_default=func.now())
     updated_at        = Column(DateTime(timezone=True), onupdate=func.now())
 
+    # LED / Ticker settings
+    ticker_on         = Column(Boolean, default=False, nullable=False)
+    ticker_text       = Column(Text, nullable=True)
+    ticker_speed      = Column(String(20), default="med", nullable=False)  # slow, med, fast
+
+    # Overlay text settings
+    overlay_on        = Column(Boolean, default=False, nullable=False)
+    overlay_text      = Column(Text, nullable=True)
+    overlay_pos       = Column(String(10), default="BR", nullable=False)  # TL, TR, C, BL, BR
+    overlay_size      = Column(Integer, default=22, nullable=False)
+
+    # Display / Rendering settings
+    fit_mode          = Column(String(20), default="contain", nullable=False)  # contain, cover, fill
+    transition        = Column(String(20), default="none", nullable=False)     # fade, slide-left, slide-up, zoom-in, flip, glitch, dissolve, none
+    img_dur           = Column(Integer, default=10, nullable=False)            # 2-60 seconds
+
+    # Visual effects
+    scanlines         = Column(Boolean, default=False, nullable=False)
+    vignette          = Column(Boolean, default=False, nullable=False)
+    pip               = Column(Boolean, default=False, nullable=False)
+    hud_always        = Column(Boolean, default=False, nullable=False)
+
+    # Layout settings
+    split_layout      = Column(String(20), default="off", nullable=False)      # off, h2, v2, pip-lg
+    grid_layout       = Column(String(20), default="off", nullable=False)      # off, 2x1, 1x2, 2x2, 3x1, 2x1b, 3x2
+    flex_layout       = Column(String(30), default="off", nullable=False)      # off, main-side, left-stack, top-bottom, quad-split, hero-3, video-wall, portrait-main
+    custom_layout     = Column(Text, nullable=True)                            # JSON string for custom zones
+
+    # Advanced options
+    kiosk_timer       = Column(Boolean, default=False, nullable=False)
+    ntp_sync          = Column(Boolean, default=True, nullable=False)
+
     playlist = relationship("Playlist", backref="players")
 
 

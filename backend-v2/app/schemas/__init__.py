@@ -364,6 +364,38 @@ class PlayerBase(BaseModel):
     device_id:         Optional[str]         = Field(None, max_length=200)
     is_active:         bool                 = True
 
+    # LED / Ticker settings
+    ticker_on:         bool                 = False
+    ticker_text:       Optional[str]         = None
+    ticker_speed:      str                  = "med"  # slow, med, fast
+
+    # Overlay text settings
+    overlay_on:        bool                 = False
+    overlay_text:      Optional[str]         = None
+    overlay_pos:       str                  = "BR"   # TL, TR, C, BL, BR
+    overlay_size:      int                  = Field(22, ge=10, le=80)
+
+    # Display / Rendering settings
+    fit_mode:          str                  = "contain"  # contain, cover, fill
+    transition:        str                  = "none"     # fade, slide-left, slide-up, zoom-in, flip, glitch, dissolve, none
+    img_dur:           int                  = Field(10, ge=2, le=60)
+
+    # Visual effects
+    scanlines:         bool                 = False
+    vignette:          bool                 = False
+    pip:               bool                 = False
+    hud_always:        bool                 = False
+
+    # Layout settings
+    split_layout:      str                  = "off"      # off, h2, v2, pip-lg
+    grid_layout:       str                  = "off"      # off, 2x1, 1x2, 2x2, 3x1, 2x1b, 3x2
+    flex_layout:       str                  = "off"      # off, main-side, left-stack, top-bottom, quad-split, hero-3, video-wall, portrait-main
+    custom_layout:     Optional[str]        = None       # JSON string
+
+    # Advanced options
+    kiosk_timer:       bool                 = False
+    ntp_sync:          bool                 = True
+
 
 class PlayerCreate(PlayerBase):
     pass
@@ -381,6 +413,38 @@ class PlayerUpdate(BaseModel):
     os_version:        Optional[str]                  = Field(None, max_length=100)
     device_id:         Optional[str]                  = Field(None, max_length=200)
     is_active:         Optional[bool]                 = None
+
+    # LED / Ticker settings
+    ticker_on:         Optional[bool]                 = None
+    ticker_text:       Optional[str]                  = None
+    ticker_speed:      Optional[str]                  = None
+
+    # Overlay text settings
+    overlay_on:        Optional[bool]                 = None
+    overlay_text:      Optional[str]                  = None
+    overlay_pos:       Optional[str]                  = None
+    overlay_size:      Optional[int]                  = Field(None, ge=10, le=80)
+
+    # Display / Rendering settings
+    fit_mode:          Optional[str]                  = None
+    transition:        Optional[str]                  = None
+    img_dur:           Optional[int]                  = Field(None, ge=2, le=60)
+
+    # Visual effects
+    scanlines:         Optional[bool]                 = None
+    vignette:          Optional[bool]                 = None
+    pip:               Optional[bool]                 = None
+    hud_always:        Optional[bool]                 = None
+
+    # Layout settings
+    split_layout:      Optional[str]                  = None
+    grid_layout:       Optional[str]                  = None
+    flex_layout:       Optional[str]                  = None
+    custom_layout:     Optional[str]                  = None
+
+    # Advanced options
+    kiosk_timer:       Optional[bool]                 = None
+    ntp_sync:          Optional[bool]                 = None
 
 
 class PlayerResponse(PlayerBase, TimestampMixin):

@@ -247,11 +247,11 @@ Single-file `src/media-player-app.jsx` (~3500 linhas) + `main.jsx` entry. Estado
 ### DEFAULT_CFG (resumo)
 ```javascript
 {
-  mode: "campaign", volume: 0.8, loop: true, shuffle: false,
+  mode: "playlist", volume: 0.8, loop: true, shuffle: false,  // v3.4: apenas playlist
   imgDur: 8, splitLayout: "off", gridLayout: "off",
   flexLayout: "off",          // v3.4: off|main-side|left-stack|top-bottom|
                               //        quad-split|hero-3|video-wall|portrait-main
-  customLayout: null,         // v3.4: { name, zones: [{x,y,w,h}] } (0-100%)
+  customLayout: null,         // v3.4: { name, zones: [{x,y,w,h}] } (0-100%) — criado no Admin Panel
   resolution: "fill", customWidth: 1920, customHeight: 1080,
   tickerOn, tickerText, tickerSpeed, overlayOn, overlayText, overlayPos, overlaySize,
   scanlines, vignette, pip, hudAlways, ntpSync, kioskTimer,
@@ -270,7 +270,7 @@ Single-file `src/media-player-app.jsx` (~3500 linhas) + `main.jsx` entry. Estado
 
 **Distribuição round-robin:** zona `i` recebe `mediaFiles[(curIdx + i) % mediaFiles.length]` — cada zona roda loop independente a partir da posição deslocada.
 
-**CustomCell:** posicionamento absoluto por porcentagem (`left/top/width/height: %`), vídeo `object-fit: cover`, imagens com `imgDur`. `CustomLayoutEditor`: canvas drag/resize (pointer events), presets, validação min 5%, aviso de overlap, save em `cfg.customLayout`.
+**CustomCell:** posicionamento absoluto por porcentagem (`left/top/width/height: %`), vídeo `object-fit: cover`, imagens com `imgDur`. `CustomLayoutEditor` (Admin Panel): canvas drag/resize (pointer events), presets, validação min 5%, aviso de overlap, save em `cfg.customLayout` do Player.
 
 ### Hooks Customizados
 | Hook | Função |
@@ -323,7 +323,7 @@ async function loadPlaylist(slug):
 ```
 
 ### Kiosk / Quiosque
-- `K` toggle: esconde sidebar, controis e HUD
+- `K` toggle: esconde sidebar, controles e HUD (sem botão na UI — barra inferior removida v3.4)
 - `kioskTimer`: auto-exit após N minutos (opcional)
 - Recomendado para produção: `F` fullscreen + `K` kiosk
 
