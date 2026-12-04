@@ -2163,7 +2163,7 @@ const HOTKEYS = [
     {k:["S"],           d:"Sincronizar inserções pendentes ao backend"},
     {k:["Ctrl","Z"],    d:"Desfazer última inserção local"},
   ]},
-  { section:"PLAYER", keys:[
+  { section:"REPRODUÇÃO", keys:[
     {k:["B"],           d:"Fade to black (escurecer tela)"},
     {k:["Z"],           d:"Alternar Split-Screen"},
     {k:["0–9"],         d:"Pular para mídia pelo índice"},
@@ -3055,13 +3055,16 @@ function PanelPlayer({cfg,setCfg,mediaFiles,curIdx}){
         )}
       </div>
 
-      {/* Layout Personalizado — Criar subdivisões da área total */}
+      {/* Layout Personalizado — Exibição (criação feita no Admin Panel) */}
       <div className="sec">
         <div className="sec-lbl">LAYOUT PERSONALIZADO</div>
-        <CustomLayoutEditor cfg={cfg} setCfg={setCfg} mediaFiles={mediaFiles} curIdx={curIdx} />
-        {cfg.customLayout && (
+        {cfg.customLayout ? (
           <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:"var(--green)",marginTop:6}}>
             ✓ Layout ativo: "{cfg.customLayout.name}" · {cfg.customLayout.zones?.length||0} zonas · área total 100%×100%
+          </div>
+        ) : (
+          <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:"var(--muted2)",marginTop:6}}>
+            Nenhum layout personalizado configurado. Crie no Admin Panel → Players → Editar → Layout Personalizado.
           </div>
         )}
       </div>
@@ -3601,7 +3604,7 @@ export default function App(){
   const[queue,setQueue]=useState([]); // multi-campaign queue
 
   // ── Playlist mode ───────────────────────────────────────────
-  const[mode,setMode]=useState("campaign");         // "campaign" | "playlist"
+  const[mode,setMode]=useState("playlist");         // "playlist" (campaign mode removed v3.4)
   const[playlists,setPlaylists]=useState([]);       // lista de playlists disponíveis
   const[selPlaylistSlug,setSelPlaylistSlug]=useState(""); // slug selecionado
   const[playlist,setPlaylist]=useState(null);       // dados da playlist ativa do /play
@@ -3626,7 +3629,7 @@ export default function App(){
 
   // ── UI ─────────────────────────────────────────────────────
   const[sbOpen,setSbOpen]=useState(true);
-  const[sbTab,setSbTab]=useState("campaign"); // campaign | player | queue | stats | schedule
+  const[sbTab,setSbTab]=useState("campaign"); // campaign | stats | cache
   const[hudVis,setHudVis]=useState(true);
   const[isFS,setIsFS]=useState(false);
   const[kiosk,setKiosk]=useState(false);
@@ -3969,6 +3972,81 @@ export default function App(){
           return;
         } catch {}
       }
+      toast.err(`ERRO AO CARREGAR PLAYLIST: ${e.message}`);
+      addLog(`Erro playlist "${slug}": ${e.message}`,"err");
+    }
+  }
+
+  // ── Load playlist via signed URL (já temos a URL assinada) ───────────────────────
+  async function loadPlaylistBySignedUrl(slug, signedUrl, base) {
+    const resolvedBase = base || apiBaseRef.current;
+    if(!slug || !signedUrl){ setPlaylist(null); if(mode==="playlist") setMediaFiles([]); return; }
+    try{
+      // signedUrl já inclui /api/v1/... — remover prefixo duplicado do resolvedBase
+      const baseNoApi = resolvedBase.replace(/\/api\/v1\/?$/, "");
+      const fullSignedUrl = `${baseNoApi}${signedUrl}`;
+
+      // Usa a signed URL (sem auth, mas com device_id header para rate limit)
+      const deviceId = cfg.deviceId || "unknown";
+      const r = await fetch(fullSignedUrl, {
+        headers: {
+          "Content-Type": "application/json",
+          "X-Device-ID": deviceId,
+        },
+      });
+
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        throw new Error(err.detail || `Erro ${r.status}`);
+      }
+
+      const data = await r.json();
+      setPlaylist(data.playlist);
+
+      // Mapeia os itens → MediaFile (com display_seconds por item)
+      const durs = {};
+      const mfs = (data.items || []).map(item => {
+        durs[item.item_id] = item.display_seconds;
+        return {
+          ...item.media,
+          media_type: item.media.media_type,
+        };
+      });
+
+      // Shuffle configurado na playlist
+      const finalMfs = data.playlist?.shuffle
+        ? [...mfs].sort(()=>Math.random()-.5)
+        : mfs;
+
+      setPlaylistImgDurs(durs);
+      setMediaFiles(finalMfs);
+      setCurIdx(0); setProgress(0); setDuration(0); setCurTime(0);
+
+      // Preload media into cache for offline playback
+      if (finalMfs.length > 0) {
+        setCachePreloading(true);
+        setCachePreloadProgress({ cached: 0, total: finalMfs.length, current: null });
+        mediaCachePreloadPlaylist(finalMfs, slug, resolvedBase, (progress, currentMedia) => {
+          setCachePreloadProgress({ ...progress, current: currentMedia?.original_name || null });
+        }).then(results => {
+          setCachePreloading(false);
+          addLog(`Cache: ${results.cached}/${results.total} mídias baixadas (${results.failed} falharam)`,"ok");
+          toast.info(`CACHE: ${results.cached}/${results.total} mídias prontas para offline`);
+        }).catch(e => {
+          setCachePreloading(false);
+          addLog(`Cache preload error: ${e.message}`,"warn");
+        });
+      }
+
+      if(finalMfs.length > 0){
+        setPlaying(true);
+        toast.ok(`PLAYLIST "${data.playlist.name}" — ${finalMfs.length} item(s) · REPRODUZINDO`);
+        addLog(`Playlist "${data.playlist.name}" carregada · ${finalMfs.length} item(s)`,"ok");
+      } else {
+        toast.warn(`PLAYLIST "${data.playlist?.name}" sem itens ativos`);
+        addLog(`Playlist vazia ou todas as mídias inativas`,"warn");
+      }
+    }catch(e){
       toast.err(`ERRO AO CARREGAR PLAYLIST: ${e.message}`);
       addLog(`Erro playlist "${slug}": ${e.message}`,"err");
     }
@@ -4321,7 +4399,7 @@ export default function App(){
 
             {/* Sidebar sub-tabs */}
             <div className="sb-tabs">
-              {[["campaign","📡"],["player","🎛"],["queue","📑"],["schedule","📅"],["stats","📊"],["cache","💾"]].map(([k,l])=>(
+              {[["campaign","📡"],["stats","📊"],["cache","💾"]].map(([k,l])=>(
                 <button key={k} className={`sb-tab-btn${sbTab===k?" active":""}`} onClick={()=>setSbTab(k)} title={k.toUpperCase()}>{l}</button>
               ))}
               {mode==="playlist"&&selPlaylistSlug&&(
@@ -4349,32 +4427,85 @@ export default function App(){
                   </div>
                 </div>
 
-                {/* ── MODO: CAMPANHA ou PLAYLIST ── */}
+                {/* ── PLAYER ID (Admin Panel) ── */}
+                <div className="sec">
+                  <div className="sec-lbl">PLAYER ID (Admin Panel)</div>
+                  <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:8}}>
+                    <input className="inp" style={{flex:1,fontFamily:"'Share Tech Mono',monospace",fontSize:11}}
+                      value={cfg.deviceId}
+                      onChange={e=>{ const v=e.target.value.trim(); setCfg(c=>({...c, deviceId:v})); }}
+                      placeholder="player-xxxxxxxx"
+                      title="ID único do player — gerado no Admin Panel (Players → Editar → Device ID)"/>
+                    <button className="btn btn-neon btn-sm"
+                      onClick={async () => {
+                        if (!cfg.deviceId) return;
+                        addLog(`Buscando configuração do player: ${cfg.deviceId}`, "info");
+                        try {
+                          const baseNoApi = apiBaseRef.current.replace(/\/api\/v1\/?$/, "");
+                          const r = await fetch(`${baseNoApi}/api/v1/players/by-device/${cfg.deviceId}/config`);
+                          if (!r.ok) throw new Error(`Erro ${r.status}`);
+                          const data = await r.json();
+                          // Atualiza config do player
+                          if (data.player) {
+                            setCfg(c => ({ ...c,
+                              resolution: data.player.resolution || c.resolution,
+                              fitMode: data.player.fit_mode || c.fitMode,
+                              transition: data.player.transition || c.transition,
+                              imgDur: data.player.img_dur || c.imgDur,
+                              tickerOn: data.player.ticker_on ?? c.tickerOn,
+                              tickerText: data.player.ticker_text || c.tickerText,
+                              tickerSpeed: data.player.ticker_speed || c.tickerSpeed,
+                              overlayOn: data.player.overlay_on ?? c.overlayOn,
+                              overlayText: data.player.overlay_text || c.overlayText,
+                              overlayPos: data.player.overlay_pos || c.overlayPos,
+                              overlaySize: data.player.overlay_size || c.overlaySize,
+                              scanlines: data.player.scanlines ?? c.scanlines,
+                              vignette: data.player.vignette ?? c.vignette,
+                              pip: data.player.pip ?? c.pip,
+                              hudAlways: data.player.hud_always ?? c.hudAlways,
+                              splitLayout: data.player.split_layout || c.splitLayout,
+                              gridLayout: data.player.grid_layout || c.gridLayout,
+                              flexLayout: data.player.flex_layout || c.flexLayout,
+                              customLayout: data.player.custom_layout || c.customLayout,
+                              kioskTimer: data.player.kiosk_timer ?? c.kioskTimer,
+                              ntpSync: data.player.ntp_sync ?? c.ntpSync,
+                            }));
+                            addLog(`Config do player "${data.player.name}" aplicada`, "ok");
+                            toast.ok(`CONFIG DO PLAYER CARREGADA: ${data.player.name}`);
+                          }
+                          // Carrega playlist vinculada
+                          if (data.playlist && data.playlist.signed_url) {
+                            setSelPlaylistSlug(data.playlist.slug);
+                            // Carrega via signed URL
+                            await loadPlaylistBySignedUrl(data.playlist.slug, data.playlist.signed_url);
+                          }
+                        } catch (e) {
+                          addLog(`Erro ao buscar player: ${e.message}`, "err");
+                          toast.err(`FALHA: ${e.message}`);
+                        }
+                      }}
+                      disabled={!cfg.deviceId || !connected}
+                      title="Buscar config e playlist do player no backend">
+                      🔍 BUSCAR
+                    </button>
+                  </div>
+                  <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:8,color:"var(--muted2)",letterSpacing:.5}}>
+                    Informe o Device ID gerado no Admin Panel (Players → Editar). O player buscará sua configuração e playlist vinculada.
+                  </div>
+                </div>
+
+                {/* ── MODO DE EXIBIÇÃO ── */}
                 <div className="sec">
                   <div className="sec-lbl">MODO DE EXIBIÇÃO</div>
                   <div className="mode-switch">
-                    <button className={`mode-btn${mode==="campaign"?" active-camp":""}`}
-                      onClick={()=>{ setMode("campaign"); setPlaylist(null);
-                        if(selId) loadCampaign(selId); else setMediaFiles([]); }}>
-                      <span className="mode-icon">📡</span>CAMPANHA
-                    </button>
-                    <button className={`mode-btn${mode==="playlist"?" active-pl":""}`}
+                    <button className={`mode-btn active-pl`}
                       onClick={()=>{ setMode("playlist"); setCampaign(null);
                         if(selPlaylistSlug) loadPlaylist(selPlaylistSlug); else setMediaFiles([]); }}>
                       <span className="mode-icon">🎵</span>PLAYLIST
                     </button>
                   </div>
 
-                  {/* ── SELETOR DE CAMPANHA ── */}
-                  {mode==="campaign"&&(
-                    <select className="inp" value={selId} onChange={e=>setSelId(e.target.value)} disabled={!connected}>
-                      <option value="">— Selecionar campanha —</option>
-                      {campaigns.map(c=><option key={c.id} value={c.id}>[#{c.id}] {c.name}</option>)}
-                    </select>
-                  )}
-
-                  {/* ── SELETOR DE PLAYLIST ── */}
-                  {mode==="playlist"&&(
+                  {/* ── SELETOR DE PLAYLIST (Manual) ── */}
                     <div>
                       <div style={{display:"flex",gap:6,alignItems:"center"}}>
                         <select className="inp pl-sel" value={selPlaylistSlug}
@@ -4426,7 +4557,6 @@ export default function App(){
                         </div>
                       </div>
                     </div>
-                  )}
                 </div>
 
                 {/* ── INFO: CAMPANHA ATIVA ── */}
@@ -4552,9 +4682,6 @@ export default function App(){
               </div>
             )}
 
-            {sbTab==="player"&&<PanelPlayer cfg={cfg} setCfg={setCfg} mediaFiles={mediaFiles} curIdx={curIdx}/>}
-            {sbTab==="queue"&&<PanelQueue queue={queue} setQueue={setQueue} campaigns={campaigns} selId={selId} setSelId={setSelId}/>}
-            {sbTab==="schedule"&&<PanelScheduler campaign={campaign} weekData={weekData}/>}
             {sbTab==="stats"&&<PanelStats todayIns={todayIns} weekData={weekData} campaign={campaign} pendingSync={pendingSync} syncStatus={syncStatus} doSync={doSync}/>}
             {sbTab==="cache"&&<PanelCache
               cacheStats={cacheStats}
@@ -4580,7 +4707,7 @@ export default function App(){
 
           </div>
 
-          {/* User bar — mostra usuário logado e botão de logout */}
+          {/* User bar — mostra usuário logado, tela cheia e botão de logout */}
           {session&&(
             <div className="user-bar">
               <div className="user-avatar">
@@ -4590,6 +4717,9 @@ export default function App(){
                 <div className="user-name-lbl">{session.user?.name||"Usuário"}</div>
                 <div className="user-role-lbl">{session.user?.role||""}</div>
               </div>
+              <button className="logout-btn" onClick={toggleFS} title="Tela Cheia [F]" style={{fontSize:14}}>
+                {isFS?"⊡":"▩"}
+              </button>
               <button className="logout-btn" onClick={handleLogout} title="Sair">
                 ⏻
               </button>
@@ -4737,7 +4867,7 @@ export default function App(){
                       <div className="html-badge">HTML</div>
                     </>
                   ) : curMedia.media_type==="video" ? (
-                    <video ref={videoRef} src={srcUrl} autoPlay={playing} playsInline crossOrigin="anonymous"
+                    <video ref={videoRef} src={srcUrl} autoPlay={playing} muted={muted} playsInline crossOrigin="anonymous"
                       onEnded={onEnded} onTimeUpdate={onTimeUpdate} onLoadedMetadata={onLoadedMeta}
                       onError={()=>{toast.err("ERRO AO CARREGAR VÍDEO");addLog(`Erro: ${curMedia.original_name}`,"err");goNext("insertion");}}/>
                   ) : (
@@ -4876,88 +5006,6 @@ export default function App(){
 
           {/* Log panel */}
           <LogPanel entries={logs} open={logOpen}/>
-
-          {/* Control bar */}
-          <div className="ctrl-bar" onMouseMove={showHud}>
-            <button className="ctrl" onClick={goPrev} disabled={!mediaFiles.length} title="← Anterior">⏮</button>
-
-            <button className={`ctrl play-ctrl${playing?"":" paused"}`}
-              onClick={e=>{e.stopPropagation();
-                if(!campaign){toast.err("SELECIONE UMA CAMPANHA");return;}
-                if(!inSch&&!playing){toast.warn("EXIBINDO FORA DA JANELA");addLog("Exibição forçada fora da janela","warn");}
-                setPlaying(p=>!p);}}
-              title="Play/Pause [Espaço]">
-              {playing?"⏸":"▶"}
-            </button>
-
-            <button className="ctrl" onClick={()=>goNext("manual")} disabled={!mediaFiles.length} title="→ Próximo">⏭</button>
-            <div className="ctrl-sep"/>
-
-            {/* Volume */}
-            <div className="vol-row">
-              <button className="ctrl" onClick={()=>setMuted(v=>!v)} title="Mudo [M]">{muted?"🔇":volume>0.5?"🔊":"🔉"}</button>
-              <input type="range" className="vol-slider" min="0" max="1" step="0.05"
-                value={muted?0:volume} onChange={e=>{setVolume(+e.target.value);setMuted(false);}}/>
-            </div>
-            <div className="ctrl-sep"/>
-
-            {/* Schedule status / playlist label */}
-            <span className="ctrl-label" style={{color:
-              mode==="playlist"?"var(--neon3)":
-              inSch?"var(--green)":schSt.status==="before"?"var(--amber)":"var(--muted2)"}}>
-              {mode==="playlist"
-                ? (playlist?`🎵 ${playlist.slug}`:"🎵 PLAYLIST")
-                : (campaign?schSt.label:"SEM CAMPANHA")
-              }
-            </span>
-
-            <div className="ctrl-spacer"/>
-
-            {/* Insertion badge */}
-            {campaign&&(
-              <div className="ins-badge">{todayIns}<span style={{fontSize:8,color:"var(--muted2)",marginLeft:2,fontFamily:"'Share Tech Mono',monospace"}}>INS</span></div>
-            )}
-            <div className="ctrl-sep"/>
-
-            {/* Buttons */}
-            <button className={`ctrl${cfg.loop?" on":""}`} onClick={()=>setCfg(c=>({...c,loop:!c.loop}))} title="Loop">⟲</button>
-            <button className={`ctrl${cfg.shuffle?" on":""}`}
-              onClick={()=>setCfg(c=>{setMediaFiles(mfs=>[...mfs].sort(()=>Math.random()-.5));return{...c,shuffle:!c.shuffle};})}
-              title="Aleatório">⇄</button>
-            <button className={`ctrl${cfg.tickerOn?" on":""}`} onClick={()=>setCfg(c=>({...c,tickerOn:!c.tickerOn}))} title="Ticker" style={{fontSize:11}}>TKR</button>
-            <button className={`ctrl${fadeBlack?" warn":""}`} onClick={()=>setFadeBlack(v=>!v)} title="Fade to Black [B]" style={{fontSize:11}}>⬛</button>
-            <button className={`ctrl${cfg.splitLayout!=="off"||cfg.gridLayout!=="off"||cfg.flexLayout!=="off"?" on":""}`}
-              onClick={()=>{
-                const allLayouts = [
-                  ...SPLIT_LAYOUTS.map(l=>({type:"split", key:l.key})),
-                  ...GRID_LAYOUTS.map(g=>({type:"grid", key:g.key})),
-                  ...FLEX_LAYOUTS.map(f=>({type:"flex", key:f.key})),
-                ];
-                let currentIdx = allLayouts.findIndex(l => {
-                  if (l.type === "split") return cfg.splitLayout === l.key;
-                  if (l.type === "grid") return cfg.gridLayout === l.key;
-                  if (l.type === "flex") return cfg.flexLayout === l.key;
-                  return false;
-                });
-                if (currentIdx === -1) currentIdx = 0;
-                const next = allLayouts[(currentIdx + 1) % allLayouts.length];
-                setCfg(c => {
-                  const base = {...c, splitLayout:"off", gridLayout:"off", flexLayout:"off"};
-                  if (next.type === "split") return {...base, splitLayout: next.key};
-                  if (next.type === "grid") return {...base, gridLayout: next.key};
-                  if (next.type === "flex") return {...base, flexLayout: next.key};
-                  return base;
-                });
-              }}
-              title="Cycle Layouts [Z]" style={{fontSize:11}}>⧉</button>
-            <button className={`ctrl${cfg.pip?" on":""}`} onClick={()=>setCfg(c=>({...c,pip:!c.pip}))} title="Preview PiP [P]">⊡</button>
-            <button className={`ctrl${kiosk?" warn":""}`} onClick={()=>{setKiosk(v=>!v);addLog(kiosk?"Kiosk OFF":"Kiosk ON","info")}} title="Modo Quiosque [K]">▣</button>
-            <button className={`ctrl${logOpen?" on":""}`} onClick={()=>setLogOpen(v=>!v)} title="Log [L]" style={{fontSize:11}}>≡</button>
-            <button className="ctrl" onClick={()=>setShowReport(true)} title="Relatório [R]" style={{fontSize:11}}>📊</button>
-            <button className="ctrl" onClick={()=>setShowHotkeys(true)} title="Atalhos [H]" style={{fontSize:11}}>?</button>
-            <button className="ctrl" onClick={()=>doSync(pendingSync>0?pendingSync:todayIns)} title="Sincronizar [S]" style={{fontSize:10,fontFamily:"'Orbitron',monospace"}}>☁</button>
-            <button className="ctrl" onClick={toggleFS} title="Tela Cheia [F]" style={{fontSize:12}}>{isFS?"⊡":"▩"}</button>
-          </div>
         </div>
       </div>
 

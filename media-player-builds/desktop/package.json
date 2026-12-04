@@ -1,7 +1,7 @@
 {
   "name": "mediacast-player",
   "productName": "MediaCast Player",
-  "version": "3.4.0",
+  "version": "3.4.1",
   "description": "Digital Signage Player para Windows e Linux - MediaCast v3.4",
   "main": "main.js",
   "scripts": {
