@@ -1,6 +1,6 @@
 # 📺 MediaCast — Manual do Usuário
 
-**Versão:** 3.4 | **Data:** Dezembro 2026  
+**Versão:** 3.4.1 | **Data:** Dezembro 2026  
 **Player Digital Signage Profissional**
 
 ---
@@ -473,6 +473,8 @@ Backend marca synced=true → limpa do outbox local
 | Layout Personalizado não ativa | Toggle OFF | Player → LAYOUT PERSONALIZADO → Ativar = ON |
 | Zona custom não aparece | Width/Height < 5% | Editor avisa: aumente zona para ≥ 5% |
 | Botão tela cheia não está na barra inferior | Movido para sidebar | Use botão ▩ na barra lateral (User Bar) ou tecla `F` |
+| Campo "PLAYER ID" não apaga ao limpar | Bug no handler `onChange` | Atualizar player v3.4+ (campo agora aceita limpar) |
+| Busca no Admin Panel não acha por Device ID | Backend não buscava por device_id | Backend v2.7+: busca agora funciona por Device ID |
 
 ---
 
@@ -495,4 +497,4 @@ Backend marca synced=true → limpa do outbox local
 
 ---
 
-*Manual gerado automaticamente baseado no código v3.4 — Dezembro 2026*
+*Manual gerado automaticamente baseado no código v3.4.1 — Dezembro 2026*

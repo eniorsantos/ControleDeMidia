@@ -1,6 +1,6 @@
 # 🛠️ MediaCast — Manual Técnico
 
-**Versão:** 2.7 (backend) / 3.4 (player) | **Data:** Dezembro 2026  
+**Versão:** 2.7 (backend) / 3.4.1 (player) | **Data:** Dezembro 2026  
 **Arquitetura, Implementação e Operação**
 
 ---
@@ -583,6 +583,8 @@ npm run test:e2e:ui       # interativo
 | Grafana sem métricas | Endpoint bloqueado | `GET /metrics` sem auth — verificar firewall/ingress |
 | Admin 401 em loop | Refresh expirado + clock skew | Sincronizar relógio do host; logout/login |
 | Player: layout custom não renderiza | `zones` vazia ou w/h < 5 | Validar `cfg.customLayout.zones` no DevTools |
+| Player ID não limpa no campo de busca | `onChange` com `if(v)` bloqueava string vazia | Atualizar player v3.4+ (fix: remover `if(v)` no handler) |
+| Admin: busca não encontra por Device ID | Backend filtra apenas por `name` | Backend v2.7+: busca agora inclui `device_id` (GET /players/?search=...) |
 
 ---
 
@@ -606,4 +608,4 @@ Sugestão Grafana: dashboard com `http_request_duration_seconds:95`, `pending_pl
 
 ---
 
-*Manual técnico gerado a partir da análise do código — backend v2.7 / player v3.4 — Dezembro 2026*
+*Manual técnico gerado a partir da análise do código — backend v2.7 / player v3.4.1 — Dezembro 2026*
