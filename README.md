@@ -14,7 +14,7 @@ CONTROLE_DE_MIDIA/
 ├── media-player-builds/     # 📦 Builds instaláveis (NOVO v3.4)
 │   ├── desktop/             # 🖥️ Electron → Windows (.exe NSIS/Portable) + Linux (AppImage/.deb)
 │   └── mobile/              # 📱 Capacitor → Android (APK/AAB)
-├── MANUAL_USUARIO.md        # 📖 Manual do usuário (Player v3.4)
+├── MANUAL_USUARIO.md        # 📖 Manual do usuário (Player v3.4.1)
 ├── MANUAL_TECNICO.md        # 🛠️ Manual técnico (Arquitetura completa)
 └── README.md                # Este arquivo
 ```
@@ -665,6 +665,10 @@ media-player-builds/
 
 | Data | Versão | Componente | Mudança |
 |------|--------|------------|---------|
+| 2026-12 | **v3.4.1** | **Player App** | **Player ID Auto-Config** — Campo "PLAYER ID (Admin Panel)" no sidebar busca config completa + playlist via Device ID (`GET /players/by-device/{id}/config`). Auto-aplica: resolução, layouts, ticker, overlay, efeitos, custom layout. |
+| 2026-12 | **v3.4.1** | **Player App** | **Campo Player ID Limpar** — Fix no handler `onChange` permitia limpar o campo (removido `if(v)` que bloqueava string vazia). |
+| 2026-12 | **v3.4.1** | **Admin Panel** | **Busca por Device ID** — Endpoint `GET /players/` agora filtra por `device_id` além de `name` (busca `ILIKE` em ambos). |
+| 2026-12 | **v3.4.1** | **Builds** | **Versão 3.4.1** — `media-player-app`, `media-player-builds/desktop` (Electron), `media-player-builds/mobile` (Capacitor/Android) atualizados com fixes acima. |
 | 2026-12 | **v3.4** | **Admin Panel** | **Dashboard aprimorado** — Cards de métricas agora incluem **"Players Ativos"** (ativos + online/total) e breakdown de **Armazenamento por Tipo** (image/video com count e size_mb). Backend: `GET /stats/dashboard` retorna `players` (total/active/online/offline) e `media_storage.by_type`. |
 | 2026-12 | **v3.4** | **Player Builds** | **Builds Instaláveis Nativos** — `media-player-builds/desktop` (Electron: Windows .exe NSIS/Portable + Linux AppImage/.deb) + `media-player-builds/mobile` (Capacitor: Android APK/AAB). Kiosk mode real, auto-start boot, wake lock, immersive fullscreen, protocolo `mediacast://`, foreground service. |
 | 2026-12 | **v3.4** | **Player App** | **Layouts Flexíveis (FLEX_LAYOUTS)** — 7 layouts pré-definidos com zonas de tamanhos variados (main-side, left-stack, top-bottom, quad-split, hero-3, video-wall, portrait-main). Grid CSS com `grid-template-areas` + round-robin media distribution. |
