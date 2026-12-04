@@ -4433,7 +4433,7 @@ export default function App(){
                   <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:8}}>
                     <input className="inp" style={{flex:1,fontFamily:"'Share Tech Mono',monospace",fontSize:11}}
                       value={cfg.deviceId}
-                      onChange={e=>{ const v=e.target.value.trim(); if(v) setCfg(c=>({...c, deviceId:v})); }}
+                      onChange={e=>{ const v=e.target.value.trim(); setCfg(c=>({...c, deviceId:v})); }}
                       placeholder="player-xxxxxxxx"
                       title="ID único do player — gerado no Admin Panel (Players → Editar → Device ID)"/>
                     <button className="btn btn-neon btn-sm"
