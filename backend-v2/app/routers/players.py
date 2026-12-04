@@ -272,3 +272,82 @@ async def get_player_config(
             "signed_url": signed_url,
         },
     }
+
+
+# ── 7. GET /by-device/{device_id}/config  Configuração por Device ID ──
+
+@router.get("/by-device/{device_id}/config")
+async def get_player_config_by_device(
+    device_id: str,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Endpoint público consumido pelo player para obter sua configuração pelo Device ID.
+    Retorna a playlist vinculada com signed URL para reprodução.
+    Não requer autenticação — usado pelo player app para auto-configuração.
+    """
+    from app.services.playlist_signed_url import sign_playlist_url
+
+    result = await db.execute(
+        select(PlayerModel).options(selectinload(PlayerModel.playlist))
+        .where(PlayerModel.device_id == device_id, PlayerModel.is_active == True)
+    )
+    player = result.scalar_one_or_none()
+
+    if not player:
+        raise HTTPException(status_code=404, detail="Player nao encontrado com este Device ID.")
+
+    if not player.playlist_id:
+        raise HTTPException(status_code=404, detail="Player nao tem playlist vinculada.")
+
+    if not player.playlist or player.playlist.status.value != "active":
+        raise HTTPException(status_code=403, detail="Playlist vinculada nao esta ativa.")
+
+    signed_url = sign_playlist_url(player.playlist.slug, settings.PLAY_URL_TTL_SECONDS)
+
+    return {
+        "player": {
+            "id": player.id,
+            "name": player.name,
+            "width": player.width,
+            "height": player.height,
+            "resolution": player.resolution.value if player.resolution else None,
+            "resolution_custom": player.resolution_custom,
+            "os_type": player.os_type.value if player.os_type else "web",
+            "device_id": player.device_id,
+            # LED / Ticker settings
+            "ticker_on": player.ticker_on,
+            "ticker_text": player.ticker_text,
+            "ticker_speed": player.ticker_speed,
+            # Overlay text settings
+            "overlay_on": player.overlay_on,
+            "overlay_text": player.overlay_text,
+            "overlay_pos": player.overlay_pos,
+            "overlay_size": player.overlay_size,
+            # Display / Rendering
+            "fit_mode": player.fit_mode,
+            "transition": player.transition,
+            "img_dur": player.img_dur,
+            # Visual effects
+            "scanlines": player.scanlines,
+            "vignette": player.vignette,
+            "pip": player.pip,
+            "hud_always": player.hud_always,
+            # Layout
+            "split_layout": player.split_layout,
+            "grid_layout": player.grid_layout,
+            "flex_layout": player.flex_layout,
+            "custom_layout": player.custom_layout,
+            # Advanced
+            "kiosk_timer": player.kiosk_timer,
+            "ntp_sync": player.ntp_sync,
+        },
+        "playlist": {
+            "id": player.playlist.id,
+            "name": player.playlist.name,
+            "slug": player.playlist.slug,
+            "loop": player.playlist.loop,
+            "shuffle": player.playlist.shuffle,
+            "signed_url": signed_url,
+        },
+    }

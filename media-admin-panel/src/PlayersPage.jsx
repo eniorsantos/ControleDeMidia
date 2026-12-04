@@ -406,7 +406,7 @@ export function PlayersPage() {
 
   // Carrega playlists para o dropdown
   useEffect(() => {
-    api.get("/playlists/?status=active&per_page=200").then(r => setPlaylists(r.items || [])).catch(() => {});
+    api.get("/playlists/?status=active&per_page=100").then(r => setPlaylists(r.items || [])).catch(() => {});
   }, []);
 
   const load = useCallback(async (p = page) => {
@@ -552,6 +552,15 @@ export function PlayersPage() {
     try {
       await api.delete(`/players/${player.id}`);
       alert("Player removido!");
+      load(1);
+    } catch(e) { alert(`Erro: ${e.message}`); }
+  };
+
+  const unlinkPlaylist = async (player) => {
+    if (!confirm(`Desvincular a playlist do player "${player.name}"?`)) return;
+    try {
+      await api.patch(`/players/${player.id}`, { playlist_id: null });
+      alert("Playlist desvinculada!");
       load(1);
     } catch(e) { alert(`Erro: ${e.message}`); }
   };
@@ -876,6 +885,9 @@ export function PlayersPage() {
                     <td>
                       <div style={{display:"flex",gap:4}}>
                         <button className="btn btn-ghost btn-sm btn-icon" onClick={() => openEdit(player)} title="Editar">✏</button>
+                        {player.playlist_id && (
+                          <button className="btn btn-warning btn-sm btn-icon" onClick={() => unlinkPlaylist(player)} title="Desvincular playlist">⛓</button>
+                        )}
                         <button className="btn btn-danger btn-sm btn-icon" onClick={() => del(player)} title="Remover">🗑</button>
                       </div>
                     </td>

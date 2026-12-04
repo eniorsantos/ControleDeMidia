@@ -15,7 +15,17 @@ O **MediaCast** é um player de Digital Signage robusto, desenhado para rodar 24
 
 > **Nota v3.4:** Modo **Campanha removido** — apenas Playlist mode permanece para simplicidade.
 
+### 🆕 Auto-Configuração via Player ID (NOVO v3.4)
+**Elimina a seleção manual de playlists!** Configure o player apenas digitando o **Device ID** gerado no Admin Panel.
+
+**Fluxo simplificado:**
+1. **Admin Panel → Players** → Criar/Editar player → Preencher **Device ID** (ex: `LOJA-SP-01`) → Vincular **Playlist** → Salvar
+2. **Player App** → Sidebar → Digitar Device ID no campo **"PLAYER ID (Admin Panel)"** → Clicar **"🔍 BUSCAR"**
+3. **Automaticamente:** Todas configurações + playlist carregadas e aplicadas
+
 ---
+
+## 🚀 Primeiros Passos
 
 ## 🚀 Primeiros Passos
 
@@ -29,6 +39,7 @@ https://seu-dominio.com  (produção)
 - **Endpoint API:** `http://localhost:8000/api/v1` (ou URL de produção)
 - **Credenciais padrão:** `admin@mediaos.com` / `Admin@1234`
 - **Device ID:** Gerado automaticamente na primeira execução (salvo no navegador)
+- **Player ID (Device ID do Admin):** Opcional — usado para auto-configuração completa
 
 ### 3. Modo de Operação
 O player inicia diretamente no modo **🎵 Playlist** (único modo disponível).
@@ -44,10 +55,22 @@ O player inicia diretamente no modo **🎵 Playlist** (único modo disponível).
 4. **Logs de exibição** enviados automaticamente a cada mídia
 5. **Sync em background** a cada 30s (Outbox Pattern)
 
+### 🆕 Fluxo Automático via Player ID (NOVO v3.4) — **Recomendado**
+1. **Admin Panel:** Players → Novo/Editar → Preencha **Device ID** (ex: `TOTEM-SHOPPING-01`) → Selecione **Playlist** ativa → Salvar
+2. **Player App:** Sidebar → Aba 🎵 Playlist → Campo **"PLAYER ID (Admin Panel)"** → Digite o Device ID → Clique **"🔍 BUSCAR"**
+3. **Resultado automático:**
+   - ✅ Resolução, layouts, efeitos visuais aplicados
+   - ✅ Ticker, Overlay, textos aplicados
+   - ✅ Playlist vinculada carregada via Signed URL
+   - ✅ Device ID salvo no navegador (localStorage)
+
+> **Dica:** Use Player ID para deploy em massa — configure uma vez no Admin, digite o ID em cada player, pronto.
+
 ### Sidebar — Aba 🎵 Playlist
 | Item | Função |
 |------|--------|
-| **Playlist Selector** | Carrega playlist via Signed URL (requer geração prévia no Admin) |
+| **PLAYER ID (Admin Panel)** | **NOVO v3.4** — Campo acima de "Modo de Exibição". Digite o **Device ID** criado no Admin Panel (Players → Editar). Clique **"🔍 BUSCAR"** para buscar configuração completa + playlist vinculada e aplicar automaticamente. |
+| **Playlist Selector** | Carrega playlist via Signed URL (requer geração prévia no Admin) — *Opcional se usar Player ID* |
 | **Loop/Shuffle** | Toggle no header da lista |
 | **Duração Imagens** | Slider (padrão: 8s) — aplica a TODAS imagens |
 | **Duração por Item** | Clique no ⏱️ ao lado da mídia para definir individual |

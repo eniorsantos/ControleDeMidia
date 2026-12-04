@@ -3976,6 +3976,81 @@ export default function App(){
       addLog(`Erro playlist "${slug}": ${e.message}`,"err");
     }
   }
+
+  // ── Load playlist via signed URL (já temos a URL assinada) ───────────────────────
+  async function loadPlaylistBySignedUrl(slug, signedUrl, base) {
+    const resolvedBase = base || apiBaseRef.current;
+    if(!slug || !signedUrl){ setPlaylist(null); if(mode==="playlist") setMediaFiles([]); return; }
+    try{
+      // signedUrl já inclui /api/v1/... — remover prefixo duplicado do resolvedBase
+      const baseNoApi = resolvedBase.replace(/\/api\/v1\/?$/, "");
+      const fullSignedUrl = `${baseNoApi}${signedUrl}`;
+
+      // Usa a signed URL (sem auth, mas com device_id header para rate limit)
+      const deviceId = cfg.deviceId || "unknown";
+      const r = await fetch(fullSignedUrl, {
+        headers: {
+          "Content-Type": "application/json",
+          "X-Device-ID": deviceId,
+        },
+      });
+
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        throw new Error(err.detail || `Erro ${r.status}`);
+      }
+
+      const data = await r.json();
+      setPlaylist(data.playlist);
+
+      // Mapeia os itens → MediaFile (com display_seconds por item)
+      const durs = {};
+      const mfs = (data.items || []).map(item => {
+        durs[item.item_id] = item.display_seconds;
+        return {
+          ...item.media,
+          media_type: item.media.media_type,
+        };
+      });
+
+      // Shuffle configurado na playlist
+      const finalMfs = data.playlist?.shuffle
+        ? [...mfs].sort(()=>Math.random()-.5)
+        : mfs;
+
+      setPlaylistImgDurs(durs);
+      setMediaFiles(finalMfs);
+      setCurIdx(0); setProgress(0); setDuration(0); setCurTime(0);
+
+      // Preload media into cache for offline playback
+      if (finalMfs.length > 0) {
+        setCachePreloading(true);
+        setCachePreloadProgress({ cached: 0, total: finalMfs.length, current: null });
+        mediaCachePreloadPlaylist(finalMfs, slug, resolvedBase, (progress, currentMedia) => {
+          setCachePreloadProgress({ ...progress, current: currentMedia?.original_name || null });
+        }).then(results => {
+          setCachePreloading(false);
+          addLog(`Cache: ${results.cached}/${results.total} mídias baixadas (${results.failed} falharam)`,"ok");
+          toast.info(`CACHE: ${results.cached}/${results.total} mídias prontas para offline`);
+        }).catch(e => {
+          setCachePreloading(false);
+          addLog(`Cache preload error: ${e.message}`,"warn");
+        });
+      }
+
+      if(finalMfs.length > 0){
+        setPlaying(true);
+        toast.ok(`PLAYLIST "${data.playlist.name}" — ${finalMfs.length} item(s) · REPRODUZINDO`);
+        addLog(`Playlist "${data.playlist.name}" carregada · ${finalMfs.length} item(s)`,"ok");
+      } else {
+        toast.warn(`PLAYLIST "${data.playlist?.name}" sem itens ativos`);
+        addLog(`Playlist vazia ou todas as mídias inativas`,"warn");
+      }
+    }catch(e){
+      toast.err(`ERRO AO CARREGAR PLAYLIST: ${e.message}`);
+      addLog(`Erro playlist "${slug}": ${e.message}`,"err");
+    }
+  }
   useEffect(()=>{ if(selPlaylistSlug&&mode==="playlist") loadPlaylist(selPlaylistSlug); },[selPlaylistSlug,mode]);
 
   // ── Load campaign ──────────────────────────────────────────
@@ -4352,20 +4427,74 @@ export default function App(){
                   </div>
                 </div>
 
-                {/* ── DEVICE ID (Player ID do Admin Panel) ── */}
+                {/* ── PLAYER ID (Admin Panel) ── */}
                 <div className="sec">
                   <div className="sec-lbl">PLAYER ID (Admin Panel)</div>
-                  <input className="inp"
-                    value={cfg.deviceId}
-                    onChange={e=>{ const v=e.target.value.trim(); if(v) setCfg(c=>({...c, deviceId:v})); }}
-                    placeholder="player-xxxxxxxx"
-                    title="ID único do player — gerado no Admin Panel (Players → Editar)"/>
-                  <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:8,color:"var(--muted2)",marginTop:4,letterSpacing:.5}}>
-                    Este ID identifica o player no backend (rate limit, logs, fila). Deve ser único por dispositivo.
+                  <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:8}}>
+                    <input className="inp" style={{flex:1,fontFamily:"'Share Tech Mono',monospace",fontSize:11}}
+                      value={cfg.deviceId}
+                      onChange={e=>{ const v=e.target.value.trim(); if(v) setCfg(c=>({...c, deviceId:v})); }}
+                      placeholder="player-xxxxxxxx"
+                      title="ID único do player — gerado no Admin Panel (Players → Editar → Device ID)"/>
+                    <button className="btn btn-neon btn-sm"
+                      onClick={async () => {
+                        if (!cfg.deviceId) return;
+                        addLog(`Buscando configuração do player: ${cfg.deviceId}`, "info");
+                        try {
+                          const baseNoApi = apiBaseRef.current.replace(/\/api\/v1\/?$/, "");
+                          const r = await fetch(`${baseNoApi}/api/v1/players/by-device/${cfg.deviceId}/config`);
+                          if (!r.ok) throw new Error(`Erro ${r.status}`);
+                          const data = await r.json();
+                          // Atualiza config do player
+                          if (data.player) {
+                            setCfg(c => ({ ...c,
+                              resolution: data.player.resolution || c.resolution,
+                              fitMode: data.player.fit_mode || c.fitMode,
+                              transition: data.player.transition || c.transition,
+                              imgDur: data.player.img_dur || c.imgDur,
+                              tickerOn: data.player.ticker_on ?? c.tickerOn,
+                              tickerText: data.player.ticker_text || c.tickerText,
+                              tickerSpeed: data.player.ticker_speed || c.tickerSpeed,
+                              overlayOn: data.player.overlay_on ?? c.overlayOn,
+                              overlayText: data.player.overlay_text || c.overlayText,
+                              overlayPos: data.player.overlay_pos || c.overlayPos,
+                              overlaySize: data.player.overlay_size || c.overlaySize,
+                              scanlines: data.player.scanlines ?? c.scanlines,
+                              vignette: data.player.vignette ?? c.vignette,
+                              pip: data.player.pip ?? c.pip,
+                              hudAlways: data.player.hud_always ?? c.hudAlways,
+                              splitLayout: data.player.split_layout || c.splitLayout,
+                              gridLayout: data.player.grid_layout || c.gridLayout,
+                              flexLayout: data.player.flex_layout || c.flexLayout,
+                              customLayout: data.player.custom_layout || c.customLayout,
+                              kioskTimer: data.player.kiosk_timer ?? c.kioskTimer,
+                              ntpSync: data.player.ntp_sync ?? c.ntpSync,
+                            }));
+                            addLog(`Config do player "${data.player.name}" aplicada`, "ok");
+                            toast.ok(`CONFIG DO PLAYER CARREGADA: ${data.player.name}`);
+                          }
+                          // Carrega playlist vinculada
+                          if (data.playlist && data.playlist.signed_url) {
+                            setSelPlaylistSlug(data.playlist.slug);
+                            // Carrega via signed URL
+                            await loadPlaylistBySignedUrl(data.playlist.slug, data.playlist.signed_url);
+                          }
+                        } catch (e) {
+                          addLog(`Erro ao buscar player: ${e.message}`, "err");
+                          toast.err(`FALHA: ${e.message}`);
+                        }
+                      }}
+                      disabled={!cfg.deviceId || !connected}
+                      title="Buscar config e playlist do player no backend">
+                      🔍 BUSCAR
+                    </button>
+                  </div>
+                  <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:8,color:"var(--muted2)",letterSpacing:.5}}>
+                    Informe o Device ID gerado no Admin Panel (Players → Editar). O player buscará sua configuração e playlist vinculada.
                   </div>
                 </div>
 
-                {/* ── MODO: PLAYLIST ── */}
+                {/* ── MODO DE EXIBIÇÃO ── */}
                 <div className="sec">
                   <div className="sec-lbl">MODO DE EXIBIÇÃO</div>
                   <div className="mode-switch">
@@ -4376,7 +4505,7 @@ export default function App(){
                     </button>
                   </div>
 
-                  {/* ── SELETOR DE PLAYLIST ── */}
+                  {/* ── SELETOR DE PLAYLIST (Manual) ── */}
                     <div>
                       <div style={{display:"flex",gap:6,alignItems:"center"}}>
                         <select className="inp pl-sel" value={selPlaylistSlug}

@@ -90,7 +90,7 @@ Base: `http://localhost:8000/api/v1` — docs em `/docs` (Swagger)
 | `insertions.py` | `/insertions` | create/accumulate (upsert por campaign+date), list, summary, PATCH/DELETE, webhook `insertion.synced` |
 | `playlists.py` | `/playlists` | CRUD, `by-slug/{slug}` (**público**), `{slug}/play` (**público + signed URL + rate limit**), `{slug}/signed-url`, items bulk, reorder |
 | `playlist_logs.py` | `/playlist-logs` | POST (público, idempotente), `/ack`, `/retry`, GET list/pending/summary/**by-media**, DELETE (admin) |
-| `players.py` | `/players` | CRUD + `/{id}/config` (retorna resolution/resolution_custom + settings) |
+| `players.py` | `/players` | CRUD + `/{id}/config` (retorna settings) + `/by-device/{device_id}/config` (**público**, config + signed URL da playlist vinculada) |
 | `reports.py` / `stats.py` | `/reports`, `/stats` | Agregados para dashboard |
 | `users.py` | `/users` | CRUD + role management + tokens |
 | `webhooks.py` | `/webhooks` | CRUD + test + logs |
@@ -321,6 +321,51 @@ async function loadPlaylist(slug):
   4. mediaCachePreloadPlaylist(items, slug, apiBase, onProgress)    (fire-and-forget)
      └─ baixa cada mídia p/ IndexedDB (500MB/LRU)
 ```
+
+### Auto-Configuração via Device ID (Player ID) — **NOVO v3.4**
+O player agora suporta configuração automática completa via **Device ID** (Player ID), eliminando seleção manual de playlists.
+
+**Fluxo:**
+```javascript
+async function loadPlayerConfig(deviceId):
+  // 1. Buscar configuração completa do backend
+  resp = GET /api/v1/players/by-device/{deviceId}/config   (público, sem auth)
+  
+  // 2. Aplicar TODAS as configurações do player vindas do backend
+  cfg = {
+    width, height, resolution, resolution_custom,
+    ticker_on, ticker_text, ticker_speed,
+    overlay_on, overlay_text, overlay_pos, overlay_size,
+    fit_mode, transition, img_dur,
+    scanlines, vignette, pip, hud_always,
+    split_layout, grid_layout, flex_layout, custom_layout,
+    kiosk_timer, ntp_sync,
+    device_id  // salvo no localStorage
+  }
+  setCfg(cfg)
+  saveToLocalStorage()
+  
+  // 3. Carregar playlist via signed URL (já incluída na resposta)
+  await loadPlaylistBySignedUrl(playlist.signed_url)
+```
+
+**Endpoint Backend:** `GET /players/by-device/{device_id}/config`
+- Público (sem JWT)
+- Retorna: `player` (todos os settings) + `playlist` (com `signed_url`)
+- Valida: player existe, `is_active=true`, playlist vinculada e `status=active`
+
+**UI no Player App (Sidebar):**
+- Campo **"PLAYER ID (Admin Panel)"** acima de "Modo de Exibição"
+- Botão **"🔍 BUSCAR"** → dispara fetch e auto-aplica config
+- Device ID salvo em `localStorage` (`mediacast_settings_v2.deviceId`)
+
+**Workflow Admin → Player:**
+1. Admin Panel → **Players** → Novo/Editar
+2. Preencher **Device ID** (ex: `LOJA-SP-01`, `TOTEM-CENTRO-03`)
+3. Vincular **Playlist** ativa
+4. Salvar
+5. Player App → Sidebar → Digitar Device ID → Clicar **BUSCAR**
+6. Configuração + Playlist carregadas automaticamente
 
 ### Kiosk / Quiosque
 - `K` toggle: esconde sidebar, controles e HUD (sem botão na UI — barra inferior removida v3.4)
