@@ -1,7 +1,7 @@
 """Players router with auth protection."""
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func, and_, or_
 from sqlalchemy.orm import selectinload
 from typing import Optional, List
 
@@ -149,7 +149,7 @@ async def list_players(
     cq = select(func.count()).select_from(PlayerModel)
     filters = []
     if search:
-        filters.append(PlayerModel.name.ilike(f"%{search}%"))
+        filters.append(or_(PlayerModel.name.ilike(f"%{search}%"), PlayerModel.device_id.ilike(f"%{search}%")))
     if playlist_id:
         filters.append(PlayerModel.playlist_id == playlist_id)
     if os_type:
