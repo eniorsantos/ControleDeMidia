@@ -4352,6 +4352,19 @@ export default function App(){
                   </div>
                 </div>
 
+                {/* ── DEVICE ID (Player ID do Admin Panel) ── */}
+                <div className="sec">
+                  <div className="sec-lbl">PLAYER ID (Admin Panel)</div>
+                  <input className="inp"
+                    value={cfg.deviceId}
+                    onChange={e=>{ const v=e.target.value.trim(); if(v) setCfg(c=>({...c, deviceId:v})); }}
+                    placeholder="player-xxxxxxxx"
+                    title="ID único do player — gerado no Admin Panel (Players → Editar)"/>
+                  <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:8,color:"var(--muted2)",marginTop:4,letterSpacing:.5}}>
+                    Este ID identifica o player no backend (rate limit, logs, fila). Deve ser único por dispositivo.
+                  </div>
+                </div>
+
                 {/* ── MODO: PLAYLIST ── */}
                 <div className="sec">
                   <div className="sec-lbl">MODO DE EXIBIÇÃO</div>
