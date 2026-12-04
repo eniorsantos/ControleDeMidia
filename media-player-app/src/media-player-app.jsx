@@ -3604,7 +3604,7 @@ export default function App(){
   const[queue,setQueue]=useState([]); // multi-campaign queue
 
   // ── Playlist mode ───────────────────────────────────────────
-  const[mode,setMode]=useState("campaign");         // "campaign" | "playlist"
+  const[mode,setMode]=useState("playlist");         // "playlist" (campaign mode removed v3.4)
   const[playlists,setPlaylists]=useState([]);       // lista de playlists disponíveis
   const[selPlaylistSlug,setSelPlaylistSlug]=useState(""); // slug selecionado
   const[playlist,setPlaylist]=useState(null);       // dados da playlist ativa do /play
@@ -4725,7 +4725,7 @@ export default function App(){
                       <div className="html-badge">HTML</div>
                     </>
                   ) : curMedia.media_type==="video" ? (
-                    <video ref={videoRef} src={srcUrl} autoPlay={playing} playsInline crossOrigin="anonymous"
+                    <video ref={videoRef} src={srcUrl} autoPlay={playing} muted={muted} playsInline crossOrigin="anonymous"
                       onEnded={onEnded} onTimeUpdate={onTimeUpdate} onLoadedMetadata={onLoadedMeta}
                       onError={()=>{toast.err("ERRO AO CARREGAR VÍDEO");addLog(`Erro: ${curMedia.original_name}`,"err");goNext("insertion");}}/>
                   ) : (
