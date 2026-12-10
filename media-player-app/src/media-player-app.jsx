@@ -3534,6 +3534,8 @@ const DEFAULT_CFG={
   loop:true, shuffle:false, splitLayout:"off",
   gridLayout:"off", flexLayout:"off", kioskTimer:true, ntpSync:true,
   deviceId: getPersistedDeviceId(), // ID único do player (persistido)
+  // Dimensões da tela definidas no Admin Panel (Players → Editar → Resolução/Largura/Altura)
+  width: 1920, height: 1080,
   // Layout personalizado: define área total + zonas customizadas
   customLayout: null, // { name, zones: [{id, x, y, w, h, label, fitMode}] }
 };
@@ -3725,12 +3727,7 @@ export default function App(){
   // ── Auto-sync every 5 min ──────────────────────────────────
   useInterval(()=>{ if(pendingSync>0&&campaign)doSync(pendingSync); },5*60*1000);
 
-  // ── Fullscreen listener ────────────────────────────────────
-  useEffect(()=>{
-    const h=()=>setIsFS(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange",h);
-    return()=>document.removeEventListener("fullscreenchange",h);
-  },[]);
+  // Fullscreen listener removed — using custom fullscreen mode (isFS state)
 
   // ── Auto-reconnect when API goes offline ───────────────────
   useInterval(()=>{
@@ -4303,9 +4300,13 @@ export default function App(){
   }
 
   // ── Fullscreen ─────────────────────────────────────────────
+  // Custom fullscreen: uses configured width/height from Admin Panel instead of browser native fullscreen
   function toggleFS(){
-    if(!document.fullscreenElement){ playerRef.current?.requestFullscreen(); addLog("Tela cheia ON","info"); }
-    else{ document.exitFullscreen(); addLog("Tela cheia OFF","info"); }
+    setIsFS(prev => {
+      const next = !prev;
+      addLog(next ? "Tela cheia ON (resolução do player)" : "Tela cheia OFF", "info");
+      return next;
+    });
   }
 
   // ── Download ───────────────────────────────────────────────
@@ -4335,9 +4336,17 @@ export default function App(){
   // Hook para URL com cache do media principal
   const { url: mainMediaUrl, isCached: mainMediaCached } = useMediaUrl(curMedia, apiBaseRef.current, isOnline);
 
-  const stageStyle=resConf.key==="fill"
-    ?{}
-    :{width:resConf.w,height:resConf.h,maxWidth:"100%",maxHeight:"100%"};
+  // Stage style: in fullscreen mode, use player's configured width/height from Admin Panel
+  // In normal mode, use the selected resolution preset
+  const stageStyle = useMemo(() => {
+    if (isFS) {
+      // Fullscreen: use player's configured dimensions (from Admin Panel)
+      return { width: cfg.width, height: cfg.height, maxWidth: "100%", maxHeight: "100%" };
+    }
+    // Normal mode: use resolution preset
+    if (resConf.key === "fill") return {};
+    return { width: resConf.w, height: resConf.h, maxWidth: "100%", maxHeight: "100%" };
+  }, [isFS, cfg.width, cfg.height, resConf]);
 
   const countdownSecs=useMemo(()=>{
     if(!campaign)return 0;
@@ -4449,6 +4458,8 @@ export default function App(){
                           if (data.player) {
                             setCfg(c => ({ ...c,
                               resolution: data.player.resolution || c.resolution,
+                              width: data.player.width || c.width,
+                              height: data.player.height || c.height,
                               fitMode: data.player.fit_mode || c.fitMode,
                               transition: data.player.transition || c.transition,
                               imgDur: data.player.img_dur || c.imgDur,
@@ -5007,6 +5018,174 @@ export default function App(){
           {/* Log panel */}
           <LogPanel entries={logs} open={logOpen}/>
         </div>
+
+        {/* ══════ CUSTOM FULLSCREEN OVERLAY ══════ */}
+        {/* Renders media at configured width/height from Admin Panel, centered on black background */}
+        {isFS && (
+          <div
+            className="fullscreen-overlay"
+            onClick={() => setIsFS(false)}
+            style={{
+              position: "fixed",
+              top: 0, left: 0, right: 0, bottom: 0,
+              width: "100vw", height: "100vh",
+              background: "#000",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 9999,
+              cursor: "pointer"
+            }}
+          >
+            <div
+              className={`stage${hudVis?" show-cur":""}`}
+              style={{
+                width: cfg.width,
+                height: cfg.height,
+                maxWidth: "100%",
+                maxHeight: "100%",
+                background: "#000"
+              }}
+              onMouseMove={showHud}
+              onClick={(e) => {
+                e.stopPropagation();
+                if(!cfg.customLayout && cfg.splitLayout==="off" && cfg.gridLayout==="off" && cfg.flexLayout==="off") setPlaying(p=>!p);
+              }}
+            >
+              {(() => {
+                // Reuse the same rendering logic for media
+                if (!showMedia) return null;
+
+                // ── CUSTOM LAYOUT (highest priority) ──
+                if (cfg.customLayout) {
+                  const cl = cfg.customLayout;
+                  const zones = cl.zones || [];
+                  const durSecs = mode==="playlist"&&curMedia?.id&&playlistImgDurs[curMedia.id]
+                    ? playlistImgDurs[curMedia.id] : cfg.imgDur;
+                  const zoneMedias = zones.map((zone, i) =>
+                    mediaFiles[(curIdx+i)%Math.max(mediaFiles.length,1)]||null
+                  );
+                  return (
+                    <div className="custom-stage" onClick={()=>setPlaying(p=>!p)}>
+                      {zones.map((zone, i) => (
+                        <CustomCell key={zone.id} media={zoneMedias[i]} apiBase={apiBaseRef.current}
+                          label={zone.label || String.fromCharCode(65+i)}
+                          fitMode={cfg.fitMode}
+                          showTimer={kiosk&&cfg.kioskTimer&&zoneMedias[i]?.media_type==="image"}
+                          itemSecs={durSecs}
+                          isOnline={isOnline}
+                          zoneStyle={{
+                            left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%`
+                          }}
+                          zoneFitMode={zone.fitMode}
+                        />
+                      ))}
+                    </div>
+                  );
+                }
+                // ── FLEX LAYOUT ──
+                if (cfg.flexLayout !== "off") {
+                  const fl = FLEX_LAYOUTS.find(f=>f.key===cfg.flexLayout)||FLEX_LAYOUTS[0];
+                  const zones = fl.zones;
+                  const durSecs = mode==="playlist"&&curMedia?.id&&playlistImgDurs[curMedia.id]
+                    ? playlistImgDurs[curMedia.id] : cfg.imgDur;
+                  const zoneMedias = zones.map((zone, i) =>
+                    mediaFiles[(curIdx+i)%Math.max(mediaFiles.length,1)]||null
+                  );
+                  return (
+                    <div className={`flex-stage ${fl.cls}`} onClick={()=>setPlaying(p=>!p)}>
+                      {zones.map((zone, i) => (
+                        <FlexCell key={zone.id} media={zoneMedias[i]} apiBase={apiBaseRef.current}
+                          label={zone.label}
+                          fitMode={cfg.fitMode}
+                          showTimer={kiosk&&cfg.kioskTimer&&zoneMedias[i]?.media_type==="image"}
+                          itemSecs={durSecs}
+                          isOnline={isOnline}
+                          zoneStyle={{gridArea: zone.id}}
+                        />
+                      ))}
+                    </div>
+                  );
+                }
+                // ── GRID MODE ──
+                if (cfg.gridLayout !== "off") {
+                  const gl    = GRID_LAYOUTS.find(g=>g.key===cfg.gridLayout)||GRID_LAYOUTS[0];
+                  const slots = gl.slots;
+                  const slotMedias = Array.from({length:slots},(_,i)=>
+                    mediaFiles[(curIdx+i)%Math.max(mediaFiles.length,1)]||null
+                  );
+                  const durSecs = mode==="playlist"&&curMedia?.id&&playlistImgDurs[curMedia.id]
+                    ? playlistImgDurs[curMedia.id] : cfg.imgDur;
+                  return (
+                    <div className={`grid-stage ${gl.cls}`} onClick={()=>setPlaying(p=>!p)}>
+                      {slotMedias.map((m,i)=>(
+                        <GridCell key={i} media={m} apiBase={apiBaseRef.current}
+                          label={String.fromCharCode(65+i)}
+                          fitMode={cfg.fitMode}
+                          showTimer={kiosk&&cfg.kioskTimer&&m?.media_type==="image"}
+                          itemSecs={durSecs}
+                          isOnline={isOnline}
+                        />
+                      ))}
+                    </div>
+                  );
+                }
+                // ── SPLIT MODE ──
+                if (cfg.splitLayout !== "off") {
+                  const sl = SPLIT_LAYOUTS.find(s=>s.key===cfg.splitLayout)||SPLIT_LAYOUTS[0];
+                  const nextIdx = (curIdx+1)%mediaFiles.length;
+                  const splitMedias = [curMedia, mediaFiles[nextIdx]];
+                  return (
+                    <div className={`split-stage ${sl.cls}`} onClick={()=>setPlaying(p=>!p)}>
+                      {splitMedias.map((m,i)=>(
+                        <SplitCell key={i} media={m} apiBase={apiBaseRef.current}
+                          label={String.fromCharCode(65+i)}
+                          fitMode={cfg.fitMode}
+                          isOnline={isOnline}
+                        />
+                      ))}
+                    </div>
+                  );
+                }
+                // ── SINGLE MEDIA ──
+                const isHTML = curMedia.media_type==="html" || curMedia.original_name?.endsWith(".html");
+                const srcUrl = mainMediaUrl || mediaUrl;
+                return (
+                  <div key={`${curMedia.id}-${transKey}`}
+                    className={`stage-media fit-${cfg.fitMode} tr-${cfg.transition}`}
+                    style={stageStyle}>
+                    {isHTML ? (
+                      <>
+                        <iframe
+                          src={`${apiBaseRef.current.replace("/api/v1","")}/uploads/html/${curMedia.stored_name}`}
+                          title={curMedia.original_name}
+                          sandbox="allow-scripts allow-same-origin"
+                          style={{width:"100%",height:"100%",border:"none",background:"#000"}}/>
+                        <div className="html-badge">HTML</div>
+                      </>
+                    ) : curMedia.media_type==="video" ? (
+                      <video ref={videoRef} src={srcUrl} autoPlay={playing} muted={muted} playsInline crossOrigin="anonymous"
+                        onEnded={onEnded} onTimeUpdate={onTimeUpdate} onLoadedMetadata={onLoadedMeta}
+                        onError={()=>{toast.err("ERRO AO CARREGAR VÍDEO");addLog(`Erro: ${curMedia.original_name}`,"err");goNext("insertion");}}/>
+                    ) : (
+                      <img src={srcUrl} alt={curMedia.original_name}
+                        onError={()=>{toast.err("ERRO AO CARREGAR IMAGEM");addLog(`Erro: ${curMedia.original_name}`,"err");}}/>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
+            {/* Exit hint */}
+            <div style={{
+              position: "absolute", bottom: 20, left: "50%", transform: "translateX(-50%)",
+              color: "#666", fontSize: 12, fontFamily: "'Share Tech Mono',monospace",
+              pointerEvents: "none", opacity: 0.7
+            }}>
+              Pressione F ou clique para sair da tela cheia
+            </div>
+          </div>
+        )}
+
       </div>
 
       {/* ══ MODALS ══ */}

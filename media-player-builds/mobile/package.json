@@ -1,6 +1,6 @@
 {
   "name": "mediacast-player-mobile",
-  "version": "3.4.1",
+  "version": "3.4.2",
   "description": "MediaCast Player para Android - Digital Signage",
   "main": "index.js",
   "scripts": {

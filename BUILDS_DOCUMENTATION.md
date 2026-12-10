@@ -1,6 +1,6 @@
 # MediaCast Player — Documentação de Builds Desktop & Mobile
 
-**Versão:** Player v3.4.1  
+**Versão:** Player v3.4.2  
 **Data:** Dezembro 2026  
 **Aplicação Base:** `media-player-app` (React 18 + Vite, ~5000 linhas)  
 **Arquitetura:** Single-file SPA compilada para Web / Electron / Capacitor
@@ -79,8 +79,8 @@ build/
 | Comando | Descrição | Saída (`dist-electron/`) |
 |---------|-----------|---------------------------|
 | `npm run dev` | Dev com hot-reload (Vite + Electron) | — |
-| `npm run build:win` | Build Windows (NSIS + Portable) | `MediaCast Player Setup 3.4.1.exe`, `MediaCast-Player-3.4.1-portable.exe` |
-| `npm run build:linux` | Build Linux (AppImage + .deb) | `MediaCast-Player-3.4.1.AppImage`, `mediacast-player_3.4.1_amd64.deb` |
+| `npm run build:win` | Build Windows (NSIS + Portable) | `MediaCast Player Setup 3.4.2.exe`, `MediaCast-Player-3.4.2-portable.exe` |
+| `npm run build:linux` | Build Linux (AppImage + .deb) | `MediaCast-Player-3.4.2.AppImage`, `mediacast-player_3.4.2_amd64.deb` |
 | `npm run build` | Todos os targets | Todos acima |
 
 ---
@@ -130,7 +130,7 @@ build/
 ```javascript
 window.electronAPI = {
   platform: () => 'win32' | 'linux',
-  version: () => '3.4.1',
+  version: () => '3.4.2',
   isPackaged: () => boolean,
   setKiosk: (bool) => void,
   setFullscreen: (bool) => void,
@@ -218,11 +218,11 @@ sudo apt install build-essential libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-a
 
 **AppImage:**
 - Executável único, roda em qualquer distro
-- `chmod +x MediaCast-Player-3.4.1.AppImage && ./MediaCast-Player-3.4.1.AppImage`
+- `chmod +x MediaCast-Player-3.4.2.AppImage && ./MediaCast-Player-3.4.2.AppImage`
 - Requer `libfuse2` no sistema alvo
 
 **.deb:**
-- `sudo dpkg -i mediacast-player_3.4.1_amd64.deb`
+- `sudo dpkg -i mediacast-player_3.4.2_amd64.deb`
 - Entrada no menu de aplicações
 - Dependências declaradas no control file
 
@@ -234,6 +234,7 @@ sudo apt install build-essential libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-a
 |----------------|--------------|---------------|
 | **Kiosk Mode** | `setKiosk(true/false)` | Tecla K, botão UI, auto-iniciar |
 | **Fullscreen** | `setFullscreen(true/false)` | Fallback se kiosk falhar |
+| **Custom Fullscreen** | *(estado interno `isFS`)* | Tecla F / botão ▩ — **usa width/height do Admin Panel** |
 | **Detecção Display** | `getDisplays()`, `getPrimaryDisplay()` | Settings → Resolução Personalizada |
 | **Auto-start** | `setAutoStart(true/false)` | Settings → Opções Avançadas |
 | **Sair/Reiniciar** | `quit()`, `restart()` | Menu/HUD, auto-update futuro |
@@ -447,7 +448,7 @@ function MeuComponente() {
 | `npm run dev` | Dev server Vite (porta 5173) | — |
 | `npm run build` | Vite build + cap sync | `dist/` |
 | `npm run build:android` | Build debug via Capacitor CLI | `android/app/build/outputs/apk/debug/app-debug.apk` |
-| `npm run build:android:prod` | **Produção**: Vite build + cap sync + gradle assembleRelease | `android/app/build/outputs/apk/release/app-release.apk` |
+| `npm run build:android:prod` | **Produção**: Vite build + cap sync + gradle assembleRelease | `android/app/build/outputs/apk/release/app-release-3.4.2.apk` |
 | `npm run open:android` | Abre Android Studio | — |
 | `npm run run:android` | Run no device/emulator conectado | — |
 
@@ -464,11 +465,11 @@ cd android
 
 # Release AAB (Play Store)
 ./gradlew bundleRelease
-# app/build/outputs/bundle/release/app-release.aab
+# app/build/outputs/bundle/release/app-release-3.4.2.aab
 
 # Release APK (Distribuição direta)
 ./gradlew assembleRelease
-# app/build/outputs/apk/release/app-release.apk
+# app/build/outputs/apk/release/app-release-3.4.2.apk
 ```
 
 ---
@@ -652,11 +653,11 @@ Atualize `version` em **3 locais**:
 
 | Arquivo | Campo |
 |---------|-------|
-| `desktop/package.json` | `"version": "3.4.1"` |
-| `mobile/package.json` | `"version": "3.4.1"` |
-| `mobile/android/app/build.gradle` | `versionCode 341`, `versionName "3.4.1"` |
+| `desktop/package.json` | `"version": "3.4.2"` |
+| `mobile/package.json` | `"version": "3.4.2"` |
+| `mobile/android/app/build.gradle` | `versionCode 342`, `versionName "3.4.2"` |
 
-> **Nota:** `versionCode` = inteiro incremental (ex: 341 = 3.4.1), `versionName` = string semântica.
+> **Nota:** `versionCode` = inteiro incremental (ex: 342 = 3.4.2), `versionName` = string semântica.
 
 ---
 
